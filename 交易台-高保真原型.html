@@ -185,20 +185,6 @@
     .stock-account-warning strong{display:block}
     :is(#stock-account-footer,#life-buy-account-footer):empty{display:none}
     .stock-account-table .text-button{display:block;padding:2px 0;min-height:22px;text-align:left;font-size:11px;white-space:nowrap}
-    .order-layout #life-buy-accounts .data-table{min-width:536px}
-    .stock-buy-work #life-buy-accounts{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
-    .life-buy-account-table :is(th,td){vertical-align:top}
-    .life-buy-account-table col:first-child{width:17%}
-    .life-buy-account-table:not(.stock-account-readonly) col:last-child{width:92px}
-    .life-buy-account-table small{display:block;margin-top:3px;color:var(--muted)}
-    .life-buy-account-table label{display:block}
-    .life-buy-account-table label+label{margin-top:6px}
-    @media print{
-      .order-layout #life-buy-accounts .data-table{min-width:0}
-      .life-buy-account-table.stock-account-readonly col:last-child{display:table-column}
-      .life-buy-account-table:not(.stock-account-readonly) :is(th,td):last-child{display:none}
-      #life-buy-accounts .table-wrap{overflow:visible}
-    }
     @media print{.margin-building-dialog>.dialog-frame{max-height:none}.mg-layout{display:block}.mg-layout .mg-channel{break-inside:auto}.mg-layout>div+div{margin-top:10px}.mg-alloc,.stock-account-table{min-width:0}.data-table.mg-option-alloc{table-layout:fixed}.mg-alloc :is(th,td){white-space:normal;overflow-wrap:anywhere}.mg-alloc :is(input,select){min-width:0}.mg-layout .table-wrap,#margin-account-orders .table-wrap{overflow:visible}.stock-account-table col:last-child{width:64px}}
     .field textarea{resize:vertical;min-height:70px}
     input::placeholder,textarea::placeholder{color:#919ca9}
@@ -653,8 +639,6 @@
     .stock-desk-progress>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
     .stock-desk-progress .deal-progress{font-size:16px;font-variant-numeric:tabular-nums}
     .stock-desk-market{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
-    .stock-desk-details .table-wrap{overflow:auto}
-    @media print{.stock-desk-details .table-wrap{overflow:visible}.stock-desk-details table{min-width:0!important}.stock-desk-details :is(td,th){white-space:normal;overflow-wrap:anywhere}}
     .stock-buy-strip .quote-box{padding:5px 12px;background:#f7f9fb;border:1px solid var(--line);font-variant-numeric:tabular-nums}
     .stock-buy-strip small,.stock-buy-strip strong{display:block}
     .stock-buy-strip small{font-size:11px;color:var(--muted)}
@@ -1760,6 +1744,145 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
     .oo-actions .oo-button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
   }
 </style>
+<style id="stock-ticket-style">
+  dialog.stock-ticket { width: min(1140px, calc(100% - 24px)); max-height: calc(100dvh - 20px); }
+  .stock-ticket .dialog-frame { height: min(960px, calc(100dvh - 22px)); max-height: none; }
+  .stock-ticket .dialog-header { min-height: 42px; padding: 4px 12px 4px 14px; }
+  .stock-ticket .dialog-body {
+    display: flex; flex-direction: column; flex: 1; overflow: clip;
+    padding: 10px 12px 8px;
+  }
+  .stock-ticket .dialog-body > :not(.stock-ticket-workspace) { flex: none; }
+  .stock-ticket #dialog-feedback { margin: 0 0 8px; max-height: 72px; overflow: auto; }
+  .stock-ticket .dialog-footer { padding: 8px 12px; }
+  .stock-ticket-workspace {
+    display: grid; grid-template-rows: minmax(0, 1fr) fit-content(42%);
+    flex: 1; min-height: 0; gap: 8px;
+  }
+  .stock-ticket-views { display: none; }
+  .stock-ticket-work { min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
+  .stock-ticket-records {
+    display: grid; grid-auto-rows: minmax(0, auto); gap: 8px;
+    min-height: 0; min-width: 0;
+  }
+  .stock-ticket-records > .stock-ticket-record {
+    display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: auto;
+    border-top: 1px solid var(--trade-line); padding-top: 5px; overscroll-behavior: contain;
+  }
+  .stock-ticket-record > .section-block[data-stock-table] {
+    display: flex; flex-direction: column; flex: 1; min-height: 0;
+  }
+  .stock-ticket-record [data-stock-table] > :not(.table-wrap) { flex: none; }
+  .stock-ticket-record [data-stock-table] > .table-wrap { min-height: 0; }
+  .stock-ticket .stock-ticket-record .life-wrap { margin: 0; }
+  .stock-ticket-record .table-wrap thead th { position: sticky; top: 0; z-index: 2; }
+  .stock-ticket-record .stock-desk-details .life-table thead th:first-child { z-index: 3; }
+  .stock-ticket-report { border-top: 1px solid var(--trade-line); padding-top: 6px; margin-top: 8px; }
+  .stock-ticket-report .section-title { justify-content: flex-start; gap: 8px; }
+  .stock-ticket-report .section-title small { font-weight: 400; color: var(--trade-muted); }
+  .stock-ticket-report p {
+    display: flex; align-items: baseline; gap: 8px; margin: 0;
+    padding: 5px 8px; border: 1px solid var(--trade-line); background: var(--trade-alt);
+    font-size: 12px; overflow-wrap: anywhere;
+  }
+  .stock-ticket-report-tag {
+    flex: none; padding: 1px 5px; border-radius: 3px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    color: #794403; background: #ffdfaa;
+  }
+  .stock-ticket .order-context { gap: 8px; padding: 6px 9px; margin-bottom: 8px; }
+  .stock-ticket .order-context p { margin-top: 2px; }
+  .stock-ticket .order-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .stock-ticket .section-block + .section-block,
+  .stock-ticket .order-layout + .section-block { padding-top: 8px; margin-top: 10px; border-top: 1px solid var(--trade-line); }
+  .stock-ticket .section-title { font-size: 13px; margin-bottom: 6px; padding-bottom: 0; border-bottom: 0; }
+  .stock-ticket .dialog-body .form-grid,
+  .stock-ticket .dialog-body .order-layout .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 9px; }
+  .stock-ticket .field { gap: 3px; min-width: 0; }
+  .stock-ticket .field :is(input, select) { min-height: 29px; padding: 3px 6px; font-size: 12px; }
+  .stock-ticket .field :is(input[type="number"], input[readonly]) { font-variant-numeric: tabular-nums; }
+  .stock-ticket #stock-order-form input[type="number"] { max-width: 13ch; }
+  .stock-ticket .stock-buy-strip { gap: 8px; padding-bottom: 8px; margin-bottom: 9px; }
+  .stock-ticket .buy-label { padding: 3px 14px; font-size: 16px; }
+  .stock-ticket .stock-desk-progress { flex-basis: 140px; }
+  .stock-ticket .quote-box { padding: 2px 7px; }
+  .stock-ticket .mini-actions { margin-top: 7px; }
+  .stock-ticket .mini-actions:empty { display: none; }
+  .stock-ticket .trade-command { padding: 5px 7px; font-size: 12px; }
+  .stock-ticket .subtle-line { margin: 3px 0 4px; }
+  .stock-ticket .manual-entry { margin-top: 9px; padding-top: 8px; }
+  .stock-ticket .manual-entry form, .stock-ticket .manual-entry .form-grid { margin: 7px 0 0; }
+  .stock-ticket .manual-basis legend { margin-bottom: 3px; }
+  .stock-ticket .manual-basis label { min-width: 0; min-height: 27px; padding: 3px 8px; }
+  .stock-ticket .order-layout .data-table { min-width: 315px; }
+  .stock-ticket :is(.data-table,.life-table) :is(th,td) { height: auto; padding: 5px 7px; font-size: 12px; }
+  .stock-ticket .table-wrap { max-width: 100%; overscroll-behavior-x: contain; }
+  .stock-ticket .table-wrap::-webkit-scrollbar { height: 10px; }
+  .stock-ticket .table-wrap::-webkit-scrollbar-track { background: var(--trade-alt); }
+  .stock-ticket .table-wrap::-webkit-scrollbar-thumb { background: #a7b2bf; border: 2px solid var(--trade-alt); border-radius: 5px; }
+  .stock-scroll-tools { display: flex; align-items: center; gap: 4px; }
+  .stock-scroll-tools .icon-button { width: 25px; min-height: 24px; height: 24px; flex-basis: 25px; }
+  .stock-ticket .life-buy-account-table { min-width: 430px; }
+  .stock-ticket .life-buy-account-table[data-holdings="1"] { min-width: 690px; }
+  .stock-ticket .life-buy-account-table[data-holdings="2"] { min-width: 935px; }
+  .life-buy-account-table :is(th,td) { vertical-align: top; }
+  .life-buy-account-table col:first-child { width: 135px; }
+  .life-buy-account-table col:nth-child(2) { width: 145px; }
+  .life-buy-account-table col:nth-child(3) { width: 136px; }
+  .life-buy-account-table col:nth-child(n+4) { width: 255px; }
+  .life-buy-account-table .stock-account-tools { margin-top: 4px; }
+  .life-buy-account-table .stock-account-tools .text-button { font-size: 12px; }
+  .stock-values { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 3px 6px; margin: 0; }
+  .stock-values dt { color: var(--trade-muted); font-size: 11px; }
+  .stock-values dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .stock-ticket .stock-account-table .field { margin-bottom: 4px; }
+  .stock-ticket .stock-account-table .field:last-child { margin-bottom: 0; }
+  .stock-ticket .stock-account-table input { max-width: 13ch; }
+  .stock-basis-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; margin: 0 0 3px; }
+  .stock-basis-meta small { margin: 0; }
+  .stock-basis { display: grid; grid-template-columns: 36px repeat(2,minmax(0,1fr)); align-items: center; gap: 3px 6px; }
+  .stock-basis :is(.stock-basis-heading,.stock-basis-label) { color: var(--trade-muted); font-size: 11px; }
+  .stock-basis [data-buy-reference] { font-variant-numeric: tabular-nums; color: #285879; }
+  .stock-basis-value { font-variant-numeric: tabular-nums; }
+  .stock-ticket .stock-desk-details .life-table { border-collapse: separate; border-spacing: 0; }
+  .stock-desk-details .life-table :is(th,td):first-child:not([colspan]) {
+    position: sticky; left: 0; z-index: 1; min-width: 72px; width: 72px;
+    box-shadow: inset -1px 0 var(--trade-line);
+  }
+  .stock-desk-details .life-table td:first-child:not([colspan]) { background: white; }
+  .stock-desk-details .life-table tbody tr:nth-child(even) td:first-child:not([colspan]) { background: var(--trade-alt); }
+  @media screen and (min-width: 980px) {
+    .stock-ticket .dialog-body .order-layout .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media screen and (max-width: 720px), screen and (max-height: 720px) {
+    .stock-ticket-workspace { grid-template-rows: auto minmax(0, 1fr); }
+    .stock-ticket-views { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--trade-line); }
+    .stock-ticket-views button { min-height: 32px; padding: 4px 9px; font-size: 12px; border-color: transparent; }
+    .stock-ticket-views button[aria-pressed="true"] { background: #e8f1fb; color: #184c7c; border-color: #cddff0; font-weight: 600; }
+    .stock-ticket-records { display: contents; }
+    .stock-ticket-workspace[data-stock-view="work"] [data-stock-pane]:not([data-stock-pane="work"]),
+    .stock-ticket-workspace[data-stock-view="accounts"] [data-stock-pane]:not([data-stock-pane="accounts"]),
+    .stock-ticket-workspace[data-stock-view="details"] [data-stock-pane]:not([data-stock-pane="details"]) { display: none; }
+  }
+  @media screen and (max-width: 650px) {
+    .stock-ticket .order-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .stock-ticket .dialog-body { padding-inline: 9px; }
+    .stock-ticket .order-context .order-amount { flex: 0 1 auto; min-width: 0; }
+  }
+  @media print {
+    dialog.stock-ticket[open] { width: 100%; max-height: none; }
+    .stock-ticket .dialog-frame { height: auto; max-height: none; }
+    .stock-ticket :is(.dialog-body,.stock-ticket-workspace,.stock-ticket-work,.stock-ticket-records,.stock-ticket-record,.table-wrap) { display: block; overflow: visible; }
+    .stock-ticket .stock-ticket-report { break-inside: avoid; }
+    .stock-ticket-record .table-wrap thead th { position: static; }
+    .stock-ticket .order-layout { grid-template-columns: minmax(0, 1fr); }
+    .stock-ticket .table-wrap table { width: 100%; min-width: 0 !important; table-layout: fixed; }
+    .stock-ticket .table-wrap col { width: auto; }
+    .stock-ticket .table-wrap :is(th,td) { padding: 3px; white-space: normal; overflow-wrap: anywhere; }
+    .stock-ticket .stock-desk-details .life-table :is(th,td):first-child { position: static; min-width: 0; width: auto; }
+    .stock-ticket .stock-basis { grid-template-columns: minmax(0,.6fr) repeat(2,minmax(0,1fr)); gap: 3px; }
+    .stock-ticket :is(.stock-account-tools,.stock-scroll-tools) { display: none; }
+  }
+</style>
 <style id="prd-reader-style">
   .prd-entry {
     display: inline-flex;
@@ -2025,6 +2148,16 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         <section class="record-section"><h2>需求迭代记录</h2><details class="change-entry" id="requirement-b001"><summary>2026-11-24 · B-001 · 交易台首版上线</summary><div class="change-entry-body"><p>财务线下安排名本，两类业务独立执行。建仓信息维护渠道子单，存续期正股走孖展交易台，客户行权沿用原流程。</p><a href="历史迭代/同道科技/交易台/B-001/r00-首版调整前/交易台-高保真原型.html">查看调整前 HTML 快照</a></div></details></section>
         <section class="record-section">
           <h2>原型变动记录</h2>
+          <details class="change-entry" id="requirement-b001-c05">
+            <summary>2026-11-30 · B-001-C05 · 用户评审 · 孖展订单存续期交易与清仓子单复用</summary>
+            <div class="change-entry-body">
+              <p>归属 B-001 首版上线。孖展订单新增正股买入、指定子单增持、部分及全量卖出。无有效对冲持仓时，可绑定同标的、未到期且未被绑定的期权对冲子单。</p>
+              <p>正股交易由孖展交易员确认推送后才更新子单。增持更新指定子单；卖出按实际可卖股数限额，按实卖股数和确认名本扣减原仓，并新增卖出结果子单。客户主单字段继续由客户流程维护。</p>
+              <p>期权和孖展存续期新增买入正股时，每个成交账户按数字序号从小到大自动复用本主单已清仓的正股持仓子单，用完后续号。历史卖出结果保留。成交名本等于计划可推送，低于计划须确认差额，超额拦截。</p>
+              <a href="#launch-margin-life" data-prd-target="launch-margin-life" aria-haspopup="dialog">查看存续期交易 PRD</a>
+              <a href="历史迭代/同道科技/交易台/B-001/r03/交易台-高保真原型.html">查看本次调整前 HTML 快照</a>
+            </div>
+          </details>
           <details class="change-entry" id="requirement-b001-c04">
             <summary>2026-11-30 · B-001-C04 · 用户评审 · 人工补录与手续费</summary>
             <div class="change-entry-body">
@@ -2191,8 +2324,8 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <p><strong>交易弹窗的成交要求。</strong> 开仓买入取推送任务时已确认的孖展建仓指令，「最新指令」展示最近一次改单的提交时间和处理状态，改单确认成功后才更新当前执行要求。无改单时展示原指令时间。行权卖出取行权流程下发给本次正股卖出任务的成交要求。存续期买入或卖出取发起该笔交易时保存的成交要求。存续期及行权任务未修改过指令时，展示来源任务的发起或下发时间。历史时间缺失显示「时间未提供」。原指令名本、结构、周期、保证金和分成比例在来源记录中查阅。</p>
 <p><strong>孖展建仓指令。</strong> 沿用旧弹窗双栏布局、原客户条款、成交要求、指令文案、改单记录及操作日志。在基础信息下方、「可编辑信息」上方设置独立的「对冲要求」区，集中展示「孖展对冲名本（万元）」和「期权对冲名本（万元）」。客户总名义本金和其他客户下单字段放在「可编辑信息」。新指令默认孖展对冲名本等于客户总名义本金、期权对冲名本为 0。两项按非负整数万元录入。可编辑时，孖展对冲名本下方提供 0%、50%、75% 快捷选项。点击后，用客户总名义本金乘以所选比例，四舍五入至整数万元作为孖展对冲名本，期权对冲名本取总名本减去孖展对冲名本。两项可继续手动调整。客户总名义本金无效时，提示填写有效金额并保留当前分配。修改任一渠道名本时，用客户总名本减去该值带出另一渠道名本。修改总名本时，保留期权侧已填值并重算孖展侧。单渠道超额、缺值或两项未配平均拦截确认和推送。二次确认同时展示客户总名本和两笔对冲名本。确认后按孖展对冲名本分流。孖展对冲名本为 0 时，按钮显示「推送建仓信息」，成功后按原指令生成一条孖展建仓信息，预填期权对冲名本并提供「查看建仓信息」入口。该笔业务跳过孖展交易台，后续在建仓信息录入、绑定期权子单或办理撤单和驳回。孖展对冲名本大于 0 时，按钮显示「推送交易平台」，由孖展交易员完成正股交易及交接后再生成孖展建仓信息。推送后指令金额只读，同一指令重复提交复用原记录。正式系统如何处理存量指令及已派单后的分配调整待确认。</p>
 <p><strong>交易弹窗的预交易名本。</strong> 孖展开仓取推送时确认的孖展对冲名本，保留原指令关联。客户总名本仍写入客户建仓信息。存续期买入取发起时填入的买入名本，卖出取计划股数对应的名本，行权卖出取正股对冲分配名本。缺值时显示「—」。理论股数、待委托数量及 FIX 默认委托量沿用旧系统取值和口径。</p>
-<p><strong>统一交易弹窗。</strong> 覆盖孖展开仓、客户行权卖出及期权存续期正股买卖。在「买入／卖出」右侧显示成交进度和进度条。买入按不含手续费成交金额 ÷ 预交易名本，卖出按实际成交股数 ÷ 计划卖出股数。交易明细逐笔展示 FIX 委托及人工录单。FIX 委托汇总该笔已成交数量及金额，保留委托处理入口。</p>
-<p><strong>统一推送校验。</strong> 已有实际成交且对冲未完量为 0 时，比较成交名本合计与本次预交易名本。对冲未完量按本任务在途 FIX 委托的剩余股数合计，待继续下单的计划余量单独显示。金额以元校验，成交名本合计须为正且严格小于预交易名本，等于或超过时拦截。低于时展示预交易名本、成交名本和未执行差额，由孖展交易员二次确认。返回核对保留已保存的成交数据。</p>
+<p><strong>统一交易弹窗。</strong> 覆盖孖展开仓、客户行权卖出以及期权和孖展的存续期正股买卖。在「买入／卖出」右侧显示成交进度和进度条。买入按不含手续费成交金额 ÷ 预交易名本，卖出按实际成交股数 ÷ 计划卖出股数。交易明细逐笔展示 FIX 委托及人工录单。FIX 委托汇总该笔已成交数量及金额，保留委托处理入口。</p>
+<p><strong>统一推送校验。</strong> 已有实际成交且对冲未完量为 0 时，比较成交名本合计与本次预交易名本。对冲未完量按本任务在途 FIX 委托的剩余股数合计，待继续下单的计划余量单独显示。金额以元校验。存续期正股买卖要求 0 ＜ 确认成交名本 ≤ 预交易名本，等额按正常确认推送，超过时拦截。开仓及客户行权按各自的严格小于口径校验。低于时展示预交易名本、成交名本和未执行差额，由孖展交易员二次确认。返回核对保留已保存的成交数据。</p>
 <p><strong>成交名本取值。</strong> 开仓买入和存续期买入取各券商账户已保存的本次成交名本之和，增持不计入原持仓名本。存续期卖出取确认窗最终填写的回写名本。行权卖出默认按每个正股分配的名本 × 实际卖出股数 ÷ 计划卖出股数，逐笔按元四舍五入后合计。交易员在「订单数据」核对或调整本次合计，确认后与实际股数、均价一起保存为交接记录。客户侧行权名本仍由行权信息流程确认。</p>
 <p>批量询价沿用客户询价入口，取消手选来源和来源孖展指令。无仓订单从存续期交易发起期权询价时，自动关联原期权订单。填写报价统一展示「询价要求」并取消询价来源列和筛选。普通询价展示要求正文，存续期询价在正文上方显示「存续期对冲 · 原订单号」，沿用内部报价的加点规则。</p>
 <p>期权建仓信息保留旧系统单列表、原列（含「接单券商」）、搜索及工具。存续期补做期权的记录可走统一列表或从原订单进入。弹窗同时展示「接单券商」和「孖展对冲」，期权交易员按实际交易填写。系统按有效分录识别对冲方式。两侧均空时，推送前须确认整单不对冲。已填写的分录须通过字段校验及名本配平。保存后按草稿回显，推送后只读。</p>
@@ -2237,7 +2370,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <tr>
 <td>存续期交易</td>
 <td>正股沿用孖展交易台。取消独立「对冲行权」及有仓期权做 T。</td>
-<td><strong>中</strong>。期权订单发起正股交易，按归属股数限卖、占用，成交确认后维护孖展子单和客户归属。无对冲持仓时可沿用现有期权建仓流程补做期权对冲。</td>
+<td><strong>中</strong>。期权和孖展订单都可发起正股买卖。期权侧按归属及渠道余额校验，孖展侧按正股实际可卖股数校验。两侧在交易台确认后更新子单，新增买入按编号复用清仓持仓。无对冲持仓时可按各自流程补做期权对冲。</td>
 </tr>
 </tbody></table>
 </div>
@@ -2303,7 +2436,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <tr>
 <td>孖展交易台 · 账户数据与交接</td>
 <td>旧交易弹窗只有一组客户成交价、上手价、上手净价、成交股数及名本，已有保存、推送、撤单和驳回。</td>
-<td>按上手券商账户分行计算、维护并保存。新成交后提示重算及二次确认，推送前核对在途 FIX 和各账户最新数据。仅期权对冲从孖展建仓指令直接推送建仓信息，跳过交易台。存续期正股买入与正常孖展开仓统一在委托交易下方维护「订单数据」，沿用分账户更新提醒、重算确认和逐行保存。交易员保存本次成交名义本金和成交期初价；增持额外确认最新名本及期初价。最新指令显示改单时间。推送前须核对最新订单数据、对冲未完量为 0，成交名本合计严格小于预交易名本。展示差额，经二次确认后推送；等于或超过预交易名本时拦截。存续期正股卖出推送前弹窗确认，可修改回写名本和期末价格。终止与来源联动，有成交或在途 FIX 时二次确认。</td>
+<td>按上手券商账户分行计算、维护并保存。新成交后提示重算及二次确认，推送前核对在途 FIX 和各账户最新数据。仅期权对冲从孖展建仓指令直接推送建仓信息，跳过交易台。存续期正股买入与正常孖展开仓统一在委托交易下方维护「订单数据」，沿用分账户更新提醒、重算确认和逐行保存。交易员保存本次成交名义本金和成交期初价；增持额外确认最新名本及期初价。最新指令显示改单时间。推送前须核对最新订单数据、对冲未完量为 0，存续期成交名本合计小于等于预交易名本，等额正常推送，低于计划显示差额并二次确认，超额拦截。开仓及客户行权按各自的严格小于口径校验。存续期正股卖出推送前弹窗确认，可修改回写名本和期末价格。终止与来源联动，有成交或在途 FIX 时二次确认。</td>
 <td></td>
 </tr>
 <tr>
@@ -2319,14 +2452,14 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <tr>
 <td>孖展订单</td>
 <td>原母子列表及客户侧保证金、费率、风险字段。</td>
-<td>对冲区与期权订单统一字段。每个有效正股账户及每笔有效期权分录生成对应子单，按本渠道名本初始化保证金与应付金额。孖展侧期权渠道支持事后补绑。</td>
+<td>对冲区与期权订单统一字段。每个有效正股账户及每笔有效期权分录生成对应子单，按本渠道名本初始化保证金与应付金额。增加存续期交易，可发起正股新增买入、指定子单增持、卖出及无仓时补做期权对冲。期权渠道仍支持事后补绑。</td>
 </tr>
 </tbody></table>
 </div>
 <p>日期配置及索引以用户提供的原建仓信息优化稿为依据。 <a href="../20261116%E5%BB%BA%E4%BB%93%E4%BF%A1%E6%81%AF%26%E6%9C%9F%E6%9D%83%E8%AE%A2%E5%8D%95%E4%BC%98%E5%8C%96/%E4%BC%98%E5%8C%96%E5%BB%BA%E4%BB%93%E4%BF%A1%E6%81%AF%E6%A8%A1%E5%9D%97_PRD.md">建仓信息参考 PRD</a></p>
 <h2 data-prd-group="首版上线" data-prd-outline id="launch-manual-fill" tabindex="-1">人工补录与手续费</h2>
 <ul>
-<li><strong>适用范围。</strong> 孖展交易台所有正股人工补录共用，包括孖展开仓买入、客户行权卖出、期权存续期新增买入、增持与卖出。上手账户、交易方向、成交股数、成交时间及原权限、余额校验、连续补录保留。FIX 委托及回报流程不变。</li>
+<li><strong>适用范围。</strong> 孖展交易台所有正股人工补录共用，包括孖展开仓买入、客户行权卖出、期权及孖展存续期新增买入、增持与卖出。上手账户、交易方向、成交股数、成交时间及原权限、余额校验、连续补录保留。FIX 委托及回报流程不变。</li>
 <li><strong>录入方式。</strong> 默认「按金额」。按金额录入时填写「不含手续费成交金额（元）」，系统按金额 ÷ 股数带出只读的「不含手续费成交价格（元/股）」。按单价录入时填写不含费单价，系统按单价 × 股数带出只读的不含费金额。方式不受成交时间或补录时间限制。切换时保留股数和账户，重新填写该方式的成交输入值，不把显示已取整的派生值自动当成录入值。</li>
 <li><strong>手续费。</strong> 按上手账户所属券商从【券商管理】读取适用收费规则，默认带出手续费，可覆盖为手填金额。缺少规则时提示「未设置手续费，请手动填写」，留空且不得保存为零；明确填 0 表示免收。清空手填值恢复自动计算，无规则则仍为空。切换券商账户时重新匹配，不带入上一账户的手填手续费；同账户已手填值不被后续计算覆盖。适用范围、计费单位、最低收费及各项取整复用现有规则；按委托计费的配置不得对同一委托的多笔成交重复计取最低费用。原型使用示例费率，不接入真实券商配置。</li>
 <li><strong>金额和单价。</strong> 买入含费金额 = 不含费金额 + 最终手续费，含费单价 = 含费金额 ÷ 股数。卖出扣费后实收金额 = 不含费金额 − 最终手续费，实收单价 = 实收金额 ÷ 股数。含费及实收字段只读，随有效输入即时更新。股数为正整数；不含费金额及录入单价须为正；手续费为非负且必填。金额保留两位、单价保留四位小数，派生值四舍五入。按金额录入时不以取整后的单价反推原金额。</li>
@@ -2525,8 +2658,8 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <td>8.2 孖展侧 → 孖展交易台／推送建仓信息</td>
 <td>孖展交易员</td>
 <td>选择券商账户，执行 FIX 或人工补录。按已成交账户核对并保存成交名义本金和成交期初价，处理完在途 FIX 后复核合计及差额并确认推送。</td>
-<td>每个成交账户新增一条期权对冲子单。有明确孖展主单时，同时新建孖展子单并一对一关联；否则只写期权订单。</td>
-<td>同一任务同账户汇总成一行；不同任务即使用同一账户，均不并入已有子单。 </td>
+<td>每个成交账户按编号复用或新增一条期权对冲子单。有明确孖展主单时，同步记录对应孖展子单及一对一关联。</td>
+<td>同一任务、同一账户汇总成一行。不同任务各形成独立持仓，按清仓子单复用规则入仓。 </td>
 </tr>
 <tr>
 <td>9.1 无对冲持仓补做期权对冲 → 期权订单／存续期交易</td>
@@ -2544,6 +2677,22 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 </tr>
 </tbody></table>
 </div>
+<h2 data-prd-group="首版上线" data-prd-outline id="launch-margin-life" tabindex="-1">孖展订单存续期交易</h2>
+<table><thead><tr><th>场景与步骤</th><th>操作人</th><th>操作</th><th>生成或更新的数据</th><th>较原需求的变动</th></tr></thead><tbody>
+<tr><td>10.1 孖展新增买入 → 孖展订单／存续期交易</td><td>孖展交易员或财务</td><td>从主单发起孖展交易，在同一弹窗填写买入名本和成交指令。</td><td>生成「存续期买入」任务，合约类型为「孖展合约」。</td><td>增加主单新增买入入口。</td></tr>
+<tr><td>10.2 孖展增持 → 孖展订单／正股持仓行</td><td>孖展交易员或财务</td><td>选择「增持」，带入指定子单及券商账户，填写计划名本和成交指令。</td><td>生成锁定原子单、原账户的买入任务。</td><td>区分新增买入和原仓增持。</td></tr>
+<tr><td>10.3 买入或增持 → 孖展交易台／推送建仓信息</td><td>孖展交易员</td><td>通过 FIX 或人工补录成交，逐账户保存成交名本和期初价。增持按原值与参考值核对最新数据。</td><td>新增买入按编号复用清仓子单或续号，增持只更新指定持仓。</td><td>沿用按账户保存、重算和推送确认。</td></tr>
+<tr><td>11.1 孖展卖出 → 孖展订单／正股持仓行</td><td>孖展交易员或财务</td><td>填写计划卖出股数和成交指令，带出计划卖出名本，按实际可卖股数限额并占用。</td><td>生成锁定原持仓和券商账户的「存续期卖出」任务。</td><td>已分配给期权的股数仍可由孖展侧卖出，支持全量卖出。</td></tr>
+<tr><td>11.2 孖展卖出 → 孖展交易台／推送建仓信息</td><td>孖展交易员</td><td>录入实际卖出，核对可编辑的卖出名本和期末价后推送。</td><td>按确认名本和实卖股数扣减原仓，释放未成交占用，新增一条已到期卖出结果子单。</td><td>成交仅在推送成功后更新子单。</td></tr>
+<tr><td>12.1 孖展补做期权 → 常规期权建仓／孖展订单绑定</td><td>期权交易员、孖展交易员</td><td>无有效对冲持仓时，期权侧按原流程成单，再从孖展订单选择同标的、未到期且未被绑定的期权对冲子单。</td><td>首次绑定生成孖展子单，待补绑分录沿用编号，关联按一对一维护。</td><td>增加孖展主单存续期绑定期权渠道入口。</td></tr>
+</tbody></table>
+<ul>
+<li><strong>清仓子单复用。</strong> 期权和孖展的存续期新增买入正股共用该规则。推送确认窗按账户顺序处理，同一主单内的已清仓正股持仓按子单编号数字后缀升序自动匹配，例如 -2 先于 -10。每个账户承接一条，交易员核对结果。可复用子单用完，从已用最大编号加一。存在跨业务同步时，关联渠道须符合一对一约束。</li>
+<li><strong>复用字段。</strong> 沿用原编号并恢复持仓状态。股数取本次实际成交，名本、渠道期初价和券商账户取本次确认数据。客户期初价沿用主单。历史清仓、卖出及行权结果保留。</li>
+<li><strong>孖展存续期卖出。</strong> 计划卖出名本按发起时原子单剩余名本和股数等比例计算，确认窗默认按实卖股数计算，期末价默认使用不含手续费成交金额合计除以实卖股数。两项可编辑，按最终确认值扣减。孖展侧可卖量按正股实际可卖余额及在途占用校验，可全量卖出已分配给期权的持仓。渠道清仓后，期权侧通过该渠道的可卖股数为 0。孖展自行补仓并更换券商账户时，期权侧按当前渠道和账户的一致性校验后续卖出。</li>
+<li><strong>卖出结果与主单。</strong> 卖出结果子单按主单已用最大编号加一，行权日取推送日，是否到期为是，总名本和已行权名本取确认卖出名本，可用和在途名本均为 0。右侧记录实卖股数。孖展结算字段的取值待核对现有孖展规则，原型留空。期权和孖展存续期成交的写入范围均为子单，客户主单名本、行权、保证金及结算由客户流程维护。</li>
+<li><strong>验收。</strong> 用孖展订单验证新增买入、指定子单增持、部分卖出、全量卖出，以及清仓后换账户买入。验证两类订单的等额、低于计划、超额、在途 FIX 和重复推送。准备 -2、-10 两条清仓子单及三个成交账户，核对顺序复用后第三个账户从最大已用编号续号。</li>
+</ul>
 <h2 data-prd-group="首版上线" data-prd-outline id="launch-writeback" tabindex="-1">子单、额度与回写</h2>
 <ul>
 <li><strong>混合开仓配平。</strong> 对客户名义本金、期权各笔下单名本、孖展各笔下单名本统一换算成元比较。两类渠道各有正数名本，且 <code>期权渠道下单名本合计 + 孖展渠道下单名本合计 = 客户名义本金</code> 才可推送。少于或多于均阻止推送并显示差额。关联编号选填，待补绑时该渠道名本仍参与配平。</li>
@@ -2553,16 +2702,15 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <li><strong>孖展子单客户字段。</strong> 周期、初始保证金率、认购费率、展期费率、投资者分成及客户期初价格取推送成功时的建仓信息。总名义本金与可用名本均取该渠道下单名本，同一正股账户多条分录取其合计。已行权名本、在途名本为 0，是否到期、是否强平均为「否」。行权日、期末价格、实际结算留空。订单备注默认取母单生成时的备注，母单备注为空则留空，子单可独立编辑。</li>
 <li><strong>孖展子单费用。</strong> <code>追加保证金变动 = 子单总名义本金 × 即刻追保率</code>。 <code>合计支付金额 = 子单总名义本金 ×（初始保证金率 + 认购费率 + 即刻追保率）</code>。费率按百分数换算，金额按元保留两位小数。例：子单名本为 300 万元，初始保证金率、认购费率、即刻追保率分别为 10%、1.8%、2%，追加保证金变动为 6 万元，合计支付金额为 41.4 万元。剩余保证金、当前股价、预警价格、强平价格和保证金损耗率在原型使用示例数据，正式系统沿用既有行情与计算口径。</li>
 <li><strong>孖展子单对冲字段。</strong> 接单券商沿用对应渠道的券商账户。正股对冲显示持仓股数和渠道期初价，期权对冲显示结构、期权费率、到期日和渠道期初价。对冲子单编号记录已关联的期权渠道子单号，券商订单编号记录上手编号。买入净利润和卖出净利润留空、只读。</li>
-<li><strong>后续范围：孖展订单存续期新账户加仓。</strong> 从孖展订单发起以新券商账户买入正股或建仓期权，成交确认并推送后，在原孖展主单下按新渠道新增子单。复用上面的字段初始化规则，名本取本次确认的渠道下单名本，编号延续已有最大序号。首版作为后续需求记录，原型的孖展开仓入口可演示上述规则。</li>
 <li><strong>对冲侧编号。</strong> 「对冲子单编号」显示已关联的系统内渠道子单号。待补绑的分录在此显示状态及入口，无独立渠道子单号时显示横杠。「券商订单编号」独立显示券商侧编号。</li>
 <li><strong>存续期正股买入入口。</strong> 存续期内，期权交易员或财务可从主单「发起孖展交易」创建新增买入任务，或从正股持仓行「增持」创建锁定原子单及账户的任务。主单入口不以绑定孖展为前提，能唯一确定已有孖展主单时只读带入；多主单无法唯一确定时，仅回写期权订单。增持沿用指定持仓原有的渠道关联，不匹配同账户的其他持仓。</li>
 <li><strong>券商成交数据。</strong> 上述存续期买入任务与孖展开仓买入共用布局：桌面端在弹窗左侧「委托交易」下方显示「订单数据」，窄屏紧跟委托区，按券商账户显示一行；提交 FIX 后可见待成交账户，人工补录及有效 FIX 成交按账户归集。同一任务同一账户多笔成交合并显示。股数、实际成交金额、上手均价（成交金额合计 ÷ 成交股数）只读。「本次成交确认」中的「成交名义本金（万元）」和「成交期初价（元/股）」默认预填该账户成交金额换算值及上手均价，孖展交易员可修改并逐行保存。金额以万元输入、按整元落单；价格保留四位小数。两项必填且大于 0。逐笔成交及成交进度仍按实际成交记录展示，不受这两个确认值的修改影响。</li>
 <li><strong>指定子单增持参考值。</strong> 显示原子单编号、剩余名本、渠道期初价及持仓股数。参考最新名本 = 原剩余名本 + 本次确认的成交名义本金。参考最新期初价 =（原持仓股数 × 原渠道期初价 + 本次实际成交股数 × 本次成交期初价）÷（原持仓股数 + 本次实际成交股数），保留四位小数。若关联孖展子单，同时展示其原值，按其自身名本和股数分别计算参考值，避免期权归属持仓与渠道持仓不一致时互相覆盖。交易员可分别编辑并保存最新名本和期初价。「自动计算」用当前成交和当前持仓重新预填该账户数据，交易员须核对并重新保存。例如原名本 100 万、50,000 股、期初价 20 元，本次确认 40 万、16,000 股、成交期初价 25 元，参考最新名本为 140 万、期初价为 21.2121 元，推送后股数为 66,000 股。</li>
-<li><strong>推送建仓信息。</strong> 已有实际成交、对冲未完量为 0 且各成交账户保存最新数据后，校验成交名本合计严格小于预交易名本，再由孖展交易员二次确认计划名本、各账户的成交名义本金与成交期初价、成交名义本金合计及计划差额；增持同时展示最新名本与期初价。计划 100 万、实际确认 40 万可完成，未执行的 60 万不回写，也不自动续建任务。合计等于或超过预交易名本时拦截。账户有新成交或原持仓变化时，账户行、表格上方及弹窗底部显示更新提醒。可逐行点「自动计算」；未重算直接点推送时，先弹出二次确认，列出受影响账户，确认后只重算这些账户，不推送；返回核对保留当前填写。重算后须重新保存。最终确认时再次校验任务状态、已保存数据和增持持仓；有未保存修改时拦截。成功才写回并标记「已完成」，相同任务重复提交不重复成单或累加。</li>
-<li><strong>买入订单回写。</strong> 新增买入每个成交账户新增一条连续编号的期权对冲子单，即使已存在同一账户也不合并。对冲子单的总名义本金和渠道期初价分别取该账户保存的成交名义本金和成交期初价，股数取实际成交；有明确孖展主单时相应新增孖展子单并一对一绑定。增持只更新指定原子单及其关联孖展子单，原编号及关联不变。实际股数和成交成本按原始成交累加，回写后的剩余名本和渠道期初价取最终保存的最新值，直接覆盖、不再另加一次；已有行权或在途记录保留，可用名本按更新后的剩余名本扣除在途占用。两类买入均不改期权客户主单名本、期初价和原始成交明细。</li>
+<li><strong>推送建仓信息。</strong> 已有实际成交、对冲未完量为 0 且各成交账户保存最新数据后，校验成交名本合计大于零且小于等于预交易名本，再由孖展交易员二次确认计划名本、各账户的成交名义本金与成交期初价、成交名义本金合计及计划差额；增持同时展示最新名本与期初价。计划 100 万、实际确认 40 万可完成，未执行的 60 万不回写，也不自动续建任务。等额正常推送，低于计划需确认差额，超过预交易名本时拦截。账户有新成交或原持仓变化时，账户行、表格上方及弹窗底部显示更新提醒。可逐行点「自动计算」；未重算直接点推送时，先弹出二次确认，列出受影响账户，确认后只重算这些账户，不推送；返回核对保留当前填写。重算后须重新保存。最终确认时再次校验任务状态、已保存数据和增持持仓；有未保存修改时拦截。成功才写回并标记「已完成」，相同任务重复提交不重复成单或累加。</li>
+<li><strong>买入订单回写。</strong> 新增买入按「清仓子单复用」逐账户处理，每个成交账户形成一条独立持仓。对冲子单的总名义本金和渠道期初价分别取该账户保存的成交名义本金和成交期初价，股数取实际成交；有明确孖展主单时相应复用或新增孖展子单并一对一绑定。增持只更新指定原子单及其关联孖展子单，原编号及关联不变。实际股数和成交成本按原始成交累加，回写后的剩余名本和渠道期初价取最终保存的最新值，直接覆盖、不再另加一次；已有行权或在途记录保留，可用名本按更新后的剩余名本扣除在途占用。两类买入均不改期权客户主单名本、期初价和原始成交明细。</li>
 <li><strong>存续期卖出上限。</strong> <code>本订单净可卖股数 = MAX(0, MIN(本期权子单持仓股数，本期权子单可用股数) − 尚未核销的占用股数)</code>。无孖展关联时按本订单净可卖股数限卖。有孖展关联时取本订单净可卖股数和渠道可卖股数两者的较小值；渠道关联失效或余额未知时不允许卖出。渠道可卖量取考虑券商冻结和其他任务占用后的余额，同一笔冻结或占用只计一次。申请提交成功后占用。补单和 FIX 成交先进入交易任务，孖展交易员确认并推送后按实际量回写及释放差额。零成交且无在途委托时，任务撤销后释放全部占用。</li>
 <li><strong>卖出回写默认值。</strong> <code>卖出名本 = 发起时原期权持仓子单的总名义本金 × 卖出股数 ÷ 发起时该子单的剩余持仓股数</code>，按元四舍五入。公式中的总名义本金取发起时该持仓子单列表左侧的值，计划展示用计划股数，确认窗默认用实际卖出股数。全量卖出时默认取该子单全部剩余名本。期末价默认取本任务实际卖出成交金额合计除以实际成交股数，按每股元保留四位小数。不同任务分别汇总各自的成交。</li>
-<li><strong>存续期卖出推送确认。</strong> 已有实际成交且对冲未完量为 0 时，孖展交易员点「推送建仓信息」，弹窗展示原期权子单号、实际卖出股数、实际成交均价及原子单剩余名本、本次预交易名本及差额，并预填可编辑的「回写名本（万元）」和「期末价格（元/股）」。两项必填，最多四位小数。期末价格可为 0。回写名本须大于 0、严格小于本次预交易名本且不超过原子单剩余名本。名本以万元录入、以整元写回。点击「返回核对」或关闭弹窗时保留交易任务及其成交。点击「确认推送」时再次校验成交、持仓和任务状态，数据已变更时提示重新核对。推送日志记录实际卖出股数、确认名本和期末价格。</li>
+<li><strong>存续期卖出推送确认。</strong> 已有实际成交且对冲未完量为 0 时，孖展交易员点「推送建仓信息」，弹窗展示原期权子单号、实际卖出股数、实际成交均价及原子单剩余名本、本次预交易名本及差额，并预填可编辑的「回写名本（万元）」和「期末价格（元/股）」。两项必填，最多四位小数。期末价格可为 0。回写名本须大于 0、小于等于本次预交易名本且不超过原子单剩余名本。名本以万元录入、以整元写回。点击「返回核对」或关闭弹窗时保留交易任务及其成交。点击「确认推送」时再次校验成交、持仓和任务状态，数据已变更时提示重新核对。推送日志记录实际卖出股数、确认名本和期末价格。</li>
 <li><strong>存续期卖出回写。</strong> 取确认窗提交的名本和期末价格生成期权卖出结果子单。原期权持仓子单的总名义本金扣减本次确认名本，已行权名本为 0，可用名本等于扣减后的总名义本金。持仓股数及可用股数按实际卖出量更新，归属成交市值按剩余持仓股数比例更新。即使全量卖出，名本扣减仍取最终确认值。期权主单客户名本及客户行权余额由客户业务维护。有孖展关联时，渠道按实际成交记录维护名本、股数和成交均价；无孖展关联时，只回写期权订单。重复推送复用原结果。</li>
 <li><strong>买入期权资格。</strong> 在原期权主单维度核对全部有效对冲持仓，包含同业务原有期权持仓和已绑定的正股持仓。持仓历史已清零时可补做期权对冲。历史持仓暂未绑定时，先核对是否确实无仓。</li>
 </ul>
@@ -2577,7 +2725,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <p><strong>交易台列表验收。</strong> 对照旧系统，核对列表仅新增「交易动作」和「合约类型」两列，其余列及查询、排序分页、状态、进度和操作沿用原样。开仓买入任务的合约类型显示「孖展合约」。验证有正股名本的孖展建仓指令正常推送交易台，孖展仅期权对冲跳过交易台。期权建仓指令只推送期权建仓信息。常规期权存续期正股任务及原有行权卖出沿用各自流程。</p>
 <p><strong>建仓信息验收。</strong> 期权列表设定交易起始日范围后，核对索引包含全部分页。切索引局部状态时列表行和勾选保持原样。默认日期样例应为两项自动生成、两项休市待配置、三项日历未覆盖。部分保存后只更新有效项目，休市原候选日仍可查。孖展建仓信息首次推送，修订后再次推送并核对沿用原母单及相应子单号。分别用已有部分行权结果、已有部分卖出结果的母单验证拦截，订单数据保留。</p>
 <p><strong>跨业务绑定验收。</strong> 两个方向分别用不同客户的同标的未到期子单测试。不同标的、已到期、已绑定均不出现在候选中。验证同弹窗重复选择被拦截、两个草稿拟选同一渠道时只有先推送者可绑定，以及订单补绑应用相同校验。孖展再次推送时核对原期权关联及子单编号保留。</p>
-<p><strong>存续期正股验收。</strong> 用 <code>DEMO-OC-DEMO002.SZ</code> 验证无需绑定即可发起新增买入；按两账户确认 25 万及 15 万，推送前订单不变，确认后新增两条子单且不生成孖展订单。同账户再次从主单发起时新增一条子单；从指定持仓增持时只修改该子单。核对增持参考值、手改覆盖、同任务去重及无成交／有在途 FIX／未保存拦截。核对「订单数据」位置与正常孖展开仓一致，新成交或原持仓变化时有醒目提示；直接推送先询问是否重算，取消保留输入，确认只重算受影响账户且必须重新保存。有明确孖展关联时核对新增子单一对一、增持按两侧各自保存值更新，期权客户主单不变。</p>
+<p><strong>存续期正股验收。</strong> 用 <code>DEMO-OC-DEMO002.SZ</code> 验证无需绑定即可发起新增买入；按两账户确认 25 万及 15 万，推送前订单不变，确认后新增两条子单且不生成孖展订单。无已清仓子单时，同账户再次从主单发起仍新增一条子单；从指定持仓增持时只修改该子单。核对增持参考值、手改覆盖、同任务去重及无成交／有在途 FIX／未保存拦截。核对「订单数据」位置与正常孖展开仓一致，新成交或原持仓变化时有醒目提示；直接推送先询问是否重算，取消保留输入，确认只重算受影响账户且必须重新保存。有明确孖展关联时核对新增子单一对一、增持按两侧各自保存值更新，期权客户主单不变。</p>
 <p><strong>待确认。</strong> 存量订单的渠道关联及归属字段是否需要集中补录、哪些订单需要补录，以及已有的一对多关联如何处理，由业务确认。当前评审使用样例数据。</p>
 </section>
 <section aria-labelledby="launch-history">
@@ -4133,7 +4281,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
           ['调整开仓买入交接','仅接收有正股名本的孖展建仓指令；按券商账户保存最新成交数据后推送。'],
           ['统一交易弹窗','买卖方向右侧展示成交进度，逐笔 FIX 委托及人工录单统一展示在交易明细，最新指令显示改动时间。'],
           ['统一人工补录与手续费','所有正股人工补录均可按不含费单价或金额录入。手续费按券商规则带出，可手填或修改；逐笔明细回显买入含费成本或卖出扣费后实收。'],
-          ['增加推送校验与确认','成交名本合计严格小于预交易名本、对冲未完量为 0 时，二次确认差额后推送。'],
+          ['增加推送校验与确认','存续期交易允许等额推送，低于计划确认差额，超额或有在途未完量时拦截。'],
           ['新增存续期买入成交确认','在弹窗左侧委托区下方维护「订单数据」，按券商账户保存成交名义本金和成交期初价。与正常孖展开仓统一更新提醒和重算确认；增持额外确认最新名本和期初价。']
         ]],
         'create':['期权建仓指令','财务线下通知各渠道名本。沿用现有客户确认、财务确认和建仓信息推送。'],
@@ -4143,12 +4291,12 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         'margin-building':['孖展建仓信息','仅期权对冲由孖展建仓指令直接生成。存在孖展对冲时，券商账户及成交股数取交易台推送的账户数据。期权归属名本取指令确认值。推送孖展订单前校验期权分录合计及全部渠道名本配平。保存修订后可再次推送，母单已有行权或卖出结果子单时停止同步。'],
         'option-orders':['期权订单','沿用原主子单列表、客户行权入口和已到期子单平铺查询。',[
           ['新增存续期交易','在主单操作区增加「存续期交易」。正股买入无需先绑定孖展子单；卖出须有可用正股。由孖展交易员确认推送后才回写。'],
-          ['区分新增买入和指定子单增持','从主单发起按成交账户新增对冲子单，即使同账户也不合并；从持仓行增持只更新指定子单。新增子单的总名义本金和渠道期初价取交易员保存的成交名义本金和成交期初价。'],
+          ['区分新增买入和指定子单增持','从主单发起的买入按账户形成独立持仓，优先按编号自动复用已清仓正股子单。从持仓行增持只更新指定子单。新增子单的总名义本金和渠道期初价取交易员保存的成交名义本金和成交期初价。'],
           ['新增绑定孖展子单','主单可首次绑定，待补绑子单可补全关联。候选为同标的、未到期且未被绑定的孖展子单；首次绑定新增期权子单，补绑保留原子单编号。'],
           ['调整右侧对冲渠道明细','接单券商标注对冲类型。期权明细显示结构、期权费率和到期日；孖展明细显示持仓股数。渠道期初价和系统内对冲子单编号单列，券商订单编号仍单独保留。'],
           ['新增对冲筛选','主列表可按对冲方式筛选，并可快捷查看当前无对冲持仓的订单。']
         ]],
-        'margin-orders':['孖展订单','推送孖展订单成功后，按正股账户和期权对冲分录生成子单，先正股、后期权，编号从母单号后缀 -1 起。保证金和支付金额按各渠道的下单名本计算。子单备注默认取母单备注，可独立编辑。正股卖出确认后，更新对应孖展子单的持仓和卖出回报。'],
+        'margin-orders':['孖展订单','推送孖展订单成功后，按正股账户和期权对冲分录生成子单，先正股、后期权，编号从母单号后缀 -1 起。保证金和支付金额按各渠道的下单名本计算。子单备注默认取母单备注，可独立编辑。新增存续期交易，覆盖正股买入、增持、卖出以及无仓时绑定期权对冲。',[['存续期正股交易','从主单发起买入，从正股子单发起增持或卖出，孖展交易台确认并推送后更新子单。'],['清仓子单复用','新增买入时按子单编号升序自动复用，确认窗显示匹配结果。'],['卖出结果子单','按实际可卖股数执行，可全量卖出。推送后扣减原仓并新增卖出记录。']]],
         'hx-instruction':['行权指令','本页为前版行权流程演示。'],
         'hx-info':['行权信息','本页为前版行权流程演示。'],
         'life-inquiry':['批量询价','两类业务各自按原路径办理询价。期权订单当前无有效对冲持仓时可进入原期权买入流程。'],
@@ -4157,7 +4305,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       };
       if(launchNotes[state.tab]){
         const [title,note,changes]=launchNotes[state.tab];
-        const childRules=state.tab==='margin-orders'?`<p>${readerLink('launch-writeback','查看子单字段及验收')}</p>`:
+        const childRules=state.tab==='margin-orders'?`<p>${readerLink('launch-margin-life','查看存续期流程')} · ${readerLink('launch-writeback','查看子单字段及验收')}</p>`:
           state.tab==='structure-config'?`<p>${readerLink('launch-structure','查看结构配置规则')}</p>`:'';
         const changeList=changes?`<h3>本次改动</h3><ul>${changes.map(([label,detail])=>`<li><strong>${esc(label)}：</strong>${esc(detail)}</li>`).join('')}</ul><p>${readerLink('launch-delta','查看与旧系统的对照')}</p>`:'';
         $('page-prd').innerHTML=`<p class="eyebrow">当前页需求</p><h2>${title}</h2><p>${note}</p>${changeList}${childRules}${fullPrd}`;
@@ -4348,7 +4496,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
     }
     function orderPositions(c){
       if(c.channelBindings?.length)return [...(c.hedgePositions??[]),...c.channelBindings];
-      if(c.hedgePositions?.length&&(c.lifeOrders?.length||c.hedgePositions.some(p=>p.lifeClosed)))return c.hedgePositions;
+      if(c.hedgePositions?.length&&(c.lifeOrders?.length||c.hedgePositions.some(p=>p.lifeClosed||p.crossChannel)))return c.hedgePositions;
       if(!c.way||c.way==='none')return [];
       if(c.hedgePositions?.length)return c.hedgePositions;
       const fills=c.internalFills??[],kind=isStock(c.way)?'stock':'option';
@@ -4551,12 +4699,12 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         `卖出 ${fmt(line.qty)} 股`:`期末价格 ${orderValue(line.brokerPrice,4)} 元`).join('<br>')||'-';
       const subNo=t.resultSub;
       const link=isSale?esc(subNo):ceButton('info',subNo,t.id,null,'oo-link');
-      const remark=margin?'':editableChildRemark(c,subNo,t.orderRemark,`data-result-sub="${esc(subNo)}"`);
+      const remark=editableChildRemark(c,subNo,t.orderRemark,`data-result-sub="${esc(subNo)}"`);
       const cells=margin?marginChildCustomerCells(c,{
-        exerciseDate:t.postedAt.slice(0,10),expireText:t.expireText,nominal:t.confirmedNominal,
+        exerciseDate:t.postedAt.slice(0,10),expireText:isSale||t.expireText,nominal:t.confirmedNominal,
         exercisedNominal:t.confirmedNominal,transitNominal:0,availableNominal:0,
         initialPrice:t.initialPrice??c.initial,endingPrice:t.savedPrice,actualSettlement:t.actualSettlement,orderRemark:t.orderRemark
-      },link):[link,esc(t.postedAt.slice(0,10)),'是',
+      },link,isSale?remark:undefined):[link,esc(t.postedAt.slice(0,10)),'是',
         optionWan(t.confirmedNominal),optionWan(t.confirmedNominal),optionWan(0),optionWan(0),
         orderValue(t.initialPrice??c.initial,4),orderValue(t.savedPrice,4),orderValue(t.settlementAmount,2),
         orderValue(t.taxAmount,2),orderValue(t.actualSettlement,2),remark];
@@ -4572,7 +4720,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
     }
     function optionChildTable(c,hedgeOnly=false,exerciseRows=[],tableLabel='期权子订单'){
       const positions=orderPositions(c);
-      const optionOrder=c.source==='option',sales=optionOrder?optionSales(c):[];
+      const optionOrder=c.source==='option',sales=hedgeOnly?[]:optionSales(c);
       if(!positions.length&&!exerciseRows.length&&!sales.length)return `<div class="hedge-empty">${c.way?'关联持仓明细待核对':'历史对冲方式未留存，关联持仓待核对'}</div>`;
       const columns=[...(hedgeOnly?[['持仓子单编号',138]]:optionOrder?childCustomerColumns:marginChildCustomerColumns),...childHedgeColumns];
       const customerCount=columns.length-childHedgeColumns.length;
@@ -4621,7 +4769,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
     function marginChildTable(c){
       const positions=orderPositions(c);
       const exercises=state.tasks.filter(t=>t.ce&&t.contract===c.id&&t.resultSub);
-      if(!positions.length&&!exercises.length)return `<div class="hedge-empty">${c.way==='none'?'当前无对冲持仓':c.balancePending?'对冲持仓待核对':'关联持仓明细待核对'}</div>`;
+      if(!positions.length&&!exercises.length&&!optionSales(c).length)return `<div class="hedge-empty">${c.way==='none'?'当前无对冲持仓':c.balancePending?'对冲持仓待核对':'关联持仓明细待核对'}</div>`;
       return optionChildTable(c,false,exercises,'孖展子订单');
     }
     document.addEventListener('click',e=>{
@@ -4703,7 +4851,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       return o.contractRef||(p?.kind==='option'&&!p.lifeClosed&&p.broker===o.broker&&p.account===o.account?brokerOrderNumber(c,p):'');
     }
     const lifeAccount=p=>[p.broker,p.account].filter(Boolean).join(' · ');
-    const lifeRows=()=>state.contracts.filter(c=>c.source==='option').flatMap(c=>(c.lifeOrders||[]).map(o=>({c,o})));
+    const lifeRows=()=>state.contracts.flatMap(c=>(c.lifeOrders||[]).map(o=>({c,o})));
     function lifeTable(headers,rows,label,emptyText='暂无记录'){
       return `<div class="table-wrap life-wrap" tabindex="0" role="region" aria-label="${esc(label)}"><table class="life-table"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}">${esc(emptyText)}</td></tr>`}</tbody></table></div>`;
     }
@@ -4744,9 +4892,10 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       ]}))).reverse().filter(row=>row.cells.join(' ').toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>newestFirst(a,b)||b.cells[0].localeCompare(a.cells[0]));
       return lifeTable(['成交时间','主单','子单','交易编号','工具','方向','成交券商','账户',kind==='stock'?'成交凭据':'订单编号／成交凭据','来源','成交量','成交价格／期初价',...(hasBuy?['期权费率']:[]),'成交金额／期权收付（元）','费用（元）','买入净利润','卖出净利润'],rows.map(row=>row.cells.map(esc)),'存续期成交明细');
     }
-    const canRequestStock=c=>c.status==='存续'&&state.read==='normal'&&['execution','finance'].includes(state.role);
+    const canRequestStock=c=>c.status==='存续'&&(c.source!=='margin'||!marginOrderExpired(c,lifeNow().slice(0,10)))&&state.read==='normal'&&['execution','finance'].includes(state.role);
     const hasStockChannelRef=p=>!!(p?.channelOrderId||p?.channelPositionId||p?.channelNo);
     function stockBuyParent(c,position){
+      if(c.source!=='option')return null;
       const linked=orderPositions(c).filter(p=>p.kind==='stock'&&p.channelOrderId);
       const parentIds=position?[position.channelOrderId].filter(Boolean):[...new Set(linked.map(p=>p.channelOrderId))];
       if(parentIds.length!==1)return null;
@@ -4755,7 +4904,8 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
     }
     function stockSaleChannel(c,p){
       const channel=launchSourcePosition(p);
-      return channel&&channel.c===stockBuyParent(c,p)&&channel.p.kind==='stock'&&!channel.p.lifeClosed?channel:null;
+      return channel&&channel.c===stockBuyParent(c,p)&&channel.p.kind==='stock'&&!channel.p.lifeClosed&&
+        channel.p.broker===p.broker&&channel.p.account===p.account?channel:null;
     }
     function optionStockBindingButton(c,style='button'){
       if(c.status!=='存续'||state.role!=='execution'||state.read!=='normal')return '';
@@ -4776,16 +4926,19 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const rows=positions.map((p,i)=>({p,number:optionChildNumber(c,p,i)}))
         .sort((a,b)=>compareChildNumbers(c,a.number,b.number))
         .map(({p,number})=>[esc(number),lifeKind(p.kind),p.lifeClosed?'已清仓':esc(lifeAccount(p)),lifeQuantity(p.currentQty,p.kind),p.kind==='stock'?(p.availableQty==null?'待核对':lifeQuantity(lifeSellLimit(c,p),'stock')):'',holdingActions(p)]);
-      const intro=facts([['客户主单',esc(c.id)],['归属客户',esc(c.client)],['客户名义本金',optionWan(c.nominal)],['标的',esc(c.stock)+' '+esc(c.code)],['初始对冲方式',esc(wayText('option',c.openingWay??c.way))],['当前对冲方式',esc(wayText('option',c.way))]]);
+      const intro=facts([['客户主单',esc(c.id)],['归属客户',esc(c.client)],['客户名义本金',optionWan(c.nominal)],['标的',esc(c.stock)+' '+esc(c.code)],['初始对冲方式',esc(wayText(c.source,c.openingWay??c.way))],['当前对冲方式',esc(wayText(c.source,c.way))]]);
       const deal=`<section class="section-block"><h3 class="section-title">对冲持仓</h3>${lifeTable(['子单','工具','当前接单券商','当前持仓','可卖股数','操作'],rows,'当前持仓')}</section>`;
       const archives=positions.flatMap((p,i)=>(p.lifeHistory||[]).map(a=>[esc(optionChildNumber(c,p,i)),lifeKind(a.kind),esc(lifeAccount(a)),esc(a.contractRef||''),a.assignedPending?'待核对':optionWan(a.assigned),esc(a.time),a.fillIds.map(id=>{const f=c.internalFills?.find(f=>f.id===id);return esc(f?.bookingId||f?.external||id)}).join('、')]));
       const closed=archives.length?`<section class="section-block"><h3 class="section-title">已清仓持仓</h3>${lifeTable(['子单','工具','历史券商账户','券商订单编号','归属名本','清仓时间','原买入交易／成交凭据'],archives,'已清仓持仓')}</section>`:'';
       const terminal=(c.lifeOrders||[]).filter(o=>!lifePending(o));
       const finished=terminal.length?`<details class="section-block"><summary>已结束指令（${terminal.length}）</summary>${lifeTable(['交易编号','方向','指令量','已成交','状态','来源'],terminal.map(o=>[esc(o.id),o.side,lifeRequestAmount(o),lifeQuantity(o.done,o.kind),o.status,o.stockTrades?esc(o.deal):o.side==='行权'?lifeButton('hx-open',o.infoAt?'行权信息':'行权指令',c.id,o.id,'text-button'):o.quoteId?lifeButton('instruction','建仓指令',c.id,o.id,'text-button'):o.kind==='stock'&&o.side==='买入'?lifeButton('execute','交易详情',c.id,o.id,'text-button'):'—']),'已结束指令')}</details>`:'';
       const requesting=requestTarget!==null;
+      const allowOption=canTrade&&canRequestStock(c)&&orderExposure(c)==='unhedged';
+      const optionEntry=allowOption?(c.source==='option'?lifeButton('new','买入期权',c.id,'option','button primary'):
+        action('launch-bind','绑定期权子单','Link',`data-id="${esc(c.id)}"`)):'';
       const footer=requesting?lifeButton('home','取消发起',c.id)+`<button type="submit" form="life-stock-request-form" class="button primary">${I('Send')}提交孖展交易任务</button>`:
-        action('close-dialog','关闭')+(canTrade&&orderExposure(c)==='unhedged'?lifeButton('new','买入期权',c.id,'option','button primary'):'')+
-        (canRequestStock(c)?lifeButton('new','发起孖展交易',c.id,'stock'):'')+optionStockBindingButton(c);
+        action('close-dialog','关闭')+optionEntry+
+        (canRequestStock(c)?lifeButton('new','发起孖展交易',c.id,'stock'):'')+(c.source==='option'?optionStockBindingButton(c):'');
       modal('存续期交易 · '+c.id,intro+(requesting?stockRequestForm(c,requestTarget,requestSide):'')+deal+lifeQueue(null,c.id)+finished+closed+`<section class="section-block"><h3 class="section-title">历史成交</h3>${lifeHistory(c.id)}</section>`,footer,'work-dialog');
       if(requesting){
         const form=$('life-stock-request-form');
@@ -4854,7 +5007,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const o={kind:'stock',side,target,...(sell?{qty,broker:position.broker,account:position.account,saleBasis:{nominal:sellNominal,qty:position.currentQty}}:{budget}),deal:marginDealText(values,side),commandAt:lifeNow(),dealSpec:{mode:values.mode,limit:values.limit},sourceRevision:position?.lifeRevision??0,
         stage:'execution',status:'未成交',done:0,fills:[],stockTrades:[],channelOrder:channel?.c.id??buyParent?.id,channelPosition:(channel||buyChannel)?.p.id};
       lifeCommit(c,o);
-      recordBusinessEvent(o,`创建存续期${side}任务，${sell?'计划卖出 '+lifeRequestAmount(o):'预交易名本 '+lifeRequestAmount(o)} · ${o.deal}`,state.role==='finance'?'财务':'期权交易员');
+      recordBusinessEvent(o,`创建存续期${side}任务，${sell?'计划卖出 '+lifeRequestAmount(o):'预交易名本 '+lifeRequestAmount(o)} · ${o.deal}`,state.role==='finance'?'财务':ceTrader(c));
       lifeHome(c);
       toast('已生成孖展交易任务 '+o.id+'，请线下通知孖展交易员');
     }
@@ -5187,14 +5340,13 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const own=Math.min(p.currentQty,p.kind==='stock'?(p.availableQty??0):p.currentQty)-reserved-allocations;
       if(p.kind!=='stock')return Math.max(0,own);
       const channel=stockSaleChannel(c,p);
-      if(!channel)return hasStockChannelRef(p)?0:Math.max(0,own);
-      const occupied=state.contracts.reduce((sum,client)=>sum+(client.lifeOrders||[])
-        .filter(o=>o.id!==except&&o.stockTrades&&o.side==='卖出'&&lifePending(o))
-        .reduce((n,o)=>{
-          const target=orderPositions(client).find(row=>row.id===o.target);
-          return n+(target?.channelOrderId===channel.c.id&&target.channelPositionId===channel.p.id?o.qty:0);
-        },0),0);
-      return Math.max(0,Math.min(own,Math.min(channel.p.currentQty,channel.p.availableQty??0)-occupied));
+      if(channel)return Math.max(0,Math.min(own,lifeSellLimit(channel.c,channel.p,except)));
+      if(hasStockChannelRef(p))return 0;
+      if(c.source!=='margin')return Math.max(0,own);
+      const linkedReserved=state.contracts.filter(order=>order.source==='option').reduce((sum,order)=>sum+
+        (order.lifeOrders??[]).filter(o=>o.id!==except&&o.side==='卖出'&&lifePending(o)&&
+          o.channelOrder===c.id&&o.channelPosition===p.id).reduce((qty,o)=>qty+o.qty,0),0);
+      return Math.max(0,own-linkedReserved);
     }
     function lifeCommit(c,o){
       if(o.id)return;
@@ -5317,7 +5469,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       if(dialog.open)return Promise.resolve(null);
       const form=dialog.querySelector('form'),{nominalWan,endingPrice}=form.elements;
       const facts=[
-        ['原期权子单',subNo],
+        ['原持仓子单',subNo],
         ['实际卖出股数',fmt(qty)+' 股'],
         ['实际成交均价',fmt(cash/qty,4)+' 元/股'],
         ['原子单剩余名本',optionWan(beforeNominal)],
@@ -5326,10 +5478,11 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       $('stock-sale-confirm-facts').innerHTML=facts.map(([label,value])=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('');
       nominalWan.value=suggestedNominal/10000;
       nominalWan.min='0.0001';
-      nominalWan.max=Math.min(beforeNominal,budget-1)/10000;
+      nominalWan.max=Math.min(beforeNominal,budget)/10000;
       const showDifference=()=>{
         const nominal=Math.round(nominalWan.valueAsNumber*10000);
-        $('stock-sale-confirm-difference').textContent=stockHandoffAmountIssue(budget,nominal)||'未执行名本 '+optionWan(budget-nominal)+'。确认后按所填名本及期末价格推送。';
+        $('stock-sale-confirm-difference').textContent=stockHandoffAmountIssue(budget,nominal,true)||
+          (nominal<budget?'确认按实际成交结束任务？未执行名本 '+optionWan(budget-nominal)+'。':'成交名本等于本次预交易名本。');
       };
       nominalWan.oninput=showDifference;
       showDifference();
@@ -5357,7 +5510,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       if(sell){
         const subNo=optionChildNumber(c,p,positions.indexOf(p));
         const budget=stockRequestBudget(task);
-        if(!Number.isSafeInteger(budget)||budget<=1)return dialogError('本次预交易名本缺失或金额过小，请核对原指令。');
+        if(!Number.isSafeInteger(budget)||budget<=0)return dialogError('本次预交易名本缺失或无效，请核对原指令。');
         const channel=stockSaleChannel(c,p);
         if(!stockSaleRouteMatches(c,p,task))return dialogError('原持仓的孖展关联已变化，请核对本次卖出任务。');
         const beforeNominal=childAllocation(c,p);
@@ -5378,7 +5531,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
           return dialogError('成交或原子单持仓已更新，请重新核对并确认推送。');
         }
         const {nominal:soldNominal,price:savedPrice}=confirmation;
-        const amountIssue=stockHandoffAmountIssue(budget,soldNominal);
+        const amountIssue=stockHandoffAmountIssue(budget,soldNominal,true);
         if(amountIssue)return dialogError(amountIssue);
         if(!Number.isSafeInteger(soldNominal)||soldNominal<0||soldNominal>beforeNominal){
           return dialogError('回写名本须在 0 至原子单剩余名本之间。');
@@ -5390,12 +5543,14 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         const record=childOrderRecord(c,p);
         const resultSub=c.id+'-'+ceNextNumber(c),resultOrder=++recordSequence;
         if(channel)launchPostChannelSale(channel.c,channel.p,task,qty,time);
+        c.openingWay??=c.way;
         applyHedgeExit(c,p,qty,time);
         p.allocationNominal=remaining;
         p.stockSaleResultOrder=resultOrder;
-        p.originalSubOrder={...record,nominal:remaining,exercisedNominal:0,availableNominal:remaining};
-        Object.assign(task,{resultSub,resultOrder,confirmedNominal:soldNominal,initialPrice:c.initial,savedPrice,
-          ...customerSettlement(soldNominal,c.initial,savedPrice,0),taxAmount:0});
+        p.originalSubOrder={...record,nominal:p.allocationNominal,exercisedNominal:0,availableNominal:p.allocationNominal,
+          expireText:c.source==='margin'&&p.lifeClosed?true:record.expireText};
+        Object.assign(task,{resultSub,resultOrder,confirmedNominal:soldNominal,initialPrice:c.initial,savedPrice});
+        if(c.source==='option')Object.assign(task,customerSettlement(soldNominal,c.initial,savedPrice,0),{taxAmount:0});
         task.fills.push(...task.stockTrades.flatMap(trade=>trade.fills.map(fill=>({...fill,subNo}))));
         refreshCurrentHedgeWay(c);
       }else{
@@ -5408,29 +5563,32 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         if(issue)return dialogError(issue);
         const saved=accounts.map(a=>task.buySaved.get(a.key));
         const total=saved.reduce((sum,a)=>sum+a.writeNominal,0);
-        const amountIssue=stockHandoffAmountIssue(task.budget,total);
+        const amountIssue=stockHandoffAmountIssue(task.budget,total,true);
         if(amountIssue)return dialogError(amountIssue);
+        const placement=task.target?null:stockBuyPlacement(c,route,accounts);
+        const signature=placement?.map(row=>[row.local.number,row.local.position?.id,row.channel?.number,row.channel?.position?.id]);
         if(!confirmation){
           if(await stockHandoffConfirm(task.budget,total,[
             ['买入方式',task.target?'指定子单增持':'新增买入'],
-            ...accounts.map((a,i)=>[lifeAccount(a),'成交名义本金 '+optionWan(saved[i].writeNominal)+' · 成交期初价 '+fmt(saved[i].writePrice,4)+' 元/股 · '+fmt(a.shares)+' 股']),
-            ...(task.target?[['增持后期权子单',optionWan(saved[0].latestNominal)+' · '+fmt(saved[0].latestPrice,4)+' 元/股'],
+            ...accounts.map((a,i)=>[lifeAccount(a),'成交名义本金 '+optionWan(saved[i].writeNominal)+' · 成交期初价 '+fmt(saved[i].writePrice,4)+' 元/股 · '+fmt(a.shares)+' 股'+(placement?' · '+stockBuyPlacementText(placement[i]):'')]),
+            ...(task.target?[['增持后'+ceOrderLabel(c).replace('订单','')+'子单',optionWan(saved[0].latestNominal)+' · '+fmt(saved[0].latestPrice,4)+' 元/股'],
               ...(route.basis.channel?[['增持后孖展子单',optionWan(saved[0].channelNominal)+' · '+fmt(saved[0].channelPrice,4)+' 元/股']]:[])]:[])
-          ]))return pushStockRequest(c,task,{buySaved:saved});
+          ]))return pushStockRequest(c,task,{buySaved:saved,placement:JSON.stringify(signature??null)});
           return;
         }
         if(saved.length!==confirmation.buySaved.length||saved.some((a,i)=>a!==confirmation.buySaved[i])){
           return dialogError('成交数据已变化，请重新核对并确认推送。');
         }
-        accounts.forEach((account,i)=>postStockBuyAccount(c,task,route,account,saved[i],time));
+        if(JSON.stringify(signature??null)!==confirmation.placement)return dialogError('目标子单已变化，请重新核对并确认推送。');
+        accounts.forEach((account,i)=>postStockBuyAccount(c,task,route,account,saved[i],time,placement?.[i]));
         task.confirmedNominal=total;
       }
       task.done=qty;task.status='已完成';task.pushedAt=task.postedAt=time;
       state.orderExpanded[c.id]=true;
       const saleDetails=sell?`，回写名本 ${optionWan(task.confirmedNominal)}，期末价格 ${fmt(task.savedPrice,4)} 元/股`:`，成交名义本金 ${optionWan(task.confirmedNominal)}`;
-      recordBusinessEvent(task,`推送${label}至期权订单 ${c.id}，成交 ${fmt(qty)} 股${saleDetails}`,'孖展交易员');
+      recordBusinessEvent(task,`推送${label}至${ceOrderLabel(c)} ${c.id}，成交 ${fmt(qty)} 股${saleDetails}`,'孖展交易员');
       openStockRequest(c,task);
-      toast(label+'已推送至期权订单 '+c.id);
+      toast(label+'已推送至'+ceOrderLabel(c)+' '+c.id);
     }
     function launchSourcePosition(p){
       const c=getContract(p?.channelOrderId),pos=c&&orderPositions(c).find(row=>row.id===p.channelPositionId);
@@ -5535,8 +5693,9 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const accounts=stockBuyAccounts(task),increase=!!task.target,linked=increase&&!!task.channelOrder;
       const stale=locked||route.error?[]:stockBuyAccountsNeedingCalculation(task,accounts,route.basis);
       const positionChanged=stale.some(a=>JSON.stringify(task.buyDrafts.get(a.key).basis)!==JSON.stringify(route.basis));
-      const headers=['券商账户','实际成交','本次成交确认',...(increase?['期权对冲持仓']:[]),...(linked?['关联孖展持仓']:[]),...(!locked?['操作']:[])];
-      const display=(nominal,price)=>optionWan(nominal)+' / '+(price>0?fmt(price,4)+' 元/股':'未提供');
+      const headers=['券商账户','实际成交','本次成交确认',...(increase?['原对冲持仓']:[]),...(linked?['关联孖展持仓']:[])];
+      const nominalText=value=>numericValue(value)?fmt(value/10000,4):'—';
+      const priceText=value=>value>0?fmt(value,4):'—';
       const rows=accounts.map(a=>{
         const saved=task.buySaved?.get(a.key);
         let draft=task.buyDrafts?.get(a.key);
@@ -5545,32 +5704,38 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         const changed=locked||route.error?'':stockBuyAccountChange(a,draft,basis);
         const label=changed||(!a.shares?'待成交':saved&&!draft?.dirty?'已保存':'待保存');
         const input=(name,title,value)=>{
-          if(locked||!a.shares)return `<small>${title} <b>${esc(value??'—')}</b></small>`;
-          return `<label><small>${title}</small><input aria-label="${esc(lifeAccount(a)+' '+title)}" name="${name}" type="number" min="0.0001" step="0.0001" required value="${esc(value??'')}"></label>`;
+          if(locked||!a.shares)return `<span class="stock-basis-value">${esc(value??'—')}</span>`;
+          return `<input aria-label="${esc(lifeAccount(a)+' '+title)}" name="${name}" type="number" min="0.0001" step="0.0001" required value="${esc(value??'')}">`;
         };
         const values=locked?saved&&{writeWan:saved.writeNominal/10000,writePrice:saved.writePrice,latestWan:saved.latestNominal/10000,
           latestPrice:saved.latestPrice,channelWan:saved.channelNominal/10000,channelPrice:saved.channelPrice}:draft;
         const original=(scope,wan,price)=>{
           const old=basis?.[scope];
           const ref=stockBuyReference(old,a,Math.round(Number(values?.writeWan)*10000),Number(values?.writePrice));
-          return `<td>${old?`<strong>${esc(old.no)}</strong><small>原值 ${esc(display(old.nominal,old.price))} · ${fmt(old.shares)} 股</small>
-            <small data-buy-reference="${scope}">参考 ${ref?esc(display(ref.nominal,ref.price)):'—'}</small>`:'<small>原持仓待核对</small>'}
-            ${input(wan,'最新名本（万元）',values?.[wan])}${input(price,'最新期初价（元/股）',values?.[price])}</td>`;
+          const label=scope==='channel'?'关联孖展持仓':'原对冲持仓';
+          return `<td><div class="stock-basis-meta">${old?`<strong>${esc(old.no)}</strong><small>${fmt(old.shares)} 股</small>`:'<small>原持仓待核对</small>'}</div>
+            <div class="stock-basis">
+              <span></span><span class="stock-basis-heading">名本（万元）</span><span class="stock-basis-heading">期初价（元/股）</span>
+              <span class="stock-basis-label">原值</span><span class="stock-basis-value">${nominalText(old?.nominal)}</span><span class="stock-basis-value">${priceText(old?.price)}</span>
+              <span class="stock-basis-label">参考</span><span data-buy-reference="${scope}-nominal">${nominalText(ref?.nominal)}</span><span data-buy-reference="${scope}-price">${priceText(ref?.price)}</span>
+              <span class="stock-basis-label">最新</span>${input(wan,label+' 最新名本（万元）',values?.[wan])}${input(price,label+' 最新期初价（元/股）',values?.[price])}
+            </div></td>`;
         };
         const attrs=a.shares&&!route.error?'':'disabled';
         return `<tr data-life-buy-account="${esc(a.key)}" class="${changed?'stock-account-stale':''}">
-          <th scope="row">${esc(lifeAccount(a))}<small class="stock-account-state ${changed?'stale':saved&&!draft?.dirty?'saved':''}">${label}</small></th>
-          <td>${fmt(a.shares)} 股<small>上手均价 ${a.price==null?'—':fmt(a.price,4)+' 元/股'}</small><small>成交金额 ${fmt(a.amount,2)} 元</small></td>
-          <td>${input('writeWan','成交名义本金（万元）',values?.writeWan)}${input('writePrice','成交期初价（元/股）',values?.writePrice)}</td>
+          <th scope="row">${esc(lifeAccount(a))}<small class="stock-account-state ${changed?'stale':saved&&!draft?.dirty?'saved':''}">${label}</small>
+            ${locked?'':`<div class="stock-account-tools">${action('life-buy-calculate','自动计算','',attrs,'text-button')}${action('life-buy-save','保存订单数据','',attrs,'text-button')}</div>`}</th>
+          <td><dl class="stock-values"><dt>股数（股）</dt><dd>${fmt(a.shares)}</dd><dt>均价（元/股）</dt><dd>${priceText(a.price)}</dd><dt>金额（元）</dt><dd>${fmt(a.amount,2)}</dd></dl></td>
+          <td><div class="field"><span>成交名本（万元）</span>${input('writeWan','成交名义本金（万元）',values?.writeWan)}</div>
+            <div class="field"><span>成交期初价（元/股）</span>${input('writePrice','成交期初价（元/股）',values?.writePrice)}</div></td>
           ${increase?original('option','latestWan','latestPrice'):''}${linked?original('channel','channelWan','channelPrice'):''}
-          ${locked?'':`<td>${action('life-buy-calculate','自动计算','',attrs,'text-button')}${action('life-buy-save','保存订单数据','',attrs,'text-button')}</td>`}
         </tr>`;
       });
-      return `<section class="section-block" id="life-buy-accounts"><h3 class="section-title">订单数据</h3>
+      return `<section class="section-block" id="life-buy-accounts" data-stock-table>${stockTableTitle('订单数据')}
         ${locked?'':route.error?`<p class="stock-account-warning" role="status">${esc(route.error)}</p>`:
           stockAccountUpdateWarning(stale.length,positionChanged?'原持仓或成交已更新，请重新计算并保存订单数据。':undefined)}
         <div class="table-wrap" role="region" aria-label="券商成交数据" tabindex="0">
-        <table class="data-table stock-account-table life-buy-account-table ${locked?'stock-account-readonly':''}">
+        <table class="data-table stock-account-table stock-account-readonly life-buy-account-table" data-holdings="${linked?2:increase?1:0}">
         <colgroup>${headers.map(()=>'<col>').join('')}</colgroup><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
         <tbody>${rows.join('')||`<tr><td colspan="${headers.length}" class="muted">暂无账户订单数据</td></tr>`}</tbody></table></div></section>`;
     }
@@ -5581,6 +5746,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       updated.querySelector('.table-wrap').scrollLeft=scroll;
       $('life-buy-account-footer').innerHTML=stockBuyAccountFooter(c,task);
       icons(updated);
+      bindStockTableScroll(updated);
       bindStockBuyAccounts(c,task);
       return updated.querySelector(`[data-life-buy-account="${CSS.escape(accountKey)}"] [data-action="life-buy-save"]`);
     }
@@ -5598,6 +5764,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       if(!affected.length)return;
       affected.forEach(a=>calculateStockBuyAccount(task,a,route));
       const save=refreshStockBuyAccounts(c,task,affected[0].key);
+      selectStockTicketView('accounts');
       dialogError('已重新计算，请核对并保存订单数据。','success');
       save?.scrollIntoView({block:'nearest',inline:'nearest'});
       save?.focus({preventScroll:true});
@@ -5616,10 +5783,12 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         if(!['writeWan','writePrice'].includes(field.name)){draft.manual[field.name]=true;return}
         const account=stockBuyAccounts(task).find(a=>a.key===row.dataset.lifeBuyAccount);
         for(const [scope,wan,price] of [['option','latestWan','latestPrice'],['channel','channelWan','channelPrice']]){
-          const hint=row.querySelector(`[data-buy-reference="${scope}"]`);
-          if(!hint)continue;
+          const referenceNominal=row.querySelector(`[data-buy-reference="${scope}-nominal"]`);
+          const referencePrice=row.querySelector(`[data-buy-reference="${scope}-price"]`);
+          if(!referenceNominal||!referencePrice)continue;
           const ref=stockBuyReference(draft.basis?.[scope],account,Math.round(Number(draft.writeWan)*10000),Number(draft.writePrice));
-          hint.textContent=ref?'参考 '+optionWan(ref.nominal)+' / '+fmt(ref.price,4)+' 元/股':'参考 —';
+          referenceNominal.textContent=ref?fmt(ref.nominal/10000,4):'—';
+          referencePrice.textContent=ref?fmt(ref.price,4):'—';
           if(ref)for(const [name,value] of [[wan,ref.nominal/10000],[price,ref.price]]){
             if(!draft.manual[name])row.querySelector(`[name="${name}"]`).value=draft[name]=value;
           }
@@ -5658,13 +5827,43 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         refresh();dialogError('已保存该账户的订单数据。','success');
       };
     }
-    function postStockBuyAccount(c,task,route,account,saved,time){
+    function stockBuyPlacement(c,route,accounts){
+      const closed=order=>orderPositions(order).map((position,i)=>({position,number:optionChildNumber(order,position,i)}))
+        .filter(({position})=>position.kind==='stock'&&position.lifeClosed&&position.currentQty===0)
+        .sort((a,b)=>compareChildNumbers(order,a.number,b.number));
+      const localSlots=closed(c),marginSlots=route.margin?closed(route.margin):[];
+      let nextLocal=ceNextNumber(c),nextChannel=route.margin?ceNextNumber(route.margin):0;
+      return accounts.map(()=>{
+        const local=localSlots.shift()??{number:c.id+'-'+nextLocal++};
+        if(!route.margin)return {local};
+        const index=marginSlots.findIndex(({position})=>channelBindingOwners(route.margin,position)
+          .every(({order,row})=>order===c&&row===local.position));
+        const channel=index>=0?marginSlots.splice(index,1)[0]:{number:route.margin.id+'-'+nextChannel++};
+        return {local,channel};
+      });
+    }
+    function stockBuyPlacementText({local,channel}){
+      const describe=row=>(row.position?'复用 ':'新增 ')+row.number;
+      return describe(local)+(channel?' · '+describe(channel):'');
+    }
+    function postStockBuyAccount(c,task,route,account,saved,time,placement){
       const base={kind:'stock',broker:account.broker,account:account.account,accountId:account.accountId,
         currentQty:0,availableQty:0,assigned:saved.writeNominal,initial:saved.writePrice};
-      const create=(order,extra={})=>{
-        const id=`${order.id}-${ceNextNumber(order)}`;
-        const position={...base,...extra,id,subOrderNo:id,fillIds:[],createdOrder:++recordSequence};
-        (order.hedgePositions??=orderPositions(order).filter(p=>!p.channelBinding)).push(position);
+      const open=(order,slot,extra={})=>{
+        const {number,position:closed}=slot;
+        const position=closed??{id:number,subOrderNo:number,createdOrder:++recordSequence};
+        if(closed){
+          if(order.brokerOrderNumbers)delete order.brokerOrderNumbers[position.id];
+          for(const key of ['allocationNominal','external','brokerOrderNo','channelNo','channelOrderId',
+            'channelPositionId','pendingStockQty','customerAllocationBasis','usesCustomerPosition','expiry']){
+            delete position[key];
+          }
+          position.stockSaleResultOrder=recordSequence;
+          position.lifeRevision=(position.lifeRevision??0)+1;
+        }else (order.hedgePositions??=orderPositions(order).filter(p=>!p.channelBinding)).push(position);
+        Object.assign(position,base,{subOrderNo:number,lifeClosed:false,assignedPending:false,stockCost:0,fillIds:[],crossChannel:false},extra);
+        if(order.source==='margin')initMarginChild(order,position,{price:position.initial});
+        else initOptionChild(order,position,position.assigned);
         return position;
       };
       const update=(order,p,nominal,price)=>{
@@ -5691,19 +5890,18 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const {margin}=route;
       let linked=route.channel;
       if(margin){
-        linked??=create(margin,{expiry:margin.expiry});
+        margin.openingWay??=margin.way;
+        linked??=open(margin,placement.channel);
         update(margin,linked,task.target?saved.channelNominal:saved.writeNominal,task.target?saved.channelPrice:saved.writePrice);
       }
       c.openingWay??=c.way;
       let p=route.p;
       if(!p){
-        if(linked){
-          const no=optionChildNumber(margin,linked,orderPositions(margin).indexOf(linked));
-          const row={nominal:saved.writeNominal,shares:0,value:0,no,initial:saved.writePrice,brokerOrderNo:channelOpeningNumber(margin,linked)};
-          c.hedgePositions??=orderPositions(c).filter(p=>!p.channelBinding);
-          p=initOptionChild(c,{...launchPosition(c,row,nextBindingId(c),{c:margin,p:linked}),createdOrder:++recordSequence},saved.writeNominal);
-          (c.channelBindings??=[]).push(p);
-        }else p=initOptionChild(c,create(c),saved.writeNominal);
+        const link=linked?{
+          crossChannel:true,channelNo:placement.channel.number,channelOrderId:margin.id,channelPositionId:linked.id,
+          brokerOrderNo:channelOpeningNumber(margin,linked)
+        }:{};
+        p=open(c,placement.local,link);
       }
       const subNo=update(c,p,task.target?saved.latestNominal:saved.writeNominal,task.target?saved.latestPrice:saved.writePrice);
       task.fills.push(...account.fills.map(f=>({...f,subNo})));
@@ -5721,7 +5919,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const line=customerTask?.lines.find(l=>l.target===o.target);
       const amount=o.stockTask?stockRequestBudget(o.stockTask):o.ceId?line?.amount??o.budget:c.nominal;
       const amountText=sale?fmt(o.stockTask.qty):amount==null?'—':fmt(amount/10000,2);
-      const context=`<div class="order-context"><div><strong>${esc(c.stock)} ${esc(c.code)}</strong><p>期权订单 · ${origin}　${esc(c.id)}　${esc(c.client)}</p></div><div class="order-amount"><small>${amountLabel}</small><strong>${amountText}</strong></div></div>`;
+      const context=`<div class="order-context"><div><strong>${esc(c.stock)} ${esc(c.code)}</strong><p>${ceOrderLabel(c)} · ${origin}　${esc(c.id)}　${esc(c.client)}</p></div><div class="order-amount"><small>${amountLabel}</small><strong>${amountText}</strong></div></div>`;
       const groups=lifeTable(['子单','券商账户','持仓股数','可卖股数'],stocks.map(p=>[esc(optionChildNumber(c,p,positions.indexOf(p))),esc(lifeAccount(p)),lifeQuantity(p.currentQty,'stock'),lifeQuantity(p.availableQty==null?null:lifeSellLimit(c,p),'stock')]),'订单正股持仓');
       const controls=selectField('direction','交易方向',sideOptions,o.side)+lifeSelect('target','归属子单',targetOptions,o.target)+field('broker','接单券商',o.broker,'required maxlength="80"')+field('account','上手账户',o.account,'required maxlength="80"')+field('sellLimit','可卖股数','','readonly')+field('qty','委托数量（股）',o.qty,'type="number" min="1" step="1" required')+field('hedgeRatio','对冲率（%）',o.ratio??100,'type="number" min="0.01" step="0.01" required')+stockPriceFields(o.orderType,o.limit);
       const button=(key,text,cls)=>lifeButton(key,text,c.id,o.id,cls);
@@ -5739,7 +5937,9 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const progress=summary?deskMetrics(line.sellQty,summary.qty,summary.open):deskMetrics(o.qty,o.done,0);
       const multi=customerTask?.lines.filter(l=>l.kind==='stock'&&l.amount).length>1;
       const back=customerTask?.infoAt?(multi?ceButton('stock','返回卖出任务',o.ceId):'')+ceButton('info','查看客户行权信息',o.ceId):lifeButton('home','返回原订单',c.id);
-      modal('孖展交易台 · '+origin,context+stockDeskHeader(o.side,progress)+`<div class="order-layout"><div>${stockCommandSnapshot(customerTask?.deal||o.deal,customerTask?.approved||o.instructionAt||o.submittedAt)}<section class="section-block"><h3 class="section-title">委托交易</h3>${form}</section>${multi?'':ceStockOrderSection(c,customerTask)}</div><div><section class="section-block"><h3 class="section-title">订单持仓情况</h3>${groups}</section>${fillForm}</div></div>`+lifeStockDetail(c,orders,o),back+stockNextButton(c,o)+(placed&&canTrade&&o.fix?button('cancel',o.done?'撤销余量':'撤销委托'):'')+(multi?'':exerciseHandoffButton(c,customerTask)),'work-dialog');
+      modal('孖展交易台 · '+origin,stockTicketLayout(context+stockDeskHeader(o.side,progress),
+        `<div class="order-layout"><div>${stockCommandSnapshot(customerTask?.deal||o.deal,customerTask?.approved||o.instructionAt||o.submittedAt)}<section class="section-block"><h3 class="section-title">委托交易</h3>${form}</section></div><div><section class="section-block"><h3 class="section-title">订单持仓情况</h3>${groups}</section>${fillForm}</div></div>`,
+        multi?'':ceStockOrderSection(c,customerTask),lifeStockDetail(c,orders,o)),back+stockNextButton(c,o)+(placed&&canTrade&&o.fix?button('cancel',o.done?'撤销余量':'撤销委托'):'')+(multi?'':exerciseHandoffButton(c,customerTask)),'stock-ticket');
       const desk=$('stock-order-form');desk.lifeDesk={c,o,lock};lifeStockSelection(desk);
       if(placed||!canTrade)Array.from(desk.elements).forEach(el=>el.disabled=true);
     }
@@ -5794,7 +5994,9 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         (state.role==='execution'&&task.status!=='已撤销'?action('life-stock-push',(task.pushedAt?'已推送':'推送')+pushLabel,'Send',
           `data-id="${esc(c.id)}" data-ref="${esc(task.id)}" ${!active||!request.qty||request.open?'disabled':''}`,'button primary'):''):'';
       const title=task&&!sell?(task.target?'增持':'新增买入'):o.side;
-      modal('孖展交易台 · 存续期'+title,context+strip+`<div class="order-layout stock-buy-work"><div>${left}${accounts}${saleData}</div><div>${right}</div></div>`+lifeStockDetail(c,orders,o),task?taskFooter:lifeButton('home','返回原订单',c.id)+stockNextButton(c,o),'work-dialog');
+      modal('孖展交易台 · 存续期'+title,stockTicketLayout(context+strip,
+        `<div class="order-layout stock-buy-work"><div>${left}</div><div>${right}</div></div>`,accounts||saleData,lifeStockDetail(c,orders,o)),
+        task?taskFooter:lifeButton('home','返回原订单',c.id)+stockNextButton(c,o),'stock-ticket');
       if(accounts&&active)bindStockBuyAccounts(c,task);
       const desk=$('stock-order-form');
       desk.lifeDesk={c,o,lock};lifeStockSelection(desk);
@@ -6869,18 +7071,18 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         const legs=t.lines.filter(line=>line.kind==='stock'&&line.amount);
         const orders=legs.flatMap(line=>ceStockOrders(c,t,line));
         const plan=legs.reduce((sum,line)=>sum+line.sellQty,0);
-        return modal('正股卖出 · '+t.application,stockDeskHeader('卖出',deskMetrics(plan,ceStockResult(c,t).qty,0))+
-          stockCommandSnapshot(t.deal,t.approved)+lifeTable(['持仓子单','上手账户','分配名本','计划卖出股数','已成交股数','对冲未完量','成交均价','操作'],rows,'卖出账户')+
-          ceStockOrderSection(c,t)+lifeStockDetail(c,orders),action('close-dialog','关闭')+ceButton('info','查看客户行权信息',t.id)+exerciseHandoffButton(c,t),'work-dialog');
+        return modal('正股卖出 · '+t.application,stockTicketLayout(stockDeskHeader('卖出',deskMetrics(plan,ceStockResult(c,t).qty,0)),
+          stockCommandSnapshot(t.deal,t.approved)+lifeTable(['持仓子单','上手账户','分配名本','计划卖出股数','已成交股数','对冲未完量','成交均价','操作'],rows,'卖出账户'),
+          ceStockOrderSection(c,t),lifeStockDetail(c,orders)),action('close-dialog','关闭')+ceButton('info','查看客户行权信息',t.id)+exerciseHandoffButton(c,t),'stock-ticket');
       }
       if(key==='stock'&&l?.kind==='stock'&&l.amount&&t.approved){
         const s=ceStockSummary(c,t,l),reason=stockSaleReadOnlyReason(c,l,s,t);
         if(reason){
           const orders=ceStockOrders(c,t,l);
           const saleAction=t.lines.filter(line=>line.kind==='stock'&&line.amount).length>1&&state.view==='tasks'?ceButton('stock','返回卖出任务',t.id):exerciseHandoffButton(c,t);
-          return modal('正股卖出 · '+t.application,stockDeskHeader('卖出',deskMetrics(l.sellQty,s.qty,s.open))+
-            stockCommandSnapshot(t.deal,t.approved)+`<p>${esc(reason)}</p>`+facts([['子单',esc(l.sub)],['成交股数',fmt(s.qty)],['成交金额（元）',fmt(s.cash,2)],['成交均价（元）',orderValue(s.average,4)]])+
-            ceStockOrderSection(c,t)+lifeStockDetail(c,orders),action('close-dialog','关闭')+(t.infoAt?ceButton('info','查看客户行权信息',t.id):'')+saleAction,'work-dialog');
+          return modal('正股卖出 · '+t.application,stockTicketLayout(stockDeskHeader('卖出',deskMetrics(l.sellQty,s.qty,s.open)),
+            stockCommandSnapshot(t.deal,t.approved)+`<p>${esc(reason)}</p>`+facts([['子单',esc(l.sub)],['成交股数',fmt(s.qty)],['成交金额（元）',fmt(s.cash,2)],['成交均价（元）',orderValue(s.average,4)]]),
+            ceStockOrderSection(c,t),lifeStockDetail(c,orders)),action('close-dialog','关闭')+(t.infoAt?ceButton('info','查看客户行权信息',t.id):'')+saleAction,'stock-ticket');
         }
         return lifeStockDesk(c,{kind:'stock',side:'卖出',target:l.target,sourceRevision:l.round,qty:null,done:0,fills:[],ceId:t.id,budget:l.amount,stockBatch:t.id+'-'+index},true);
       }
@@ -7069,10 +7271,11 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         const kind=key==='stock-report'?'stock':'';
         modal(kind?'存续期正股交易明细':'存续期交易明细',`<label class="field"><span>订单／子单／券商／成交凭据</span><input id="life-filter" data-kind="${kind}" type="search"></label><div id="life-results">${lifeHistory('','',kind)}</div>`,action('close-dialog','关闭'),'work-dialog');return;
       }
-      if(!c||c.source!=='option'&&!c.marginParent&&!o?.ceId)return;
+      if(!c||!['option','margin'].includes(c.source)&&!c.marginParent&&!o?.ceId)return;
       if(c.marginParent&&key==='home')return navigate('life-inquiry');
       if(key==='home'){
-        if(state.view!=='option-orders')navigate('option-orders');
+        const page=ceOrderPage(c);
+        if(state.view!==page)navigate(page);
         return lifeHome(c);
       }
       if(key==='stock-work'&&o?.stockTrades)return openStockRequest(c,o);
@@ -7085,7 +7288,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         recordBusinessEvent(o,`撤销存续期卖出任务，释放 ${fmt(o.qty)} 股`,'孖展交易员');
         return openStockRequest(c,o);
       }
-      if(state.view==='option-orders'&&canRequestStock(c)&&(key==='sell'||key==='stock-buy'||key==='new'&&ref==='stock')){
+      if(state.view===ceOrderPage(c)&&canRequestStock(c)&&(key==='sell'||key==='stock-buy'||key==='new'&&ref==='stock')){
         return lifeStart(c,'stock',key==='new'?'':ref,key==='sell'?'卖出':'买入');
       }
       if(key==='demo'){
@@ -7285,7 +7488,8 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         const pending=state.tasks.find(t=>t.ce&&t.contract===c.id&&!t.resultSub&&(!t.stopped||!t.stopReleased&&!t.hedgesPostedAt&&t.infoAt));
         const exerciseEntry=pending?ceButton(pending.infoAt?'info':'instruction',pending.infoAt?'查看行权信息':'查看行权指令',pending.id,null,'oo-button teal'):
           action('margin-exercise','行权','Send',`data-id="${id}" ${c.eligible&&c.available>0&&!c.balancePending?'':'disabled'}`,'oo-button teal');
-        const controls=exerciseEntry+marginPlaceholderButton('续期','RefreshCw','blue')+marginPlaceholderButton('追保','ShieldAlert','red')+marginPlaceholderButton('盈利测算','ChartNoAxesColumn','amber')+marginPlaceholderButton('到期通知','Bell','blue')+action('edit-margin-note','编辑','Pencil',`data-id="${id}"`,'oo-button teal')+action('margin-order-log','日志','RotateCcw',`data-id="${id}"`,'oo-button navy');
+        const lifecycle=canRequestStock(c)?lifeButton('home','存续期交易',c.id,'','oo-button'):'';
+        const controls=exerciseEntry+lifecycle+marginPlaceholderButton('续期','RefreshCw','blue')+marginPlaceholderButton('追保','ShieldAlert','red')+marginPlaceholderButton('盈利测算','ChartNoAxesColumn','amber')+marginPlaceholderButton('到期通知','Bell','blue')+action('edit-margin-note','编辑','Pencil',`data-id="${id}"`,'oo-button teal')+action('margin-order-log','日志','RotateCcw',`data-id="${id}"`,'oo-button navy');
         const toggle=action('toggle-hedges','','',`data-id="${id}" aria-controls="margin-hedges-${id}" aria-expanded="${expanded}" aria-label="${expanded?'收起':'展开'} ${id} 对冲持仓"`,'oo-expand');
         return `<tr data-order-id="${id}"><td>${toggle}</td>${cells.map(v=>`<td>${v}</td>`).join('')}<td class="oo-actions">${controls}</td></tr><tr data-order-children="${id}" id="margin-hedges-${id}" ${expanded?'':'hidden'}><td colspan="${marginMainHeaders.length+2}"><div class="oo-inset">${marginChildTable(c)}</div></td></tr>`;
       }).join('');
@@ -7446,7 +7650,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
           const {qty,cash,metrics,status}=stockRequestSummary(o),canTrade=lifePending(o)&&c.status==='存续'&&state.role==='execution';
           rows.push({type:'life',key:`life/${c.id}/${o.id}`,tradeAction:'存续期'+o.side,createdOrder:o.createdOrder,records:o.stockTrades,sourceEvents:o.events,
             id:o.id,source:c.source,client:c.client,group:orderTerms(c).group,stock:c.stock,code:c.code,side:o.side,status,
-            refs:[c.id,lifeTarget(c,o),lifeAccount(o),...o.stockTrades.map(lifeAccount)],requirement:o.deal,budget:o.budget,plan:o.qty,pendingShares:o.side==='卖出'?stockSaleRemaining(o):null,filled:qty,price:qty?cash/qty:null,metrics,
+            refs:[c.id,lifeTarget(c,o),lifeAccount(o),...o.stockTrades.map(lifeAccount)],requirement:o.deal,budget:stockRequestBudget(o),plan:o.qty,pendingShares:o.side==='卖出'?stockSaleRemaining(o):null,filled:qty,price:qty?cash/qty:null,metrics,
             button:lifeButton('stock-work',canTrade?o.side:'查看',c.id,o.id,'text-button')});
           continue;
         }
@@ -7474,23 +7678,73 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
     function stockDeskHeader(side,metrics,market=''){
       return `<div class="stock-buy-strip"><span class="buy-label">${esc(side)}</span>${stockDeskProgress(metrics)}${market}</div>`;
     }
-    function stockHandoffAmountIssue(budget,total){
+    function stockTicketLayout(summary,work,accounts,details){
+      const views=[['work','交易操作'],...(accounts?[['accounts','订单数据']]:[]),['details','交易明细']];
+      return summary+`<div class="stock-ticket-workspace" data-stock-view="work">
+        <div class="stock-ticket-views" role="group" aria-label="孖展交易视图">${views.map(([key,label])=>
+          `<button type="button" class="button" data-stock-view-button="${key}" aria-controls="stock-ticket-${key}" aria-pressed="${key==='work'}">${label}</button>`
+        ).join('')}</div>
+        <div class="stock-ticket-work" id="stock-ticket-work" data-stock-pane="work" role="region" aria-label="交易操作" tabindex="0">${work}</div>
+        <div class="stock-ticket-records">
+          ${accounts?`<div class="stock-ticket-record" id="stock-ticket-accounts" data-stock-pane="accounts">${accounts}</div>`:''}
+          <div class="stock-ticket-record" id="stock-ticket-details" data-stock-pane="details">${details}</div>
+        </div>
+      </div>
+      <section class="stock-ticket-report" aria-labelledby="stock-ticket-report-title">
+        <h3 class="section-title" id="stock-ticket-report-title">成交状态报单 <small>示例</small></h3>
+        <p><span class="stock-ticket-report-tag">进度报单</span><span>买001 中天服务 002188.SZ 暂未全部成交，当前成交进度：95.04%</span></p>
+      </section>`;
+    }
+    function selectStockTicketView(view){
+      const workspace=$('dialog-body').querySelector('.stock-ticket-workspace');
+      if(!workspace?.querySelector(`[data-stock-pane="${view}"]`))return;
+      workspace.dataset.stockView=view;
+      workspace.querySelectorAll('[data-stock-view-button]').forEach(button=>
+        button.setAttribute('aria-pressed',String(button.dataset.stockViewButton===view)));
+      bindStockTableScroll(workspace);
+    }
+    function stockHandoffAmountIssue(budget,total,allowEqual=false){
       if(!Number.isSafeInteger(budget)||budget<=0)return '本次预交易名本缺失或无效，请核对原指令。';
       if(!Number.isSafeInteger(total)||total<=0)return '请核对有效的成交名本合计。';
-      if(total>=budget)return `成交名本合计 ${optionWan(total)} 须小于本次预交易名本 ${optionWan(budget)}，请核对订单数据。`;
+      if(total>budget||!allowEqual&&total===budget)return `成交名本合计 ${optionWan(total)} 须小于${allowEqual?'等于':''}本次预交易名本 ${optionWan(budget)}，请核对订单数据。`;
       return '';
     }
     function stockHandoffFacts(budget,total){
       return [['本次预交易名本',optionWan(budget)],['成交名本合计',optionWan(total)],['未执行名本',optionWan(budget-total)]];
     }
     function stockHandoffConfirm(budget,total,details=[]){
-      return confirmInstruction('推送建仓信息','成交名本低于预交易名本。确认按本次成交数据推送并结束交易任务？',[
+      const message=total<budget?'成交名本低于预交易名本。确认按本次成交数据推送并结束交易任务？':'确认按本次成交数据推送建仓信息？';
+      return confirmInstruction('推送建仓信息',message,[
         ...stockHandoffFacts(budget,total),...details
       ]);
     }
+    function stockTableTitle(title){
+      return `<h3 class="section-title">${title}<span class="stock-scroll-tools" hidden>${[-1,1].map(step=>{
+        const label=title+(step<0?'向左滚动':'向右滚动');
+        return `<button type="button" class="icon-button" data-stock-scroll="${step}" aria-label="${label}" title="${label}">${I(step<0?'ChevronLeft':'ChevronRight')}</button>`;
+      }).join('')}</span></h3>`;
+    }
+    function bindStockTableScroll(scope=$('dialog-body')){
+      const groups=scope.matches('[data-stock-table]')?[scope]:scope.querySelectorAll('[data-stock-table]');
+      for(const group of groups){
+        const viewport=group.querySelector('.table-wrap'),tools=group.querySelector('.stock-scroll-tools');
+        const [left,right]=tools.querySelectorAll('button');
+        const sync=()=>{
+          const end=viewport.scrollWidth-viewport.clientWidth;
+          tools.hidden=end<2;
+          left.disabled=viewport.scrollLeft<1;
+          right.disabled=end-viewport.scrollLeft<2;
+        };
+        for(const button of [left,right])button.onclick=()=>viewport.scrollBy({left:Number(button.dataset.stockScroll)*viewport.clientWidth*.7});
+        viewport.onscroll=sync;
+        sync();
+      }
+    }
     function stockDeskDetail(rows,side){
-      return `<section class="section-block stock-desk-details"><h3 class="section-title">交易明细</h3>${
-        lifeTable(['交易编号','订单状态','交易方向','委托 / 来源','不含手续费成交','手续费（元）',...stockNetLabels(side,true),'时间','券商账户','操作'],rows,'交易明细','暂无委托或人工录单')
+      const headers=['操作','交易编号','订单状态','交易方向','委托 / 来源','不含手续费成交','手续费（元）',...stockNetLabels(side,true),'时间','券商账户'];
+      const orderedRows=rows.map(row=>[row.at(-1),...row.slice(0,-1)]);
+      return `<section class="section-block stock-desk-details" data-stock-table>${stockTableTitle('交易明细')}${
+        lifeTable(headers,orderedRows,'交易明细','暂无委托或人工录单')
       }</section>`;
     }
     function isManualStockFill(fill){
@@ -7771,6 +8025,13 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       $('dialog-minimize').hidden=type!=='position-instruction';
       if(!alreadyOpen)$('dialog').showModal();else $('dialog').querySelector('.dialog-header [data-action="close-dialog"]').focus({preventScroll:true});
       $('dialog-body').scrollTop=0;
+      if(kind==='stock-ticket'){
+        $('dialog-body').querySelector('.stock-ticket-views').onclick=event=>{
+          const button=event.target.closest('[data-stock-view-button]');
+          if(button)selectStockTicketView(button.dataset.stockViewButton);
+        };
+        bindStockTableScroll();
+      }
     }
     function closeDialog(force=false){
       if(state.busy)return;
@@ -8032,7 +8293,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const attrs=account=>`data-id="${esc(t.id)}" data-account="${esc(account.key)}"`;
       const headers=['券商账户','成交股数','上手成交价','上手净价','客户成交价','成交名本（万元）'];
       if(!locked)headers.push('操作');
-      return `<section class="section-block" id="margin-account-orders"><h3 class="section-title">订单数据</h3>
+      return `<section class="section-block" id="margin-account-orders" data-stock-table>${stockTableTitle('订单数据')}
         ${stockAccountUpdateWarning(staleCount)}
         <div class="table-wrap" tabindex="0" role="region" aria-label="券商成交数据">
         <table class="data-table stock-account-table${locked?' stock-account-readonly':''}" aria-label="券商成交数据">
@@ -8069,6 +8330,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       updated.querySelector('.table-wrap').scrollLeft=scrollLeft;
       $('stock-account-footer').innerHTML=marginAccountFooter(t);
       icons(updated);
+      bindStockTableScroll(updated);
       updated.querySelector(`[data-action="${actionKey}"][data-account="${CSS.escape(accountKey)}"]`)?.focus({preventScroll:true});
       state.dialogDirty=state.stockDirty.size>0||[...t.marginAccountDrafts.values()].some(row=>row.dirty);
     }
@@ -8087,6 +8349,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       refreshMarginAccountOrders(t,'mg-account-save',affected[0].key);
       dialogError('已按最新成交重新计算，请核对并保存订单数据。','success');
       const save=$('margin-account-orders').querySelector(`[data-action="mg-account-save"][data-account="${CSS.escape(affected[0].key)}"]`);
+      selectStockTicketView('accounts');
       save?.scrollIntoView({block:'nearest',inline:'nearest'});
     }
     function stockOrderRemainder(t,order){
@@ -8355,14 +8618,14 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const knownAccounts=[...new Set([...allocationAccounts,...orders.map(o=>o.account),...t.fills.map(f=>f.account),...(openingHandoff?marginBrokerAccounts.map(lifeAccount):[])].filter(Boolean))];
       const accountField=field('account','上手账户',allocationAccounts.length===1?allocationAccounts[0]:'','required maxlength="80" list="stock-desk-accounts" placeholder="选择或输入上手账户"')+`<datalist id="stock-desk-accounts">${knownAccounts.map(a=>`<option value="${esc(a)}"></option>`).join('')}</datalist>`;
       const progress=selling?deskMetrics(t.plannedShares,summary.qty,pendingQty):deskMetrics(budget,summary.amount,pendingQty);
-      modal('正股交易平台 · '+t.instruction,orderContext(t,'正股对冲')+stockDeskHeader(direction,progress)+`<div class="order-layout"><div>
+      modal('正股交易平台 · '+t.instruction,stockTicketLayout(orderContext(t,'正股对冲')+stockDeskHeader(direction,progress),`<div class="order-layout"><div>
         <section class="section-block"><div class="form-grid">${field('orderId','订单编号',t.id,'readonly')}${field('stockName','标的名称',t.stock,'readonly')}${field('stockCode','标的代码',t.code,'readonly')}${field('pretrade','本次预交易名本（万元）',budget==null?'—':fmt(budget/10000,4),'readonly')}${field('pending','对冲未完量（股）',fmt(pendingQty),'readonly')}${field('remaining','待委托股数',quantityText,'readonly')}</div></section>
         ${stockCommands(t,locked)}
         <section class="section-block"><h3 class="section-title">委托交易</h3><form id="stock-order-form" data-locked="${tradingLocked}" novalidate><div class="form-grid">${selectField('direction','交易方向',[direction],direction)}${field('hedgeRatio','对冲率（%）',t.hedgeRatio??100,'type="number" min="0.01" step="0.01" required')}${accountField}${field('qty','委托数量（股）',available??'','type="number" min="1" step="1" required')}${stockPriceFields()}</div><div class="mini-actions">${action('submit-stock-order','提交','Send',`data-id="${t.id}" ${tradingLocked?'disabled':''}`,'button primary')}</div></form></section>
-        ${openingHandoff?marginAccountOrders(t,locked):''}</div><div>${holdingTable('客户持仓情况',true)}${selling?'<section class="section-block"><h3 class="section-title">原对冲持仓</h3>'+hedgePositionTable(getContract(t.contract))+'</section>':holdingTable('订单持仓情况',false)}
+        </div><div>${holdingTable('客户持仓情况',true)}${selling?'<section class="section-block"><h3 class="section-title">原对冲持仓</h3>'+hedgePositionTable(getContract(t.contract))+'</section>':holdingTable('订单持仓情况',false)}
         <section class="section-block" id="stock-manual-trades"><h3 class="section-title"><span>人工录单</span>${action('stock-record','录单','Plus',tradingLocked?'disabled':'','button small')}</h3><div id="stock-manual-entry" class="manual-entry" hidden><form id="stock-fill-form" novalidate><div class="form-grid">${manualStockFields(direction)}</div><div class="mini-actions">${action('save-stock-fill','保存实际成交','Save',`data-id="${t.id}"`,'button primary')}</div></form></div></section>
         <section class="section-block"><h3 class="section-title">成交汇总</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>状态</th><th class="numeric">股数</th><th class="numeric">实际成交金额（元）</th></tr></thead><tbody><tr><td>委托中</td><td class="numeric">${fmt(pendingQty)}</td><td class="numeric">未成交</td></tr><tr><td>已成交</td><td class="numeric">${fmt(summary.qty)}</td><td class="numeric">${fmt(summary.amount,2)}</td></tr><tr><td>已撤单</td><td class="numeric">${fmt(cancelledQty)}</td><td class="numeric">不计入成交</td></tr></tbody></table></div></section>
-        </div></div>`+stockDeskDetail(orderRows,direction),`<span class="footer-state">${stopped?badge(sourceStopStatus(t),'red'):handoffStatus?badge(handoffStatus,handoffStatus==='已完成'?'green':''):''}${!marginOpening||handedOff?action(selling?'customer-exercise-info':'building',selling?'查看行权信息':'查看建仓信息','',`data-id="${esc(t.id)}"`):''}<span id="stock-account-footer">${openingHandoff&&!locked?marginAccountFooter(t):''}</span></span>${action('close-dialog','关闭')}${handoffButton}${!selling&&t.source==='margin'&&!marginOpening?action('next-building','回填孖展仓位','ArrowRight',`data-id="${t.id}" ${summary.qty<=0||stopped?'disabled':''}`,'button primary'):''}`,'work-dialog','stock');
+        </div></div>`,openingHandoff?marginAccountOrders(t,locked):'',stockDeskDetail(orderRows,direction)),`<span class="footer-state">${stopped?badge(sourceStopStatus(t),'red'):handoffStatus?badge(handoffStatus,handoffStatus==='已完成'?'green':''):''}${!marginOpening||handedOff?action(selling?'customer-exercise-info':'building',selling?'查看行权信息':'查看建仓信息','',`data-id="${esc(t.id)}"`):''}<span id="stock-account-footer">${openingHandoff&&!locked?marginAccountFooter(t):''}</span></span>${action('close-dialog','关闭')}${handoffButton}${!selling&&t.source==='margin'&&!marginOpening?action('next-building','回填孖展仓位','ArrowRight',`data-id="${t.id}" ${summary.qty<=0||stopped?'disabled':''}`,'button primary'):''}`,'stock-ticket','stock');
       updateStockOrderFields();
       if(tradingLocked)document.querySelectorAll('#stock-order-form input,#stock-order-form select,#stock-fill-form input,#stock-fill-form select,#stock-fill-form button').forEach(input=>input.disabled=true);
     }
@@ -8688,7 +8951,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const fields=stock?`<section class="otc-original option-channel-section" data-launch-source="option" data-launch-mode="cross">
         ${marginChannelTable(marginChannelRow(channels,data.rows[0],!hasChoices,false),false)}</section>`:
         `<section data-launch-source="margin" data-launch-mode="cross">${optionChannelTable(channels,data.rows,!hasChoices,false)}</section>`;
-      modal((stock?'绑定孖展子单':'补绑渠道子单')+' · '+c.id,`<form id="launch-bind-form">${facts(context)}${empty}${fields}</form>`,
+      modal((stock?'绑定孖展子单':'绑定期权子单')+' · '+c.id,`<form id="launch-bind-form">${facts(context)}${empty}${fields}</form>`,
         action('close-dialog','关闭')+action('launch-bind-save','保存绑定','Save',`data-id="${esc(c.id)}" data-position="${esc(id||'')}" ${hasChoices?'':'disabled'}`,'button primary'),'work-dialog','launch-bind');
       const form=$('launch-bind-form');
       form.addEventListener('change',event=>{
@@ -8717,6 +8980,10 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
           initOptionChild(c,pos,pos.assigned);
           if(p?.childOrderNote!=null)pos.childOrderNote=p.childOrderNote;
         }
+      }else if(p?.hasOpeningAllocation&&p.originalSubOrder.nominal===pos.assigned){
+        pos.originalSubOrder=p.originalSubOrder;pos.hasOpeningAllocation=true;
+      }else{
+        initMarginChild(c,pos,{price:c.quote});
       }
       if(p){Object.assign(p,pos)}
       else{
@@ -8732,6 +8999,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
           openingRow.terms=optionChannelTerms(launchSourcePosition(pos));
         }
       }
+      c.openingWay??=c.way;
       refreshCurrentHedgeWay(c);
       state.orderExpanded[c.id]=true;closeDialog(true);render();toast('渠道子单已绑定');
     }
@@ -10204,7 +10472,10 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
     document.querySelector('.prototype-tabs').addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;const tabs=[...document.querySelectorAll('.prototype-tab')],index=tabs.indexOf(document.activeElement);if(index<0)return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();navigate(tabs[next].dataset.view)});
     document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard',true);
     document.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer',true);
-    window.addEventListener('resize',syncPan);new ResizeObserver(syncPan).observe($screen);
+    window.addEventListener('resize',()=>{
+      syncPan();
+      if($('dialog').open&&$('dialog').classList.contains('stock-ticket'))bindStockTableScroll();
+    });new ResizeObserver(syncPan).observe($screen);
     window.addEventListener('beforeprint',()=>{
       if(!printOrderState){printOrderState=[...document.querySelectorAll('#business tr[data-order-children]')].map(row=>[row,row.hidden]);printOrderState.forEach(([row])=>row.hidden=false)}
       const dialog=$('dialog');if(!dialog.open)return;
