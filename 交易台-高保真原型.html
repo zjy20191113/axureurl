@@ -2145,9 +2145,20 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
     </section>
     <div class="prototype-layout">
       <aside class="change-log-panel" tabindex="0" aria-label="需求迭代记录与当前页面 PRD，可上下滚动">
-        <section class="record-section"><h2>需求迭代记录</h2><details class="change-entry" id="requirement-b001"><summary>2026-11-24 · B-001 · 交易台首版上线</summary><div class="change-entry-body"><p>财务线下安排名本，两类业务独立执行。建仓信息维护渠道子单，存续期正股走孖展交易台，客户行权沿用原流程。</p><a href="历史迭代/同道科技/交易台/B-001/r00-首版调整前/交易台-高保真原型.html">查看调整前 HTML 快照</a></div></details></section>
+        <section class="record-section"><h2>需求迭代记录</h2><details class="change-entry" id="requirement-b001"><summary>2026-11-24 · B-001 · 交易台首版上线</summary><div class="change-entry-body"><p>财务线下安排名本，两类业务独立执行。建仓信息维护渠道子单，存续期正股走孖展交易台，客户行权沿用原流程。</p><a href="../r00-首版调整前/交易台-高保真原型.html">查看调整前 HTML 快照</a></div></details></section>
         <section class="record-section">
           <h2>原型变动记录</h2>
+          <details class="change-entry" id="requirement-b001-c06">
+            <summary>2026-12-06 · B-001-C06 · 用户评审 · 孖展子单客户剩余名本</summary>
+            <div class="change-entry-body">
+              <p>归属 B-001 首版上线。孖展订单子单新增只读「客户剩余名本」，开仓时按客户名本分配初始化，作为续期费和主单统一追保的分摊依据。</p>
+              <p>公司存续期买卖仍按原规则更新总名义本金。原子单的客户剩余名本在增持、卖出、清仓及复用时保持不变。纯公司新增持仓和存续期卖出结果子单的客户剩余名本为 0，不参与分摊。</p>
+              <p>例如原子单的两个名本都是 300 万元，确认卖出 100 万元后，原子单的总名义本金降为 200 万元，客户剩余名本仍为 300 万元；卖出结果子单的两个名本分别为 100 万元和 0 万元。</p>
+              <p>首版沿用原客户行权流程；新版行权的子单余额扣减、保证金和已收追保结转在下一版设计。</p>
+              <a href="#launch-writeback" data-prd-target="launch-writeback" aria-haspopup="dialog">查看子单字段与分摊规则</a>
+              <a href="../r05-登记前/交易台-高保真原型.html">查看补登记录前快照</a>
+            </div>
+          </details>
           <details class="change-entry" id="requirement-b001-c05">
             <summary>2026-11-30 · B-001-C05 · 用户评审 · 孖展订单存续期交易与清仓子单复用</summary>
             <div class="change-entry-body">
@@ -2155,7 +2166,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
               <p>正股交易由孖展交易员确认推送后才更新子单。增持更新指定子单；卖出按实际可卖股数限额，按实卖股数和确认名本扣减原仓，并新增卖出结果子单。客户主单字段继续由客户流程维护。</p>
               <p>期权和孖展存续期新增买入正股时，每个成交账户按数字序号从小到大自动复用本主单已清仓的正股持仓子单，用完后续号。历史卖出结果保留。成交名本等于计划可推送，低于计划须确认差额，超额拦截。</p>
               <a href="#launch-margin-life" data-prd-target="launch-margin-life" aria-haspopup="dialog">查看存续期交易 PRD</a>
-              <a href="历史迭代/同道科技/交易台/B-001/r03/交易台-高保真原型.html">查看本次调整前 HTML 快照</a>
+              <a href="../r03/交易台-高保真原型.html">查看本次调整前 HTML 快照</a>
             </div>
           </details>
           <details class="change-entry" id="requirement-b001-c04">
@@ -2164,7 +2175,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
               <p>归属 B-001 首版上线。统一孖展交易台所有正股人工补录，兼容手头只有不含费单价或成交金额的情况。</p>
               <p>支持按单价或金额录入。手续费按券商规则带出，可修改；未设置时提示手填。逐笔明细新增手续费来源及含费金额、单价，卖出显示扣费后实收。</p>
               <p>成交名本、进度、FIX 与推送校验沿用原口径。自动手续费用离线样例演示。</p>
-              <a href="历史迭代/同道科技/交易台/B-001/r02/交易台-高保真原型.html">查看本次调整前 HTML 快照</a>
+              <a href="../r02/交易台-高保真原型.html">查看本次调整前 HTML 快照</a>
             </div>
           </details>
           <details class="change-entry" id="requirement-b001-c03">
@@ -2173,7 +2184,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
               <p>归属 B-001 首版上线。让孖展交易员在开仓买入、行权卖出及期权存续期正股买卖中快速核对成交和交接条件。</p>
               <p>买卖方向右侧显示成交进度，逐笔委托和人工录单统一展示在「交易明细」，「最新指令」补充改动时间。</p>
               <p>有实际成交、对冲未完量为 0 且成交名本合计严格小于预交易名本时，经差额二次确认后推送建仓信息。等于或超出时拦截。</p>
-              <a href="历史迭代/同道科技/交易台/B-001/r02-C03调整前/交易台-高保真原型.html">查看本次调整前 HTML 快照</a>
+              <a href="../r02-C03调整前/交易台-高保真原型.html">查看本次调整前 HTML 快照</a>
             </div>
           </details>
           <details class="change-entry" id="requirement-b001-c01"><summary>2026-11-24 · B-001-C01 · 混合开仓名本配平</summary><div class="change-entry-body"><p>评审确认 2.3、4.3 各渠道下单名本合计等于客户名本才可推送。期权沿用接单券商录入。渠道子单号可事后补绑。</p></div></details>
@@ -2318,6 +2329,8 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <h2 data-prd-group="首版上线" data-prd-outline id="launch-scope" tabindex="-1">首版上线范围</h2>
 <p>期权客户开仓的跨业务对冲安排由财务线下交接。孖展客户开仓在孖展建仓指令中确认两类对冲名本，期权渠道依旧独立走现有流程。两类业务在建仓信息或存续订单上维护跨业务关联。本节、旧系统变更对照及下方评审表为本次开发和验收依据。</p>
 <p>本次范围包含「结构配置」，供期权建仓信息的接单券商分录选用。</p>
+<p><strong>客户行权版本边界。</strong> 首版沿用客户行权业务流程。交易台的统一弹窗、人工补录和交接规则适用于原有行权卖出任务。存续期正股卖出及其结果子单属于公司对冲交易。</p>
+<p>下一版设计期权及孖展的新版客户行权，包括部分／全部行权、确认后的子单余额扣减、跨业务结果回填、保证金及已收追保的结转和结果子单联动。原型中的前版行权演示归入历史参考。</p>
 <p><strong>新增记录展示。</strong> 询报价、期权建仓指令、建仓信息和主订单等列表，按记录实际进入该列表的顺序优先展示最新记录。分页列表在生成新记录后回到第 1 页，保留已选页签和筛选条件，符合条件的新记录显示在首行。业务日期、成交时间、保存修改和状态变化均不改变记录的新增顺序。期权和孖展主订单展开后，按子单编号末尾的数字升序展示，同一主单下新子单接在原子单之后。期权「存续期交易」弹窗的对冲持仓区沿用此顺序。</p>
 <p><strong>孖展交易台列表。</strong> 较旧系统仅新增「交易动作」和「合约类型」两列，其余字段、字段名称与取值、筛选、排序分页、成交状态和进度，以及列表操作均沿用旧系统。</p>
 <p><strong>开仓买入任务。</strong> 「开仓买入」只接收有正股对冲名本的孖展建仓指令，合约类型显示「孖展合约」。常规期权开仓不生成交易台任务；仅孖展对冲或混合对冲的正股渠道，均在期权建仓信息中关联已生成的孖展子单，或成单后补绑。该限制只适用于开仓买入，行权卖出和存续期买卖仍按各自的任务规则展示。</p>
@@ -2452,7 +2465,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <tr>
 <td>孖展订单</td>
 <td>原母子列表及客户侧保证金、费率、风险字段。</td>
-<td>对冲区与期权订单统一字段。每个有效正股账户及每笔有效期权分录生成对应子单，按本渠道名本初始化保证金与应付金额。增加存续期交易，可发起正股新增买入、指定子单增持、卖出及无仓时补做期权对冲。期权渠道仍支持事后补绑。</td>
+<td>对冲区与期权订单统一字段。每个有效正股账户及每笔有效期权分录生成对应子单，按本渠道名本初始化保证金与应付金额。增加存续期交易，可发起正股新增买入、指定子单增持、卖出及无仓时补做期权对冲。期权渠道仍支持事后补绑。子单新增「客户剩余名本」，用于分摊续期费和主单统一追保。公司交易仍更新总名义本金并保留已有客户余额。</td>
 </tr>
 </tbody></table>
 </div>
@@ -2700,7 +2713,12 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <li><strong>期权子单初始字段。</strong> 行权日留空，是否到期为否。总名义本金及可用名本取该笔分录下单名本，已行权名本、在途名本归零。左侧期初价取客户期权建仓期初价。期末价格、结算金额、税金、实际结算、订单备注初始为空，订单备注按子单编辑。右侧「对冲明细」展示期权的结构、费率、到期日，或孖展的持仓股数。渠道期初价和券商订单编号取对应分录。买入净利润和卖出净利润留空、只读。</li>
 <li><strong>孖展子单生成。</strong> 「推送孖展订单」成功后，先为每个有效正股券商账户生成一条子单，再为每条有效期权对冲分录生成一条子单。渠道子单编号待补绑的期权分录仍按已填名本成单，补绑沿用该孖展子单编号。编号从母单号的 <code>-1</code> 起按序分配。首次推送重试不重复成单，修订后主动再次推送按前文规则更新。</li>
 <li><strong>孖展子单客户字段。</strong> 周期、初始保证金率、认购费率、展期费率、投资者分成及客户期初价格取推送成功时的建仓信息。总名义本金与可用名本均取该渠道下单名本，同一正股账户多条分录取其合计。已行权名本、在途名本为 0，是否到期、是否强平均为「否」。行权日、期末价格、实际结算留空。订单备注默认取母单生成时的备注，母单备注为空则留空，子单可独立编辑。</li>
-<li><strong>孖展子单费用。</strong> <code>追加保证金变动 = 子单总名义本金 × 即刻追保率</code>。 <code>合计支付金额 = 子单总名义本金 ×（初始保证金率 + 认购费率 + 即刻追保率）</code>。费率按百分数换算，金额按元保留两位小数。例：子单名本为 300 万元，初始保证金率、认购费率、即刻追保率分别为 10%、1.8%、2%，追加保证金变动为 6 万元，合计支付金额为 41.4 万元。剩余保证金、当前股价、预警价格、强平价格和保证金损耗率在原型使用示例数据，正式系统沿用既有行情与计算口径。</li>
+<li><strong>孖展子单费用。</strong> <code>追加保证金变动 = 子单初始客户剩余名本 × 即刻追保率</code>。 <code>合计支付金额 = 子单初始客户剩余名本 ×（初始保证金率 + 认购费率 + 即刻追保率）</code>。费率按百分数换算，金额按元保留两位小数。例：子单名本为 300 万元，初始保证金率、认购费率、即刻追保率分别为 10%、1.8%、2%，追加保证金变动为 6 万元，合计支付金额为 41.4 万元。剩余保证金、当前股价、预警价格、强平价格和保证金损耗率在原型使用示例数据，正式系统沿用既有行情与计算口径。</li>
+<li><strong>客户剩余名本。</strong> 孖展子单在「总名义本金」后新增只读列「客户剩余名本」，按元存储、列表沿用万元显示。客户建仓成单时按各子单最终分配的客户名本初始化，有分录时合计等于客户主单名本。建仓信息修订后再次推送按修订后的客户分配同步，沿用原有再次推送校验。</li>
+<li><strong>公司对冲交易。</strong> 期权和孖展存续期正股买入、增持、卖出按既有规则更新总名义本金。孖展子单在增持、部分卖出、全量卖出、换账户复用清仓子单或补绑已建仓分录时，保留原客户剩余名本及客户费用和保证金数据。公司新增正股持仓子单、存续期补做期权生成的孖展子单以及公司卖出结果子单的客户剩余名本均为 0。</li>
+<li><strong>续期费与追保分摊。</strong> 客户收费金额沿用各自现有规则。主单级续期费或统一收取的追保，按该子单客户剩余名本 ÷ 本次业务覆盖的子单客户剩余名本合计计算分摊比例。已有客户归属的清仓子单仍按其余额参与，零余额子单不参与。金额按分记账，尾差按现行规则处理，分摊合计须等于实收金额。覆盖范围内名本缺失、分母为 0 或整单汇总与客户余额不一致时，先核对客户归属。原型展示子单字段，续期及追保按钮仅为既有演示入口。</li>
+<li><strong>存量与现有行权衔接。</strong> 存量以原建仓分配及已确认的客户行权还原客户剩余名本，资料不足显示「待核对」。上线前需核对旧行权确认能否提供子单归属及实际行权名本，并接入或对账后用于客户分摊。新版行权以各子单实际确认行权名本除以该子单行权前客户剩余名本计算结转比例，再扣减客户剩余名本。保证金和追保的结转科目及计算细节在下一版核对现行规则后定义。</li>
+<li><strong>分摊验收。</strong> 客户开仓 500 万元，A／B 子单各分配 300／200 万元。公司卖出使子单总名义本金合计降至 300 万元，客户剩余名本仍为 300／200 万元。若整单续期费为 5 万元，A／B 分摊 3／2 万元。下一版场景中，客户实际行权 100 万元后，下一次整单续期的客户名本为 400 万元。核对公司新单零权重，已有客户余额的子单清仓及复用前后分摊一致。</li>
 <li><strong>孖展子单对冲字段。</strong> 接单券商沿用对应渠道的券商账户。正股对冲显示持仓股数和渠道期初价，期权对冲显示结构、期权费率、到期日和渠道期初价。对冲子单编号记录已关联的期权渠道子单号，券商订单编号记录上手编号。买入净利润和卖出净利润留空、只读。</li>
 <li><strong>对冲侧编号。</strong> 「对冲子单编号」显示已关联的系统内渠道子单号。待补绑的分录在此显示状态及入口，无独立渠道子单号时显示横杠。「券商订单编号」独立显示券商侧编号。</li>
 <li><strong>存续期正股买入入口。</strong> 存续期内，期权交易员或财务可从主单「发起孖展交易」创建新增买入任务，或从正股持仓行「增持」创建锁定原子单及账户的任务。主单入口不以绑定孖展为前提，能唯一确定已有孖展主单时只读带入；多主单无法唯一确定时，仅回写期权订单。增持沿用指定持仓原有的渠道关联，不匹配同账户的其他持仓。</li>
@@ -2731,7 +2749,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
 <section aria-labelledby="launch-history">
 <h2 data-prd-group="首版上线" data-prd-outline id="launch-history" tabindex="-1">历史版本</h2>
 <p>前版流程、页面设计、专题和验收记录已归档。首版评审与实施以本文为准。</p>
-<p><a href="历史迭代/同道科技/交易台/B-001/r00-首版调整前/交易台-高保真原型.html" target="_blank" rel="noopener">调整前高保真原型</a> · <a href="历史迭代/同道科技/交易台/B-001/r00-首版调整前/交易台_PRD.md" target="_blank" rel="noopener">调整前 PRD</a></p>
+<p><a href="../r00-首版调整前/交易台-高保真原型.html" target="_blank" rel="noopener">调整前高保真原型</a> · <a href="../r00-首版调整前/交易台_PRD.md" target="_blank" rel="noopener">调整前 PRD</a></p>
 </section>
     <!-- GENERATED PRD END -->
   </template>
@@ -4003,6 +4021,9 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       if(c.source==='margin'){
         Object.assign(c.customerTerms,{fastest:'T+1',groupAdmin:'示例管理员',subscriptionFee:'1.8%',extensionFee:'1.2%/月'});
         c.exercisedNominal=0;
+        for(const p of c.hedgePositions??[]){
+          if(numericValue(p.assigned))p.originalSubOrder={...p.originalSubOrder,customerRemainingNominal:p.assigned};
+        }
         if(c.id==='DEMO-MG25')c.note='按期权和正股分别核对持仓';
       }
       const sample=exampleOptionSnapshots[c.id];
@@ -4028,7 +4049,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       for(const [i,wan] of amounts.entries())if(wan){
         const stock=i>0,sub=id+'-'+(c.hedgePositions.length+1),cash=wan*10000,qty=stock?cash/20:cash;
         const p={id:sub,kind:stock?'stock':'option',broker:stock?'示例券商乙':'示例券商甲',account:stock?'正股账户 B202':'A001',assigned:cash,currentQty:qty,availableQty:qty,
-          firstExerciseDate:'2026-11-19',expiry:c.expiry,fillIds:[sub+'-F'],originalSubOrder:{nominal:cash,exercisedNominal:0,availableNominal:cash,transitNominal:0,initialPrice:20,expireText:false,brokerOrderNo:'DEMO-'+sub}};
+          firstExerciseDate:'2026-11-19',expiry:c.expiry,fillIds:[sub+'-F'],originalSubOrder:{nominal:cash,exercisedNominal:0,availableNominal:cash,transitNominal:0,initialPrice:20,expireText:false,brokerOrderNo:'DEMO-'+sub,...(margin?{customerRemainingNominal:cash}:{})}};
         if(i===2)Object.assign(p,{broker:'示例券商甲',account:'正股账户 A201'});
         c.hedgePositions.push(p);c.internalFills.push({id:sub+'-F',broker:p.broker,account:p.account,price:20,qty,structure:'100% Call',rate:4});
       }
@@ -4296,7 +4317,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
           ['调整右侧对冲渠道明细','接单券商标注对冲类型。期权明细显示结构、期权费率和到期日；孖展明细显示持仓股数。渠道期初价和系统内对冲子单编号单列，券商订单编号仍单独保留。'],
           ['新增对冲筛选','主列表可按对冲方式筛选，并可快捷查看当前无对冲持仓的订单。']
         ]],
-        'margin-orders':['孖展订单','推送孖展订单成功后，按正股账户和期权对冲分录生成子单，先正股、后期权，编号从母单号后缀 -1 起。保证金和支付金额按各渠道的下单名本计算。子单备注默认取母单备注，可独立编辑。新增存续期交易，覆盖正股买入、增持、卖出以及无仓时绑定期权对冲。',[['存续期正股交易','从主单发起买入，从正股子单发起增持或卖出，孖展交易台确认并推送后更新子单。'],['清仓子单复用','新增买入时按子单编号升序自动复用，确认窗显示匹配结果。'],['卖出结果子单','按实际可卖股数执行，可全量卖出。推送后扣减原仓并新增卖出记录。']]],
+        'margin-orders':['孖展订单','推送孖展订单成功后，按正股账户和期权对冲分录生成子单，先正股、后期权，编号从母单号后缀 -1 起。保证金和支付金额按各渠道的下单名本计算。子单备注默认取母单备注，可独立编辑。新增存续期交易，覆盖正股买入、增持、卖出以及无仓时绑定期权对冲。',[['新增客户剩余名本','按客户建仓分配初始化，供续期费和主单追保分摊。公司交易和清仓子单复用保留原值，公司新增持仓和卖出结果为 0。'],['存续期正股交易','从主单发起买入，从正股子单发起增持或卖出，孖展交易台确认并推送后更新子单。'],['清仓子单复用','新增买入时按子单编号升序自动复用，确认窗显示匹配结果。'],['卖出结果子单','按实际可卖股数执行，可全量卖出。推送后扣减原仓并新增卖出记录。']]],
         'hx-instruction':['行权指令','本页为前版行权流程演示。'],
         'hx-info':['行权信息','本页为前版行权流程演示。'],
         'life-inquiry':['批量询价','两类业务各自按原路径办理询价。期权订单当前无有效对冲持仓时可进入原期权买入流程。'],
@@ -4554,21 +4575,21 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       p.hasOpeningAllocation=true;
       return p;
     }
-    function initMarginChild(c,p,quote){
+    function initMarginChild(c,p,quote,customerRemainingNominal){
       const terms=orderTerms(c),nominal=p.assigned;
       const initialMarginRate=terms.marginRatio;
       const subscriptionRate=parseFloat(terms.subscriptionFee);
       const extensionRate=parseFloat(terms.extensionFee);
       const instantRate=terms.instant??0;
-      const payment=rate=>Math.round(nominal*rate)/100;
+      const payment=rate=>Math.round(customerRemainingNominal*rate)/100;
       // Risk outputs are demo values; the live system supplies these fields.
       const demoPrice=ratio=>Math.round(c.initial*ratio*10000)/10000;
       p.originalSubOrder={
         subOrderNo:p.subOrderNo,cycle:terms.cycle,exerciseDate:'',expireText:false,
-        nominal,exercisedNominal:0,availableNominal:nominal,transitNominal:0,
+        nominal,customerRemainingNominal,exercisedNominal:0,availableNominal:nominal,transitNominal:0,
         initialMarginRate,subscriptionRate,extensionRate,
         additionalMargin:payment(instantRate),totalPayment:payment(initialMarginRate+subscriptionRate+instantRate),
-        initialPrice:c.initial,endingPrice:null,remainingMargin:Math.round(nominal*0.08),
+        initialPrice:c.initial,endingPrice:null,remainingMargin:Math.round(customerRemainingNominal*0.08),
         investorShare:terms.investorShare,actualSettlement:null,currentPrice:Number(quote?.price)||c.initial,
         warningPrice:demoPrice(0.9),forceClosePrice:demoPrice(0.85),marginLossRate:12.5,forceClosed:false,
         brokerAccountName:p.account,
@@ -4602,7 +4623,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       ['税金',90],['实际结算',106],['订单备注',110]
     ];
     const marginChildCustomerColumns=[
-      ['子订单编号',138],['周期',86],['行权日',100],['是否到期',78],['总名义本金',108],['已行权名本',108],
+      ['子订单编号',138],['周期',86],['行权日',100],['是否到期',78],['总名义本金',108],['客户剩余名本',120],['已行权名本',108],
       ['在途名本',108],['可用名本',108],['初始保证金率（%）',132],['认购费率（%）',114],['展期费率（%）',114],
       ['追加保证金变动',120],['合计支付金额',108],['期初价格',88],['期末价格',88],['剩余保证金',106],
       ['投资者分成',100],['实际结算',106],['当前股价',88],['预警价格',88],['强平价格',88],
@@ -4626,7 +4647,9 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const shareText=typeof share==='number'&&Number.isFinite(share)?fmt(share,2)+'%':marginListValue(share);
       return [
         childLink,marginListValue(r.cycle??terms.cycle),marginListValue(r.exerciseDate),flag(r.expireText),
-        ...[r.nominal,r.exercisedNominal,r.transitNominal,r.availableNominal].map(n=>marginListValue(optionWan(n))),
+        marginListValue(optionWan(r.nominal)),
+        numericValue(r.customerRemainingNominal)?optionWan(r.customerRemainingNominal):'<span class="position-pending">待核对</span>',
+        ...[r.exercisedNominal,r.transitNominal,r.availableNominal].map(n=>marginListValue(optionWan(n))),
         ratio(r.initialMarginRate,terms.marginRatio),ratio(r.subscriptionRate,terms.subscriptionFee),ratio(r.extensionRate,terms.extensionFee),
         value(r.additionalMargin),value(r.totalPayment),value(r.initialPrice,4),value(r.endingPrice,4),value(r.remainingMargin),
         shareText,value(r.actualSettlement),value(r.currentPrice??c.quote,4),value(r.warningPrice,4),value(r.forceClosePrice,4),
@@ -4702,7 +4725,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const remark=editableChildRemark(c,subNo,t.orderRemark,`data-result-sub="${esc(subNo)}"`);
       const cells=margin?marginChildCustomerCells(c,{
         exerciseDate:t.postedAt.slice(0,10),expireText:isSale||t.expireText,nominal:t.confirmedNominal,
-        exercisedNominal:t.confirmedNominal,transitNominal:0,availableNominal:0,
+        customerRemainingNominal:0,exercisedNominal:t.confirmedNominal,transitNominal:0,availableNominal:0,
         initialPrice:t.initialPrice??c.initial,endingPrice:t.savedPrice,actualSettlement:t.actualSettlement,orderRemark:t.orderRemark
       },link,isSale?remark:undefined):[link,esc(t.postedAt.slice(0,10)),'是',
         optionWan(t.confirmedNominal),optionWan(t.confirmedNominal),optionWan(0),optionWan(0),
@@ -4729,6 +4752,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const colgroup=`<colgroup>${columns.map(([,width])=>`<col style="width:${100*width/tableWidth}%">`).join('')}</colgroup>`;
       const rows=positions.map((p,i)=>{
         const s=positionSummary(c,p),f=s.fills[0]||{},r=childOrderRecord(c,p),stock=p.kind==='stock';
+        if(!optionOrder&&exerciseRows.length)r.customerRemainingNominal=null;
         if(!hedgeOnly&&exerciseRows.length&&adjustExerciseBalance&&!r.usesCustomerPosition){
           const posted=exerciseRows.reduce((sum,t)=>{
             if(p.stockSaleResultOrder&&(t.resultOrder??0)<=p.stockSaleResultOrder)return sum;
@@ -5852,6 +5876,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       const open=(order,slot,extra={})=>{
         const {number,position:closed}=slot;
         const position=closed??{id:number,subOrderNo:number,createdOrder:++recordSequence};
+        const prior=closed&&order.source==='margin'?childOrderRecord(order,closed):null;
         if(closed){
           if(order.brokerOrderNumbers)delete order.brokerOrderNumbers[position.id];
           for(const key of ['allocationNominal','external','brokerOrderNo','channelNo','channelOrderId',
@@ -5862,7 +5887,12 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
           position.lifeRevision=(position.lifeRevision??0)+1;
         }else (order.hedgePositions??=orderPositions(order).filter(p=>!p.channelBinding)).push(position);
         Object.assign(position,base,{subOrderNo:number,lifeClosed:false,assignedPending:false,stockCost:0,fillIds:[],crossChannel:false},extra);
-        if(order.source==='margin')initMarginChild(order,position,{price:position.initial});
+        if(prior){
+          position.originalSubOrder={...prior,subOrderNo:number,exerciseDate:'',expireText:false,
+            nominal:position.assigned,exercisedNominal:0,availableNominal:position.assigned,transitNominal:0,
+            endingPrice:null,actualSettlement:null,brokerAccountName:position.account,brokerOrderNo:undefined};
+          position.hasOpeningAllocation=true;
+        }else if(order.source==='margin')initMarginChild(order,position,{price:position.initial},0);
         else initOptionChild(order,position,position.assigned);
         return position;
       };
@@ -8980,10 +9010,13 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
           initOptionChild(c,pos,pos.assigned);
           if(p?.childOrderNote!=null)pos.childOrderNote=p.childOrderNote;
         }
-      }else if(p?.hasOpeningAllocation&&p.originalSubOrder.nominal===pos.assigned){
-        pos.originalSubOrder=p.originalSubOrder;pos.hasOpeningAllocation=true;
+      }else if(p){
+        const record=childOrderRecord(c,p);
+        pos.originalSubOrder=record.nominal===pos.assigned?record:{...record,nominal:pos.assigned,
+          availableNominal:Math.max(0,pos.assigned-(record.exercisedNominal??0)-(record.transitNominal??0))};
+        pos.hasOpeningAllocation=true;
       }else{
-        initMarginChild(c,pos,{price:c.quote});
+        initMarginChild(c,pos,{price:c.quote},0);
       }
       if(p){Object.assign(p,pos)}
       else{
@@ -9272,7 +9305,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       Object.assign(mixedChannel,{id:'MG-EX-STK-MIX',instruction:'DEMO-MG-EX-STK-MIX',nominal:3000000,available:3000000});
       const mixedStock=orderPositions(mixedChannel)[0];
       Object.assign(mixedStock,{id:mixedChannel.id+'-1',subOrderNo:mixedChannel.id+'-1',currentQty:40000,availableQty:40000,assigned:3000000,stockCost:800000});
-      Object.assign(mixedStock.originalSubOrder,{subOrderNo:mixedStock.subOrderNo,nominal:3000000,availableNominal:3000000});
+      Object.assign(mixedStock.originalSubOrder,{subOrderNo:mixedStock.subOrderNo,nominal:3000000,availableNominal:3000000,customerRemainingNominal:3000000});
       state.contracts.push(mixedChannel);
       link('XXXX',40000,mixedChannel,mixedStock);
       channel.channelReceipts=[{id:'DEMO-渠道卖出-01',source:base.id,kind:'stock',qty:20000,cash:440000,price:22,time:'2026-11-20 11:30:00',used:0}];
@@ -9280,14 +9313,14 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
       Object.assign(existingChannel,{id:'DEMO-23-MG',client:optionTask.client,stock:source.stock,code:source.code,
         nominal:3000000,available:3000000,channelReceipts:[]});
       Object.assign(existingChannel.hedgePositions[0],{id:'DEMO-23-MG-1',currentQty:150000,availableQty:150000,assigned:3000000,stockCost:3000000});
-      Object.assign(existingChannel.hedgePositions[0].originalSubOrder,{nominal:3000000,availableNominal:3000000,brokerOrderNo:'DEMO-23-MG-BR01'});
+      Object.assign(existingChannel.hedgePositions[0].originalSubOrder,{nominal:3000000,availableNominal:3000000,customerRemainingNominal:3000000,brokerOrderNo:'DEMO-23-MG-BR01'});
       state.contracts.unshift(existingChannel);
       const demo=structuredClone(existingChannel),sample=getTask('DEMO-T07'),id='DEMO-MG07-1';
       Object.assign(demo,{id:'DEMO-MG07-S',instruction:'DEMO-MG07-S-I',task:null,client:sample.client,stock:sample.stock,code:sample.code,nominal:1200000,exercisedNominal:240000,available:960000,initial:12});
       Object.assign(demo.customerTerms,{stock:sample.stock,nominal:demo.nominal,initial:12});
       Object.assign(demo.hedgePositions[0],{id,subOrderNo:id,currentQty:80000,availableQty:80000,assigned:960000,stockCost:960000,initial:12,fillIds:[id+'-F']});
       Object.assign(demo.internalFills[0],{id:id+'-F',price:12,qty:100000});
-      Object.assign(demo.hedgePositions[0].originalSubOrder,{subOrderNo:id,nominal:1200000,exercisedNominal:240000,availableNominal:960000,initialPrice:12,brokerOrderNo:'DEMO-MG07-S-B'});
+      Object.assign(demo.hedgePositions[0].originalSubOrder,{subOrderNo:id,nominal:1200000,exercisedNominal:240000,availableNominal:960000,customerRemainingNominal:960000,initialPrice:12,brokerOrderNo:'DEMO-MG07-S-B'});
       state.contracts.push(demo);
     }
     function marginReviewExample(){
@@ -9507,7 +9540,7 @@ dialog.position-dialog { width:min(1480px,calc(100% - 32px)); }
         c.openingWay=c.way=mode==='mixed'?'mixed':mode==='cross'?'discount':mode==='none'?'none':'stock';
       }
       for(const position of c.hedgePositions){
-        initMarginChild(c,position,t.marketQuote);
+        initMarginChild(c,position,t.marketQuote,position.assigned);
         const old=previous.find(p=>p.id===position.id);
         if(old?.childOrderNote!==undefined)position.childOrderNote=old.childOrderNote;
         if(old?.brokerOrderNoOverride!==undefined)position.brokerOrderNoOverride=old.brokerOrderNoOverride;
