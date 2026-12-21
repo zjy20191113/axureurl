@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f4">
+  <meta name="color-scheme" content="light">
+  <title>TNEKO · 在线收银台 · 需求原型</title>
+  <style>
+    :root {
+      --canvas: #f2f2f4; --surface: #fff; --text: #20242b; --muted: #697384;
+      --line: #e5e7eb; --primary: #2877ed; --primary-soft: #edf4ff; --focus: #4c9ffe;
+      --success: #16754b; --success-soft: #edf7f1; --danger: #bb3935; --danger-soft: #fff2f1;
+      --warning: #8b6216; --warning-soft: #fff8e9; --brand-nav: #dedbcc; --brand-ink: #5d5147;
+      --shadow: 0 8px 24px rgb(0 0 0 / 8%); --ease-out: cubic-bezier(.23, 1, .32, 1);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font: inherit; letter-spacing: 0; }
+    button, a, summary { touch-action: manipulation; }
+    button { cursor: pointer; user-select: none; -webkit-user-select: none; }
+    button:disabled { cursor: not-allowed; opacity: .46; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    a { color: #2168ba; text-underline-offset: 3px; }
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h2 { font-size: 18px; line-height: 1.4; }
+    .icon { width: 18px; height: 18px; flex-shrink: 0; vertical-align: middle; }
+    .prototype-shell { min-height: 100vh; padding: 16px; }
+    .project-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 10px 18px; background: #fff; border: 1px solid rgb(0 0 0 / 11%); border-radius: 8px; box-shadow: 0 10px 32px rgb(0 0 0 / 6.5%), 0 2px 8px rgb(0 0 0 / 3.5%); }
+    .project-head h1 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; }
+    .project-head p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .project-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .prototype-label { color: var(--muted); font-size: 12px; margin-right: 4px; }
+    .prototype-layout { display: grid; grid-template-columns: minmax(380px, 440px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+    .change-log-panel, .prototype-column, .prototype-workspace { min-width: 0; }
+    .change-log-panel { align-self: stretch; contain: size; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 16px; background: #fff; border: 1px solid rgb(0 0 0 / 11%); border-radius: 8px; box-shadow: var(--shadow); }
+    .change-log-panel::-webkit-scrollbar { width: 12px; }
+    .change-log-panel::-webkit-scrollbar-track { background: #f1f3f6; border-radius: 8px; }
+    .change-log-panel::-webkit-scrollbar-thumb { background: #98a3b3; border: 3px solid #f1f3f6; border-radius: 8px; }
+    .record-section + .record-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .record-section > summary { color: #4d5868; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .record-empty { padding: 10px 12px; margin: 12px 0 0; color: var(--muted); background: #f6f6f7; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; }
+    .page-prd { font-size: 14px; line-height: 1.75; color: #384253; overflow-wrap: anywhere; }
+    .prd-heading > p { font-size: 11px; color: var(--muted); margin: 0 0 5px; }
+    .prd-heading h2 { font-size: 17px; margin: 0; }
+    .prd-section { margin-top: 20px; }
+    .prd-section + .prd-section { padding-top: 18px; border-top: 1px solid var(--line); }
+    .prd-section h3 { font-size: 14px; margin: 0 0 10px; color: var(--text); }
+    .prd-section p { margin: 0 0 10px; }
+    .prd-rules { padding-left: 18px; margin: 0; }
+    .prd-rules li + li { margin-top: 9px; }
+    .prd-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; line-height: 1.75; }
+    .prd-table th, .prd-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .prd-table th { width: 82px; font-weight: 500; color: #647084; }
+    .prd-boundary { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #dce1e8; font-size: 12px; color: var(--muted); }
+    .prd-boundary p { margin-bottom: 8px; }
+    .demo-tools summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+    .demo-tools p { font-size: 12px; color: var(--muted); margin: 10px 0; }
+    .demo-tools label { display: block; font-size: 12px; margin: 12px 0 5px; }
+    .demo-tools select { width: 100%; min-height: 38px; font-size: 13px; }
+    .demo-facts { display: grid; grid-template-columns: 86px 1fr; gap: 6px 10px; font-size: 12px; margin: 14px 0 0; }
+    .demo-facts dt { color: var(--muted); }
+    .demo-facts dd { margin: 0; overflow-wrap: anywhere; }
+    .demo-explanation { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; overflow-wrap: anywhere; }
+    .demo-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .demo-heading h3 { margin: 0; font-size: 13px; font-weight: 650; }
+    .demo-explanation h4 { margin: 16px 0 8px; font-size: 12px; }
+    .demo-explanation code, .sequence-content code { font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; white-space: normal; }
+    .demo-explanation .demo-state { padding-left: 10px; border-left: 2px solid #9caec5; color: #384253; }
+    .demo-steps { margin: 10px 0 0; padding-left: 21px; }
+    .demo-steps li { padding-left: 3px; }
+    .demo-steps li + li { margin-top: 12px; }
+    .demo-steps strong { font-weight: 600; }
+    .demo-steps span { display: block; margin-top: 3px; color: var(--muted); }
+    .demo-steps code { display: block; margin-top: 4px; color: #3b597c; }
+    .demo-explanation .demo-money { color: #384253; font-variant-numeric: tabular-nums; }
+    .dialog.sequence-dialog { width: 980px; }
+    .sequence-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+    .sequence-tabs button { min-height: 40px; padding: 7px 8px; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--muted); font-size: 13px; }
+    .sequence-tabs button[aria-selected="true"] { border-color: #c6d8f2; background: var(--primary-soft); color: #2168ba; font-weight: 600; }
+    .sequence-content { max-height: calc(100dvh - 240px); padding: 18px 20px; overflow-y: auto; font-size: 13px; line-height: 1.7; }
+    .sequence-content h3 { font-size: 14px; margin: 0 0 8px; }
+    .sequence-content p { margin: 0 0 14px; }
+    .sequence-content .prd-table { margin: 14px 0; }
+    .sequence-content .prd-table th { width: 120px; }
+    .sequence-figure { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+    .sequence-figure figcaption { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .sequence-image-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); background: #fff; scrollbar-gutter: stable; }
+    .sequence-image-wrap img { display: block; width: 100%; min-width: 960px; max-width: none; height: auto; }
+    .sequence-dialog .dialog-footer { justify-content: space-between; gap: 16px; }
+    .sequence-dialog .dialog-footer a { font-size: 12px; }
+    .prototype-tabs { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 10px; padding: 0 2px; scrollbar-width: thin; }
+    .prototype-tab { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; flex-shrink: 0; border: 1px solid transparent; border-radius: 6px; padding: 8px 14px; background: transparent; color: #677181; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .prototype-tab[aria-selected="true"] { color: #1760c5; background: #fff; border-color: #d7dce5; box-shadow: 0 2px 4px #18203405; }
+    .prototype-screen-wrap { position: relative; height: auto; overflow: auto; background: #fff; border: 1px solid #dedee1; border-radius: 8px; box-shadow: var(--shadow); }
+    .prototype-screen-wrap::-webkit-scrollbar { height: 14px; }
+    .prototype-screen-wrap::-webkit-scrollbar-track { background: #e8ecf1; border-radius: 8px; }
+    .prototype-screen-wrap::-webkit-scrollbar-thumb { background: #8492a6; border: 3px solid #e8ecf1; border-radius: 8px; }
+    .prototype-pan { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .prototype-pan input { appearance: none; display: block; flex: 1; min-width: 0; margin: 0; height: 24px; background: transparent; cursor: ew-resize; }
+    .prototype-pan input::-webkit-slider-runnable-track { height: 12px; border: 1px solid #d4dbe5; border-radius: 4px; background: #e4e9ef; }
+    .prototype-pan input::-webkit-slider-thumb { appearance: none; width: 64px; height: 10px; border-radius: 3px; background: #74859d; }
+    .prototype-pan input::-moz-range-track { height: 10px; border: 1px solid #d4dbe5; border-radius: 4px; background: #e4e9ef; }
+    .prototype-pan input::-moz-range-thumb { width: 64px; height: 10px; border: 0; border-radius: 3px; background: #74859d; }
+    .icon-button { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 0; background: #fff; color: #607086; border: 1px solid #d8dee8; border-radius: 4px; }
+    [data-tip]::after { content: attr(data-tip); position: absolute; right: 0; top: calc(100% + 7px); z-index: 30; width: max-content; max-width: 210px; padding: 5px 9px; border-radius: 4px; background: #24282e; color: white; font-size: 12px; font-weight: 400; opacity: 0; pointer-events: none; }
+    [data-tip]:focus-visible::after { opacity: 1; }
+    .product-page { container-type: inline-size; background: #f0f0f0; color: #30343a; font-size: 14px; }
+    .tn-header { height: 76px; background: var(--brand-nav); }
+    .tn-header-inner { display: flex; align-items: center; gap: 32px; max-width: 1010px; height: 100%; margin: auto; padding: 0 20px; }
+    .tn-brand { display: block; width: 104px; height: 61px; flex-shrink: 0; }
+    .tn-brand img { display: block; width: 104px; height: 61px; }
+    .tn-nav { display: flex; align-items: center; justify-content: space-between; flex: 1; min-width: 0; overflow-x: auto; height: 100%; gap: 10px; }
+    .tn-nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 68px; height: 100%; color: var(--brand-ink); white-space: nowrap; }
+    .tn-nav-item img { width: 32px; height: 32px; }
+    .tn-nav-item[aria-current="page"] { box-shadow: inset 0 -3px #8b8174; }
+    .product-body { width: 88%; max-width: 1166px; margin: 0 auto; background: #fff; padding: 30px; min-height: 570px; }
+    .product-body > .text-button { margin-top: 20px; }
+    .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+    .page-heading h2 { margin: 0; font-size: 18px; font-weight: 650; color: #3c424b; }
+    .page-heading h2 .icon { margin-right: 7px; }
+    .page-heading p { margin: 7px 0 0; font-size: 12px; color: var(--muted); }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 14px; border: 1px solid #d5dbe3; border-radius: 4px; background: #fff; color: #4b5563; font-size: 13px; font-weight: 500; white-space: nowrap; }
+    .button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .button .icon { width: 16px; height: 16px; }
+    .text-button { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; background: none; border: 0; padding: 6px 0; color: #2168ba; font-size: 13px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; font-size: 12px; white-space: nowrap; background: #f1f3f6; color: #5a6573; }
+    .badge.success { background: var(--success-soft); color: var(--success); }
+    .badge.warning { background: var(--warning-soft); color: var(--warning); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+    .badge.blue { background: var(--primary-soft); color: #2168ba; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; }
+    .money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .section-title { margin: 0 0 14px; font-size: 14px; font-weight: 650; color: #424956; }
+    .bill-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; margin-bottom: 28px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .fact dt { color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+    .fact dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th { background: #f5f6f8; color: #6b7583; font-size: 12px; font-weight: 500; text-align: left; }
+    .data-table th, .data-table td { border-bottom: 1px solid var(--line); padding: 13px 12px; vertical-align: middle; }
+    .data-table .amount { text-align: right; }
+    .data-table small { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .total-block { margin-left: auto; max-width: 350px; padding-top: 18px; }
+    .sum-row { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 10px; font-size: 13px; color: #6b7482; }
+    .sum-row.total { color: var(--text); font-weight: 600; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; align-items: center; }
+    .sum-row.total strong { font-size: 23px; font-weight: 650; }
+    .bill-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+    .checkout-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; }
+    .checkout-amount { margin-bottom: 26px; }
+    .checkout-amount p { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .checkout-amount strong { display: inline-block; font-size: 27px; line-height: 1.3; font-weight: 650; }
+    .checkout-amount strong span { font-size: 15px; font-weight: 500; margin-right: 6px; }
+    .checkout-amount small { display: block; color: var(--muted); font-size: 12px; margin-top: 10px; }
+    .methods { border: 0; padding: 0; margin: 0; min-width: 0; }
+    .methods legend { padding: 0; margin-bottom: 14px; font-size: 14px; font-weight: 650; }
+    .payment-method { display: grid; grid-template-columns: 18px 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 74px; padding: 15px 14px; border: 1px solid #dfe3e9; border-radius: 5px; margin-bottom: 12px; cursor: pointer; }
+    .payment-method.selected { border-color: #4c8fe9; background: #f7faff; box-shadow: inset 0 0 0 1px #4c8fe9; }
+    .payment-method.unavailable { color: #8d95a1; background: #fafbfc; cursor: default; }
+    input[type="radio"], input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); flex-shrink: 0; }
+    .method-logo { display: flex; justify-content: center; align-items: center; width: 38px; height: 32px; border: 1px solid #e4e7ec; background: #fff; border-radius: 4px; font-size: 20px; font-weight: 750; }
+    .method-logo.paypal { color: #1855a0; font-style: italic; }
+    .method-logo.wallet { color: #637284; }
+    .method-copy { min-width: 0; }
+    .method-copy strong { font-size: 14px; font-weight: 600; }
+    .method-copy small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .method-end { font-size: 12px; color: var(--muted); }
+    .combine-option { display: flex; align-items: flex-start; gap: 10px; padding: 14px; margin-top: 18px; background: #f6f8fb; border-radius: 4px; cursor: pointer; font-size: 13px; }
+    .combine-option input { margin-top: 3px; }
+    .combine-option small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .order-summary { border-left: 1px solid var(--line); padding-left: 26px; }
+    .summary-meta { padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+    .summary-meta strong { display: block; color: #495364; font-size: 13px; font-weight: 500; margin: 4px 0 6px; }
+    .summary-list { margin-bottom: 24px; }
+    .summary-list .sum-row { font-size: 12px; }
+    .split-summary { background: #f6f8fb; padding: 14px; margin-top: 20px; border-radius: 4px; }
+    .split-summary .sum-row { font-size: 12px; margin-bottom: 12px; }
+    .split-summary .sum-row:last-child { color: #24384f; font-weight: 650; margin-bottom: 0; }
+    .checkout-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding-top: 22px; margin-top: 28px; }
+    .submit-total { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--muted); }
+    .submit-total strong { color: #273447; font-size: 18px; }
+    .feedback { display: flex; align-items: flex-start; gap: 9px; padding: 12px 14px; background: var(--primary-soft); color: #385e89; font-size: 13px; border-radius: 4px; margin: 0 0 20px; overflow-wrap: anywhere; }
+    .feedback.warning { color: var(--warning); background: var(--warning-soft); }
+    .feedback.danger { color: var(--danger); background: var(--danger-soft); }
+    .feedback.success { color: var(--success); background: var(--success-soft); }
+    .feedback .icon { margin-top: 1px; width: 16px; height: 16px; }
+    .tn-footer { color: #979797; font-size: 11px; text-align: center; padding: 18px; }
+    .result-header { text-align: center; padding: 18px 0 28px; }
+    .result-symbol { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 16px; background: var(--primary-soft); color: var(--primary); }
+    .result-symbol .icon { width: 28px; height: 28px; }
+    .result-symbol.success { background: var(--success-soft); color: var(--success); }
+    .result-symbol.warning { background: var(--warning-soft); color: var(--warning); }
+    .result-symbol.danger { background: var(--danger-soft); color: var(--danger); }
+    .result-header h3 { margin: 0 0 8px; font-size: 20px; }
+    .result-header p { margin: 0; font-size: 13px; color: var(--muted); }
+    .result-header .result-amount { display: block; margin-top: 14px; font-size: 24px; font-weight: 650; }
+    .result-details { margin: 0 auto; max-width: 640px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .detail-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 8px 0; font-size: 13px; }
+    .detail-row dt { color: var(--muted); }
+    .detail-row dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+    .result-actions { display: flex; gap: 12px; justify-content: center; margin-top: 28px; }
+    .empty { padding: 80px 20px; text-align: center; }
+    .empty .icon { width: 36px; height: 36px; color: #8c98a9; margin-bottom: 16px; }
+    .empty h3 { font-size: 17px; margin-bottom: 8px; }
+    .empty p { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+    .admin-page { min-width: 1120px; background: #fff; }
+    .admin-top { display: flex; align-items: center; justify-content: space-between; height: 56px; border-bottom: 1px solid var(--line); padding: 0 24px; font-size: 12px; color: #6c7789; }
+    .admin-brand { display: flex; gap: 12px; align-items: center; color: #38475b; font-weight: 650; font-size: 15px; }
+    .admin-brand img { width: 68px; height: 40px; object-fit: contain; }
+    .admin-layout { display: grid; grid-template-columns: 160px minmax(0, 1fr); }
+    .admin-nav { border-right: 1px solid var(--line); padding: 22px 12px; font-size: 13px; }
+    .admin-nav h3 { color: #8b94a1; font-size: 11px; font-weight: 500; margin: 0 10px 12px; }
+    .admin-nav div { display: flex; gap: 8px; align-items: center; min-height: 40px; margin-bottom: 5px; padding: 8px 10px; color: #697384; }
+    .admin-nav div.active { color: #2168ba; background: var(--primary-soft); border-radius: 4px; font-weight: 550; }
+    .admin-nav .icon { width: 16px; height: 16px; }
+    .admin-main { min-width: 0; padding: 22px 24px 32px; min-height: 700px; }
+    .admin-main .page-heading { margin-bottom: 24px; }
+    .channel-config { border-top: 1px solid var(--line); margin-bottom: 26px; }
+    .channel-row { display: grid; grid-template-columns: 95px 180px minmax(150px, 1fr) minmax(130px, 1fr) 108px; gap: 14px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .channel-name { font-size: 14px; font-weight: 650; padding-top: 24px; }
+    .current-account > span, .field-label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 7px; }
+    .current-account strong { display: block; font-size: 13px; font-weight: 600; }
+    .current-account small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+    .field { display: block; min-width: 0; }
+    input[type="text"], input[type="password"], select, textarea { display: block; width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid #d8dee8; border-radius: 4px; background: #fff; color: #384253; font-size: 13px; }
+    input:read-only { background: #f6f7f9; color: var(--muted); }
+    textarea { min-height: 70px; resize: vertical; }
+    .channel-save { padding-top: 23px; }
+    .last-change { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 7px 0 0; overflow-wrap: anywhere; }
+    .subheading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 26px 0 14px; }
+    .subheading h3 { margin: 0; font-size: 14px; }
+    .table-count { color: var(--muted); font-size: 12px; margin-left: 7px; font-weight: 400; }
+    .account-table { table-layout: fixed; }
+    .account-table th, .account-table td { padding: 12px 9px; overflow-wrap: anywhere; }
+    .account-table th:nth-child(1) { width: 22%; }
+    .account-table th:nth-child(2) { width: 23%; }
+    .account-table th:nth-child(3) { width: 19%; }
+    .account-table th:nth-child(4) { width: 11%; }
+    .account-table th:nth-child(5) { width: 15%; }
+    .account-table th:nth-child(6) { width: 10%; text-align: center; }
+    .account-table td:last-child { text-align: center; }
+    .account-title { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-weight: 550; }
+    .account-title .badge { font-weight: 400; font-size: 10px; padding: 2px 5px; }
+    .toggle-label { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; min-height: 36px; }
+    .toggle-label input { width: 28px; height: 16px; appearance: none; background: #c8ced7; border-radius: 12px; position: relative; }
+    .toggle-label input::before { content: ""; position: absolute; width: 12px; height: 12px; top: 2px; left: 2px; background: #fff; border-radius: 50%; }
+    .toggle-label input:checked { background: var(--primary); }
+    .toggle-label input:checked::before { left: 14px; }
+    .log-table { margin-top: 12px; }
+    .log-table th, .log-table td { padding: 10px 9px; font-size: 11px; }
+    .log-table td { overflow-wrap: anywhere; }
+    .log-empty { color: var(--muted); padding: 20px; text-align: center; font-size: 12px; }
+    .dialog { width: 660px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 48px); border: 1px solid #d8dee8; border-radius: 8px; padding: 0; color: var(--text); box-shadow: 0 18px 64px rgb(0 0 0 / 18%); }
+    .dialog::backdrop { background: rgb(30 38 50 / 28%); }
+    .dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .dialog-header h2 { margin: 0; font-size: 17px; }
+    .dialog-body { padding: 20px; max-height: calc(100dvh - 230px); overflow-y: auto; }
+    .form-section + .form-section { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
+    .form-section h3 { font-size: 13px; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .dialog-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--line); }
+    .field-error { color: var(--danger); font-size: 12px; margin: 12px 0 0; }
+    .dialog-note { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+    .provider-preview { min-height: 100vh; background: #f4f6fa; }
+    .provider-bar { padding: 18px 24px; border-bottom: 1px solid var(--line); background: #fff; text-align: center; font-size: 13px; color: #49566b; }
+    .provider-body { width: calc(100% - 32px); max-width: 480px; margin: 44px auto; padding: 28px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+    .provider-body h1 { margin: 0 0 8px; font-size: 23px; color: #003087; }
+    .provider-body .sum-row { gap: 12px; }
+    .provider-body .sum-row > * { min-width: 0; overflow-wrap: anywhere; }
+    .provider-body .provider-amount { margin: 20px 0; font-size: 24px; }
+    .provider-body .button.primary { width: 100%; margin: 18px 0 8px; background: #003087; border-color: #003087; }
+    .provider-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-top: 12px; font-size: 13px; }
+    .submit-total .button { min-height: 42px; }
+    .checkout-footer, .submit-total { flex-wrap: wrap; }
+    .shipment { width: 92%; max-width: 1166px; margin: auto; padding: 24px 0 44px; overflow-wrap: anywhere; }
+    .shipment section { background: #fff; padding: 30px; margin-bottom: 15px; break-inside: avoid; }
+    .shipment h2 { padding: 18px 20px; background: #fff; border-bottom: 3px solid #f0f0f0; margin: 0; font-size: 16px; font-weight: 500; color: var(--brand-ink); }
+    .shipment-notice { padding: 13px 18px; margin: 0; color: #376637; background: #ecf8e8; border: 1px solid #88bc6f; }
+    .shipment-progress { display: grid; grid-template-columns: repeat(4,1fr); list-style: none; background: #fafafa; margin: 28px 0; padding: 24px 0; }
+    .shipment-progress li { position: relative; padding: 0 12px 0 20px; font-size: 13px; }
+    .shipment-progress li + li:before { content: ""; position: absolute; top: 7px; left: calc(-100% + 88px); right: calc(100% - 12px); height: 2px; background: #e1e3e5; }
+    .shipment-progress li[aria-current]:before { background: #08bba9; }
+    .shipment-progress .icon { display: block; width: 16px; height: 16px; margin-bottom: 14px; color: #cdd1d6; }
+    .shipment-progress .done .icon { color: #00ae9c; }
+    .shipment-progress time { display: block; color: #707477; margin-top: 8px; }
+    .shipment-columns { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+    .shipment-columns dl { margin: 0; border: 1px solid var(--line); border-left: 0; border-top: 0; padding-bottom: 20px; }
+    .shipment-columns dt { background: #f9f9f9; border-bottom: 1px solid var(--line); padding: 13px 18px; margin-bottom: 16px; }
+    .shipment-columns dd { margin: 0; padding: 4px 18px; font-size: 13px; }
+    .shipment .price { color: #b91915; font-weight: 500; }
+    .parcel-line { display: flex; gap: 20px; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .parcel-line .icon { width: 74px; height: 74px; padding: 20px; color: #78878d; background: #f5f7f9; }
+    .parcel-line strong { margin-left: auto; }
+    .parcel-meta { display: flex; flex-wrap: wrap; gap: 12px 40px; padding-top: 18px; color: #636b72; font-size: 13px; }
+    .shipment .button.primary { min-width: min(240px,100%); border-radius: 0; background: #348a06; border-color: #348a06; min-height: 42px; }
+    @container (max-width: 960px) {
+      .shipment { width: calc(100% - 24px); }
+      .shipment-columns { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .shipment section { padding: 20px; }
+    }
+    @container (max-width: 560px) {
+      .shipment section { padding: 14px; }
+      .shipment-columns { grid-template-columns: minmax(0,1fr); }
+      .shipment-progress { grid-template-columns: 1fr 1fr; row-gap: 18px; margin: 16px 0; padding: 14px 0; }
+      .shipment-progress li { padding: 0 8px; font-size: 12px; }
+      .shipment-progress li + li:before { display: none; }
+      .shipment-progress .icon { margin-bottom: 6px; }
+      .parcel-line { flex-wrap: wrap; gap: 10px; }
+      .parcel-line .icon { width: 44px; height: 44px; padding: 8px; }
+      .result-actions .button { flex: 1 1 auto; min-height: 42px; }
+    }
+    @container (max-width: 860px) {
+      .tn-header-inner { gap: 16px; }
+      .tn-nav { min-width: 0; overflow-x: auto; justify-content: flex-start; }
+      .product-body { width: calc(100% - 24px); padding: 22px; }
+      .checkout-grid { grid-template-columns: minmax(0, 1fr) 250px; gap: 20px; }
+    }
+    @container (min-width: 641px) and (max-width: 874px) {
+      .tn-header-inner { gap: 12px; padding-inline: 12px; }
+      .tn-brand, .tn-brand img { width: 82px; height: 48px; }
+      .tn-nav { gap: 4px; justify-content: space-between; }
+      .tn-nav-item { min-width: 0; font-size: 12px; padding-inline: 2px; }
+      .tn-nav-item img { width: 26px; height: 26px; }
+    }
+    @container (max-width: 640px) {
+      .tn-header-inner { padding-inline: 8px; gap: 8px; }
+      .product-body { padding: 18px 14px 22px; min-height: 0; }
+      .checkout-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+      .order-summary { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 18px; }
+      .checkout-footer, .submit-total, .bill-facts, .result-actions { flex-wrap: wrap; gap: 10px; }
+      .result-details .detail-row { grid-template-columns: minmax(0, 96px) minmax(0, 1fr); }
+    }
+    .environment { display: inline-flex; align-items: stretch; gap: 3px; padding: 3px; background: #f1f3f6; border-radius: 7px; margin-left: auto; }
+    .environment button { display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; background: none; padding: 6px 12px; min-height: 36px; border-radius: 5px; color: #535f71; font-size: 13px; white-space: nowrap; }
+    .environment button[aria-pressed="true"] { color: #155bbb; background: white; border-color: #d6e2f3; font-weight: 600; box-shadow: 0 1px 2px #17213012; }
+    .environment .icon { width: 16px; height: 16px; }
+    .mobile-demo { font-size: 13px; color: #46536a; }
+    .mobile-demo h2 { font-size: 15px; margin: 0; color: var(--text); }
+    .mobile-demo p { margin: 8px 0; }
+    .mobile-demo label { display: flex; gap: 8px; align-items: center; cursor: pointer; min-height: 36px; }
+    .mobile-demo .environment { display: flex; width: fit-content; margin: 10px 0; }
+    .mobile-demo .button { margin-top: 6px; }
+    .progress-list { display: flex; align-items: center; padding: 0; list-style: none; margin: 12px 0; }
+    .progress-list li { display: flex; align-items: center; font-size: 12px; color: #657287; }
+    .progress-list li:not(:last-child) { flex: 1; }
+    .progress-list li:not(:last-child)::after { content: ""; flex: 1; height: 1px; background: #d9e1ee; margin-inline: 7px; }
+    .progress-list li[aria-current] { color: #125fbf; font-weight: 650; }
+    .progress-list .past { color: var(--success); }
+    .progress-list .icon { width: 15px; margin-right: 4px; }
+    .prototype-screen-wrap.mobile { background: #f0f1f3; }
+    .prototype-screen-wrap.force-pc .product-page { min-width: 900px; }
+    .mobile [role=tabpanel] { max-width: 424px; margin-inline: auto; background: #fff; }
+    .mobile .product-page { min-height: 616px; background: #fff; }
+    .mobile .product-body { width: 100%; padding: 18px 22px 24px; }
+    .mobile .tn-footer { display: none; }
+    .mobile-brand { display: flex; align-items: center; justify-content: space-between; min-height: 54px; background: var(--brand-nav); padding-inline: 22px; }
+    .mobile-brand img { display: block; width: 75px; height: 44px; }
+    .mobile-brand .text-button { color: #4e483c; min-height: 44px; }
+    .mobile .checkout-amount { text-align: center; margin: 0 0 17px; }
+    .mobile .checkout-amount p { margin-bottom: 2px; font-size: 13px; }
+    .mobile .checkout-amount strong { font-size: 34px; color: #161d2a; }
+    .mobile .checkout-amount strong span { font-weight: 600; font-size: 17px; }
+    .fee-breakdown { margin-top: 6px; font-size: 12px; }
+    .fee-breakdown summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; list-style: none; cursor: pointer; color: #566478; }
+    .fee-breakdown summary::-webkit-details-marker { display: none; }
+    .fee-breakdown summary .icon { width: 15px; }
+    .fee-breakdown[open] summary .icon { transform: rotate(180deg); }
+    .fee-breakdown .summary-list { padding: 14px 0 0; border-top: 1px solid var(--line); margin-bottom: 14px; }
+    .mobile .methods legend { margin-bottom: 10px; font-size: 15px; }
+    .mobile .payment-method { grid-template-columns: 38px minmax(0,1fr) auto 18px; min-height: 68px; padding: 11px 14px; gap: 10px; margin-bottom: 10px; border-radius: 7px; }
+    .mobile .payment-method input { order: 1; }
+    .mobile .payment-method.unavailable { color: #667284; }
+    .mobile .method-copy small { margin-top: 2px; }
+    .mobile .combine-option { align-items: center; margin: 0; padding: 10px 3px; background: none; min-height: 46px; }
+    .mobile .combine-option strong { margin-left: auto; }
+    .mobile .combine-option input { margin-top: 0; }
+    .mobile .split-summary { margin: 14px 0 0; padding: 18px 0; background: none; border-radius: 0; border-top: 1px solid var(--line); }
+    .mobile .split-summary .sum-row { font-size: 14px; margin-bottom: 8px; align-items: center; gap: 8px; }
+    .mobile .split-summary .sum-row:last-child { margin: 0; color: #171f2c; }
+    .mobile .split-summary [data-amount=external] { font-size: 19px; }
+    .mobile .button { min-height: 46px; font-weight: 600; font-size: 15px; border-radius: 6px; }
+    .mobile #confirm-payment { width: 100%; min-height: 50px; }
+    .mobile #confirm-payment.paypal-pay { background: #ffc439; border-color: #ffc439; color: #101a36; gap: 6px; }
+    .paypal-type { font-family: Arial, sans-serif; font-size: 20px; font-style: italic; font-weight: 900; color: #003087; line-height: 1.2; }
+    .paypal-type span { color: #006abb; }
+    .mobile .page-heading { margin-bottom: 10px; padding-bottom: 14px; }
+    .mobile .result-header { padding: 14px 0 18px; }
+    .mobile .result-header h3 { font-size: 21px; }
+    .mobile .result-details { padding-block: 12px; }
+    .mobile .detail-row { grid-template-columns: 74px minmax(0,1fr); gap: 6px; padding: 6px 0; }
+    .mobile .result-actions { margin-top: 18px; flex-direction: column; }
+    .mobile .result-actions .button { flex: none; }
+    .mobile .shipment { padding-top: 0; }
+    .mobile .bill-facts { gap: 10px; }
+    .mobile .data-table :is(th, td) { padding-inline: 6px; }
+    .switch-stage { min-height: 616px; background: white; display: flex; flex-direction: column; color: #111827; }
+    .switch-stage h2:focus, .mobile .result-header h3:focus { outline: none; }
+    .provider-label { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; font-size: 12px; color: #475368; background: #eef4fc; }
+    .provider-label .icon { width: 15px; }
+    .app-review { flex: 1; display: flex; flex-direction: column; padding: 26px 26px 16px; text-align: center; }
+    .app-review .paypal-type, .switch-center .paypal-type { font-size: 25px; }
+    .app-review h2 { font-size: 21px; margin: 22px 0 18px; }
+    .app-review .merchant { display: flex; justify-content: center; gap: 7px; align-items: center; color: #505866; font-size: 14px; }
+    .app-review .merchant strong { color: #172133; font-size: 15px; }
+    .app-review .review-amount { font-size: 34px; color: #111; margin: 2px 0 22px; }
+    .app-review dl { text-align: left; border-block: 1px solid #e5e7eb; margin: 0 0 16px; padding-block: 8px; }
+    .app-review .detail-row { padding: 12px 0; align-items: center; font-size: 14px; }
+    .app-review dd .icon { margin-right: 8px; color: #145b9f; }
+    .app-review p { color: #586475; font-size: 13px; margin: 0 0 18px; }
+    .app-review .button.primary, .switch-center .button.primary { background: #003087; border-color: #003087; border-radius: 28px; min-height: 50px; margin-top: auto; font-size: 16px; }
+    .app-review .text-button { justify-content: center; min-height: 48px; color: #064c9d; font-size: 14px; font-weight: 600; }
+    .app-review.web { border-top: 4px solid #003087; background: #f7f9fc; }
+    .app-review.web .paypal-type { text-align: left; }
+    .app-review.web dl { background: white; border: 1px solid #d8e0e9; border-radius: 6px; padding: 6px 12px; }
+    .app-review.web .button { border-radius: 6px; }
+    .switch-center { margin: auto; padding: 28px 20px 64px; text-align: center; overflow-wrap: anywhere; }
+    .switch-center h2 { font-size: 20px; margin: 20px 0 6px; }
+    .switch-center p { margin-bottom: 12px; color: #616c7c; font-size: 14px; }
+    .switch-center .button { margin-top: 16px; min-width: min(260px,100%); }
+    .switch-center > .icon { width: 38px; height: 38px; color: var(--primary); }
+    .switch-center .lucide-circle-check { color: var(--success); }
+    .handoff { display: flex; align-items: center; justify-content: center; gap: 16px; height: 44px; }
+    .handoff img { width: 74px; height: 44px; }
+    .handoff .icon { color: #657388; width: 23px; height: 23px; }
+    .handoff.back { flex-direction: row-reverse; }
+    @container (max-width: 360px) {
+      .mobile .product-body { padding-inline: 14px; }
+      .mobile .payment-method { grid-template-columns: minmax(0,1fr) auto 18px; padding-inline: 10px; gap: 6px; }
+      .mobile .method-logo { display: none; }
+      .mobile .detail-row { font-size: 12px; }
+      .mobile .sum-row.total strong { font-size: 18px; }
+      .mobile .bill-facts { grid-template-columns: 1fr 1fr; }
+      .mobile .payment-method .method-end { font-size: 11px; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .provider-body .button.primary:hover, .app-review .button.primary:not(:disabled):hover, .switch-center .button.primary:not(:disabled):hover { background: #0046a7; border-color: #0046a7; }
+      .mobile #confirm-payment.paypal-pay:not(:disabled):hover { background: #ffb923; border-color: #ffb923; }
+      .environment button:not(:disabled):hover { background: #fff; }
+      .button:not(:disabled):hover { border-color: #91a9c6; background: #f7f9fc; }
+      .button.primary:not(:disabled):hover { background: #1f69d6; border-color: #1f69d6; }
+      .icon-button:not(:disabled):hover { background: #f2f6fb; }
+      [data-tip]:hover::after { opacity: 1; }
+      .payment-method:not(.unavailable):hover { border-color: #85ace1; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes waiting-spin { to { transform: rotate(360deg); } }
+      .button, .icon-button { transition: transform 120ms var(--ease-out); }
+      .button:not(:disabled):active, .icon-button:not(:disabled):active { transform: scale(.98); }
+      .switch-center .lucide-loader-circle { animation: waiting-spin 1s linear infinite; }
+      .app-review, .switch-center, .mobile .result-header { animation: enter-screen 260ms var(--ease-out); }
+      @keyframes enter-screen { from { opacity: 0; transform: translateY(10px); } }
+    }
+    @media (max-width: 1180px) {
+      .prototype-layout { grid-template-columns: minmax(0, 1fr); }
+      .prototype-column { order: 1; }
+      .change-log-panel { order: 2; contain: none; overflow: visible; scrollbar-gutter: auto; }
+    }
+    @media (max-width: 940px) {
+      .prototype-label { display: none; }
+      .project-head { flex-wrap: wrap; gap: 10px; }
+      .project-actions { margin-left: auto; }
+      .environment { order: 3; width: 100%; }
+      .environment button { flex: 1 1 auto; padding: 4px 6px; min-height: 40px; }
+    }
+    @media (max-width: 720px) {
+      .prototype-shell { padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+      .project-head { padding: 10px; align-items: flex-start; }
+      .project-head > div:first-child { flex: 1; }
+      .prototype-layout { margin-top: 8px; gap: 10px; }
+      .prototype-tabs { margin-bottom: 6px; }
+      .prototype-tab { padding-inline: 10px; gap: 5px; }
+      .mobile .product-body, .app-review { padding-bottom: calc(18px + env(safe-area-inset-bottom,0px)); }
+      .demo-tools select { font-size: 16px; }
+      .environment button { font-size: 12px; gap: 4px; }
+      .progress-list .icon { display: none; }
+      .project-head h1 { font-size: 17px; }
+      .prototype-label { display: none; }
+      .project-actions { gap: 5px; }
+      .project-head p { max-width: 225px; line-height: 1.6; }
+      .dialog { max-width: calc(100vw - 24px); }
+      .form-grid { grid-template-columns: minmax(0, 1fr); }
+      .dialog-body { padding: 16px; }
+      .sequence-tabs { grid-template-columns: 1.25fr .8fr 1fr; padding: 8px 12px; }
+      .sequence-tabs button { font-size: 12px; padding: 7px 3px; }
+      .sequence-content { padding: 16px; }
+      .sequence-content .prd-table th { width: 78px; }
+      .sequence-dialog .dialog-footer { padding: 12px 16px; }
+    }
+    @media (max-width: 369px) {
+      .environment .icon { display: none; }
+      .app-review { padding-inline: 16px; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #fff; font-size: 12px; }
+      .prototype-shell { padding: 0; min-height: 0; }
+      .project-head { border: 0; box-shadow: none; padding: 0 0 12px; }
+      .environment, .mobile-demo { display: none; }
+      .prototype-screen-wrap.mobile { background: #fff; }
+      .mobile .product-page, .switch-stage { min-height: 0; break-inside: avoid; }
+      .prototype-layout { display: flex; flex-direction: column; gap: 0; margin: 0; }
+      .prototype-column { order: 0; width: 100%; }
+      .change-log-panel { order: 1; width: 100%; contain: none; overflow: visible; padding: 0; border: 0; box-shadow: none; }
+      .change-log-panel > .record-section:not(.page-prd), .demo-tools, .project-actions, .prototype-tabs, .prototype-pan, .dialog { display: none !important; }
+      .shipment-actions { display: none !important; }
+      .prototype-screen-wrap.force-pc .product-page { min-width: 0; }
+      .shipment { width: 100%; padding-block: 0; }
+      .page-prd { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; break-before: page; }
+      .prototype-screen-wrap { overflow: visible; box-shadow: none; border: 0; border-radius: 0; }
+      .product-page, .admin-page { min-width: 0; width: 100%; }
+      .product-body, .admin-main { width: 100%; min-height: 0; padding: 16px 8px; }
+      .tn-header-inner { padding: 0 10px; gap: 18px; }
+      .tn-nav-item { min-width: 0; font-size: 10px; }
+      .tn-nav-item img { width: 26px; height: 26px; }
+      .admin-layout { grid-template-columns: minmax(0, 1fr); }
+      .admin-nav, .bill-actions, .checkout-footer, .result-actions, .page-heading > .button, .channel-save, .subheading .button { display: none !important; }
+      .channel-row { grid-template-columns: 70px 160px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+      .data-table { table-layout: fixed; width: 100%; }
+      .data-table th, .data-table td { white-space: normal; padding: 8px 6px; font-size: 10px; overflow-wrap: anywhere; }
+      .data-table .money { white-space: normal; }
+      .checkout-grid { grid-template-columns: minmax(0, 1fr) 250px; gap: 24px; }
+      .order-summary { padding-left: 20px; }
+      .prd-table thead { display: table-header-group; }
+      tr, .payment-method, .channel-row, .result-details { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="prototype-shell" id="prototype-shell">
+    <header class="project-head">
+      <div>
+        <h1>TNEKO · 在线收银台</h1>
+        <p>1.9 · 本地模拟，不会扣款</p>
+      </div>
+      <div class="environment" role="group" aria-label="客户端布局预览" id="layout-preview">
+        <button type="button" data-layout="auto" aria-pressed="true"><i data-lucide="monitor-smartphone"></i>自适应</button>
+        <button type="button" data-layout="desktop" aria-pressed="false"><i data-lucide="monitor"></i>PC</button>
+        <button type="button" data-layout="mobile" aria-pressed="false"><i data-lucide="smartphone"></i>手机</button>
+      </div>
+      <div class="project-actions">
+        <button class="icon-button" id="open-demo" type="button" aria-label="打开原型演示场景" data-tip="原型演示场景"><i data-lucide="sliders-horizontal"></i></button>
+        <button class="icon-button" id="reset-demo" type="button" aria-label="重置全部演示数据" data-tip="重置演示"><i data-lucide="rotate-ccw"></i></button>
+      </div>
+    </header>
+    <section class="prototype-layout" data-requirement-key="tneko-online-checkout" data-page-key="checkout">
+      <aside class="change-log-panel" tabindex="0" aria-label="需求记录与页面 PRD，可上下滚动">
+        <details class="record-section">
+          <summary>需求迭代记录</summary>
+          <p class="record-empty">本次未要求记录需求迭代。</p>
+        </details>
+        <section class="record-section mobile-demo" id="mobile-demo" aria-label="手机支付演示">
+          <div class="demo-heading"><h2>手机支付演示</h2><button class="icon-button" type="button" id="mobile-sequence" aria-label="查看手机支付时序与接口" data-tip="查看手机支付时序与接口"><i data-lucide="workflow"></i></button></div>
+          <div class="environment" id="mobile-routes" role="group" aria-label="手机 PayPal 演示场景">
+            <button type="button" data-env="app" aria-pressed="true"><i data-lucide="smartphone"></i>App 预览</button>
+            <button type="button" data-env="mobileWeb" aria-pressed="false"><i data-lucide="globe"></i>手机网页</button>
+          </div>
+          <ol id="mobile-steps" class="progress-list" aria-label="当前支付进度"></ol>
+          <p id="mobile-caption" role="status"></p>
+          <label id="manual-option"><input type="checkbox" id="manual-return">模拟确认后需手动返回 H5</label>
+          <button class="button" id="interrupt-return" type="button" hidden><i data-lucide="undo-2"></i>模拟中途切回 H5</button>
+          <button class="button" id="replay-payment" type="button" hidden><i data-lucide="rotate-ccw"></i>再演示一次</button>
+        </section>
+        <section class="record-section page-prd" id="page-prd" aria-label="当前页面需求"></section>
+        <details class="record-section demo-tools" id="demo-tools">
+          <summary>原型演示场景</summary>
+          <p>仅改变本页虚构数据。切换账单或余额案例会重置本次付款；刷新恢复初始状态。不录入真实凭证。</p>
+          <label for="demo-bill">账单案例</label>
+          <select id="demo-bill">
+            <option value="new">最终账单 · 未结 JPY 10,000</option>
+            <option value="partial">历史已核清 · 剩余 JPY 7,000</option>
+            <option value="history">历史未核清 · 不开放付款</option>
+            <option value="paid">已结清账单 · 不重复付款</option>
+          </select>
+          <label for="demo-wallet">钱包案例</label>
+          <select id="demo-wallet">
+            <option value="3000">日元余额 JPY 3,000</option>
+            <option value="0">日元余额 JPY 0</option>
+            <option value="10000">日元余额 JPY 10,000</option>
+            <option value="12000">日元余额 JPY 12,000</option>
+            <option value="unknown">余额暂不可读取</option>
+            <option value="foreign">钱包异币种 · 不参与抵扣</option>
+          </select>
+          <label for="demo-outcome">PayPal 返回或查单的预置结果</label>
+          <select id="demo-outcome">
+            <option value="success">确认成功，内部结算完成</option>
+            <option value="unknown">结果未知，继续查询原单</option>
+            <option value="failed">确认未收款且已安全终止</option>
+            <option value="settling">三方成功，余额尚未扣减</option>
+            <option value="settling-debited">三方成功，余额已扣但账单未结清</option>
+          </select>
+          <label for="demo-cancel">手机取消付款后的查单结果</label>
+          <select id="demo-cancel">
+            <option value="failed">确认已取消且未收款</option>
+            <option value="unknown">取消结果未知，需查原单</option>
+            <option value="success">取消时查到已足额付款</option>
+          </select>
+          <label for="demo-save">后台保存场景</label>
+          <select id="demo-save">
+            <option value="success">保存成功</option>
+            <option value="failure">保存失败，保留原配置</option>
+            <option value="stale">配置已更新，拒绝过期提交</option>
+            <option value="denied">无配置权限</option>
+          </select>
+          <dl class="demo-facts" id="demo-facts"></dl>
+          <section class="demo-explanation" aria-labelledby="demo-explanation-title">
+            <div class="demo-heading"><h3 id="demo-explanation-title">支付调用与余额说明</h3><button class="icon-button" id="open-sequence" type="button" aria-label="查看支付时序图与接口" data-tip="查看时序图与接口"><i data-lucide="workflow"></i></button></div>
+            <p>按当前选择或原付款展示设计流程，非接口调用日志。所有结果均为本地预置，未发送平台、渠道或钱包请求。</p>
+            <p><a href="https://demo.paypal.com/us/paypal/v5/physical-goods/products/4?demoProduct=paypalCheckout" target="_blank" rel="noopener noreferrer">PayPal 官方 Checkout 示例（新窗口）</a></p>
+            <div id="demo-payment-explanation"></div>
+            <p><a href="新增在线收银台-支付时序与接口说明.md" target="_blank" rel="noopener">完整接口说明（新窗口）</a></p>
+          </section>
+        </details>
+      </aside>
+      <div class="prototype-column">
+        <nav class="prototype-tabs" role="tablist" aria-label="原型页面">
+          <button class="prototype-tab" id="tab-bill" role="tab" aria-controls="panel-bill" aria-selected="false" tabindex="-1" data-view="bill"><i data-lucide="receipt-text"></i>最终账单</button>
+          <button class="prototype-tab" id="tab-checkout" role="tab" aria-controls="panel-checkout" aria-selected="true" tabindex="0" data-view="checkout"><i data-lucide="credit-card"></i>在线收银台</button>
+          <button class="prototype-tab" id="tab-result" role="tab" aria-controls="panel-result" aria-selected="false" tabindex="-1" data-view="result"><i data-lucide="circle-check"></i>付款结果</button>
+          <button class="prototype-tab" id="tab-shipment" role="tab" aria-controls="panel-shipment" aria-selected="false" tabindex="-1" data-view="shipment"><i data-lucide="package"></i>发货单明细</button>
+          <button class="prototype-tab" id="tab-accounts" role="tab" aria-controls="panel-accounts" aria-selected="false" tabindex="-1" data-view="accounts"><i data-lucide="settings-2"></i>收款账户配置</button>
+        </nav>
+        <div class="prototype-workspace">
+          <div class="prototype-screen-wrap" id="prototype-canvas" role="region" tabindex="0" aria-label="原型演示区域，可左右滚动">
+            <section id="panel-bill" role="tabpanel" aria-labelledby="tab-bill" hidden></section>
+            <section id="panel-checkout" role="tabpanel" aria-labelledby="tab-checkout"></section>
+            <section id="panel-result" role="tabpanel" aria-labelledby="tab-result" hidden></section>
+            <section id="panel-shipment" role="tabpanel" aria-labelledby="tab-shipment" hidden></section>
+            <section id="panel-accounts" role="tabpanel" aria-labelledby="tab-accounts" hidden></section>
+          </div>
+          <div class="prototype-pan" id="prototype-pan" role="group" aria-label="原型演示区横向滚动" hidden>
+            <button class="icon-button" id="pan-left" type="button" aria-label="向左移动原型" data-tip="向左移动原型"><i data-lucide="chevron-left"></i></button>
+            <input type="range" id="pan-range" min="0" max="0" value="0" step="1" aria-label="原型横向滚动位置">
+            <button class="icon-button" id="pan-right" type="button" aria-label="向右移动原型" data-tip="向右移动原型"><i data-lucide="chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <main id="paypal-preview" class="provider-preview" aria-labelledby="paypal-preview-title" hidden></main>
+  <dialog class="dialog" id="account-dialog" aria-labelledby="account-dialog-title">
+    <form id="account-form">
+      <header class="dialog-header">
+        <h2 id="account-dialog-title">新增收款账户</h2>
+        <button class="icon-button" type="button" data-close-dialog aria-label="关闭账户编辑" data-tip="关闭"><i data-lucide="x"></i></button>
+      </header>
+      <div class="dialog-body">
+        <section class="form-section">
+          <h3>账户信息</h3>
+          <div class="form-grid">
+            <label class="field"><span class="field-label">支付渠道</span><input value="PayPal" readonly></label>
+            <label class="field"><span class="field-label">账户名称 *</span><input id="account-name" name="name" type="text" maxlength="50" required></label>
+            <label class="field"><span class="field-label">收款主体 *</span><input id="account-entity" name="entity" type="text" maxlength="100" required></label>
+            <label class="field"><span class="field-label">商户／账户标识 *</span><input id="account-merchant" name="merchant" type="text" maxlength="80" required autocomplete="off"></label>
+            <label class="field"><span class="field-label">支持收款币种</span><input id="account-currency" type="text" value="JPY" readonly></label>
+          </div>
+        </section>
+        <section class="form-section">
+          <h3>接入配置</h3>
+          <div class="form-grid">
+            <label class="field"><span class="field-label">必要站点／应用信息 *</span><input id="account-app" name="app" type="text" maxlength="100" required autocomplete="off"></label>
+            <label class="field"><span class="field-label" id="account-secret-label">接入凭证 *</span><input id="account-secret" name="secret" type="password" maxlength="200" autocomplete="new-password" placeholder="仅使用虚构占位内容"></label>
+            <label class="field wide"><span class="field-label">备注（选填）</span><textarea id="account-note" name="note" maxlength="200"></textarea></label>
+          </div>
+          <p class="dialog-note" id="credential-note"></p>
+        </section>
+        <p class="field-error" id="account-error" role="alert"></p>
+      </div>
+      <footer class="dialog-footer">
+        <button class="button" type="button" data-close-dialog>取消</button>
+        <button class="button primary" type="submit"><i data-lucide="save"></i>保存账户</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog class="dialog sequence-dialog" id="sequence-dialog" aria-labelledby="sequence-dialog-title">
+    <header class="dialog-header">
+      <h2 id="sequence-dialog-title">支付时序与接口</h2>
+      <button class="icon-button" id="close-sequence" type="button" aria-label="关闭支付时序说明" data-tip="关闭"><i data-lucide="x"></i></button>
+    </header>
+    <nav class="sequence-tabs" id="sequence-tabs" role="tablist" aria-label="支付时序类型">
+      <button id="sequence-tab-paypal" type="button" role="tab" aria-controls="sequence-content" aria-selected="true" tabindex="0" data-sequence="paypal">App / 网页支付</button>
+      <button id="sequence-tab-balance" type="button" role="tab" aria-controls="sequence-content" aria-selected="false" tabindex="-1" data-sequence="balance">纯余额</button>
+      <button id="sequence-tab-recovery" type="button" role="tab" aria-controls="sequence-content" aria-selected="false" tabindex="-1" data-sequence="recovery">未知与恢复</button>
+    </nav>
+    <div class="sequence-content" id="sequence-content" role="tabpanel" aria-labelledby="sequence-tab-paypal" tabindex="0"></div>
+    <footer class="dialog-footer">
+      <a href="新增在线收银台-支付时序与接口说明.md" target="_blank" rel="noopener">查看完整接口说明（新窗口）</a>
+      <span class="muted" style="font-size:12px">设计说明 · 未接入支付</span>
+    </footer>
+  </dialog>
+  <script src="转送包裹列表-assets/lucide.min.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      const $ = id => document.getElementById(id);
+      const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+      const money = amount => "JPY " + Number(amount).toLocaleString("en-US");
+      const channelName = () => "PayPal";
+      const paypalDemoUrl = document.querySelector('#demo-tools a[href^="https://demo.paypal.com/"]').href;
+      const previewHash = "#paypal-demo";
+      const billId = "DEMO-SHIP-261114-001";
+      const fees = [["国际运费", 8500], ["捆包服务费", 700], ["纸箱费", 500], ["写真服务费", 300]];
+      const views = ["bill", "checkout", "result", "shipment", "accounts"];
+      let editingId = null;
+      let dialogReturnFocus = null;
+      let sequenceView = "paypal";
+      function initialState() {
+        return {
+          view: "checkout", environment: "app", method: "paypal", combine: false, wallet: 3000, walletMode: "3000",
+          billCase: "new", outcome: "success", saveMode: "success", attempt: null, notice: null,
+          current: { paypal: "pp-a" }, targets: {}, reasons: {}, logs: [], sequence: 1,
+          accounts: [
+            { id: "pp-a", channel: "paypal", name: "PayPal 账户 A", entity: "示例主体甲（中国）", merchant: "DEMO-PP-A001", app: "DEMO-APP-A", enabled: true, complete: true, note: "" },
+            { id: "pp-b", channel: "paypal", name: "PayPal 账户 B", entity: "示例主体乙（中国）", merchant: "DEMO-PP-B002", app: "DEMO-APP-B", enabled: true, complete: true, note: "备用账户" }
+          ]
+        };
+      }
+      let state = initialState();
+      const canvas = $("prototype-canvas");
+      let layout = "auto";
+      // Keep the simulated external approval on screen until it hands control back.
+      const mobile = () => Boolean(state.attempt?.mobilePhase) || layout === "mobile" || (layout === "auto" && canvas.clientWidth <= 640);
+      const routeName = route => ({ app: "App", mobileWeb: "手机网页", redirect: "网页" })[route];
+      const checkoutRoute = () => mobile() ? state.environment : "redirect";
+      const tnLogo = `<img src="转送包裹列表-assets/tneko-logo.png" width="75" height="44" alt="TNEKO">`;
+      const ppLogo = `<span class="paypal-type">Pay<span>Pal</span></span>`;
+      const currentAccount = channel => state.accounts.find(a => a.id === state.current[channel] && a.enabled && a.complete);
+      const payable = () => state.billCase === "partial" ? 7000 : 10000;
+      const isPaid = () => state.billCase === "paid" || state.attempt?.status === "success";
+      const isUnverified = () => state.billCase === "history";
+      const activeAttempt = () => state.attempt && state.attempt.status !== "failed";
+      const walletAvailable = () => ["unknown", "foreign"].includes(state.walletMode) ? null : Math.max(0, state.wallet - (state.attempt?.walletStage === "locked" ? state.attempt.balance : 0));
+      const usableCombination = () => walletAvailable() !== null && walletAvailable() > 0 && walletAvailable() < payable();
+      const mountIcons = () => lucide.createIcons({ attrs: { class: "icon", "aria-hidden": "true" } });
+      function badge(text, type = "") { return `<span class="badge ${type}">${safe(text)}</span>`; }
+      function feedback(text, type = "", symbol = "info") { return `<div class="feedback ${type}" role="status">${icon(symbol)}<span>${safe(text)}</span></div>`; }
+      function productHeader() {
+        if (mobile()) return `<header class="mobile-brand">${tnLogo}${state.view === "checkout" && !state.attempt?.mobilePhase ? `<button type="button" class="text-button" data-view="bill">${icon("arrow-left")}返回账单</button>` : ""}</header>`;
+        const nav = [["home", "ホーム"], ["register", "商品登録"], ["products", "商品管理"], ["shipping", "梱包発送"], ["money", "お金の管理"], ["payment", "支払代行"], ["estimate", "見積り"], ["contact", "お問合せ"], ["more", "その他"]];
+        return `<header class="tn-header"><div class="tn-header-inner">
+          <span class="tn-brand"><img src="转送包裹列表-assets/tneko-logo.png" width="104" height="61" alt="TNEKO"></span>
+          <nav class="tn-nav" lang="ja" aria-label="站点主导航">${nav.map(([image, label]) => `<span class="tn-nav-item" ${image === "shipping" ? 'aria-current="page"' : ""}><img src="转送包裹列表-assets/nav-${image}.png" alt="" width="32" height="32"><span>${label}</span></span>`).join("")}</nav>
+        </div></header>`;
+      }
+      function productPage(title, symbol, content, back = false) {
+        const hideHeading = title === "在线收银台" || (mobile() && title === "付款结果");
+        return `<div class="product-page">${productHeader()}<div class="product-body">
+          ${hideHeading ? "" : `<div class="page-heading"><div><h2>${icon(symbol)}${safe(title)}</h2><p>发货单 <span class="mono">${billId}</span></p></div></div>`}
+          ${content}${back && !mobile() ? `<button class="text-button" type="button" data-view="bill">${icon("arrow-left")}返回账单</button>` : ""}</div><footer class="tn-footer">TNEKO</footer></div>`;
+      }
+      function feeTable() {
+        return `<table class="data-table"><thead><tr><th>费用项目</th><th>币种</th><th class="amount">金额</th></tr></thead><tbody>${fees.map(([name, amount]) => `<tr><td>${name}</td><td>JPY</td><td class="amount money">${amount.toLocaleString("en-US")}</td></tr>`).join("")}</tbody></table>`;
+      }
+      function renderBill() {
+        const paid = isPaid();
+        const status = paid ? badge("已结清", "success") : isUnverified() ? badge("待人工核实", "warning") : activeAttempt() ? badge("付款处理中", "blue") : badge("待付款", "warning");
+        const settled = paid ? 10000 : state.billCase === "partial" ? 3000 : 0;
+        const banner = isUnverified() ? feedback("历史账单金额待核实，暂不可付款，请联系客服。", "warning", "circle-alert") : !paid && state.billCase === "partial" ? feedback("账单已核实，本次仅需支付剩余金额。", "", "info") : "";
+        return productPage("最终账单", "receipt-text", `${banner}
+          <dl class="bill-facts"><div class="fact"><dt>账单状态</dt><dd>${status}</dd></div><div class="fact"><dt>报价币种</dt><dd>日元 JPY</dd></div><div class="fact"><dt>费用确认日期</dt><dd>2026-11-14</dd></div></dl>
+          <h3 class="section-title">费用明细</h3>${feeTable()}
+          <div class="total-block"><div class="sum-row"><span>账单总额</span><span class="money">${money(10000)}</span></div><div class="sum-row"><span>已结清</span><span class="money">${money(settled)}</span></div><div class="sum-row total"><span>本次应付</span><strong class="money">${isUnverified() ? "待核实" : money(paid ? 0 : payable())}</strong></div></div>
+          <div class="bill-actions">${paid || activeAttempt() ? `<button class="button primary" data-view="result">${icon("file-check-2")}查看付款结果</button>` : `<button class="button primary" data-view="checkout" ${isUnverified() ? "disabled" : ""}>${icon("credit-card")}去付款</button>`}</div>`, false);
+      }
+      function methodRow(channel, label, description, unavailable, suffix) {
+        const selected = state.method === channel;
+        const mark = channel === "balance" ? icon("wallet") : "P";
+        return `<label class="payment-method ${selected ? "selected" : ""} ${unavailable ? "unavailable" : ""}" for="method-${channel}">
+          <input id="method-${channel}" type="radio" name="method" value="${channel}" ${selected ? "checked" : ""} ${unavailable ? "disabled" : ""} aria-describedby="method-${channel}-description">
+          <span class="method-logo ${channel === "balance" ? "wallet" : channel}">${mark}</span>
+          <span class="method-copy"><strong>${safe(label)}</strong><small id="method-${channel}-description">${safe(description)}</small></span>
+          <span class="method-end">${safe(suffix)}</span></label>`;
+      }
+      function renderShipment() {
+        const paid = isPaid();
+        const status = paid ? "已支付" : isUnverified() ? "待核实" : activeAttempt() ? "付款处理中" : "待付款";
+        const notice = paid ? "费用已结清，包裹已完成捆包，等待发货。" : "包裹已完成捆包，" + (activeAttempt() ? "付款结果确认中。" : isUnverified() ? "账单待核实。" : "请确认最终账单并付款。");
+        const stages = ["申请捆包", "捆包完成", "已发货", "完成"];
+        const groups = [
+          ["基本信息", [`发货单：${billId}`, "捆包方式：普通捆包", "捆包指示：无"]],
+          ["收件信息", ["收件人：示例用户", "地址：北海道札幌市", "邮编：001-0000", "电话：已隐藏"]],
+          ["配送信息", ["重量：2.00 kg", "配送方式：航空", "运单号：待分配", "发货日期：待发货"]],
+          ["费用", [`运费：${money(fees[0][1])}`, `其他：${money(10000 - fees[0][1])}`, `<span class="price">合计：${money(10000)}</span>`, badge(status, paid ? "success" : "warning")]]
+        ];
+        return `<div class="product-page">${productHeader()}<div class="shipment">
+          <h2>发货单明细</h2>
+          <section aria-label="发货概况">
+            <p class="${paid ? "shipment-notice" : "feedback"}" role="status">${notice}</p>
+            <ol class="shipment-progress" aria-label="捆包及发货进度">${stages.map((name,i) => `<li class="${i < 2 ? "done" : ""}" ${i === 1 ? 'aria-current="step"' : ""}>${icon(i < 2 ? "circle-check" : "circle")}${name}${i < 2 ? "<time>2026/11/10</time>" : ""}</li>`).join("")}</ol>
+            <div class="shipment-columns">${groups.map(([title,rows]) => `<dl><dt>${title}</dt>${rows.map(row => `<dd>${row}</dd>`).join("")}</dl>`).join("")}</div>
+          </section>
+          <section aria-label="商品明细">
+            <div class="parcel-line">${icon("package")}<div>转送包裹 · 1 件<br><span class="muted">收纳盒 × 1</span></div><strong>${badge("已入库", "success")}</strong></div>
+            <div class="parcel-meta"><span>订单号：DEMO-102104</span><span>承运商：其他</span><span>入库单号：DEMO-2246</span></div>
+          </section>
+          <section class="shipment-actions"><button type="button" class="button primary" data-view="bill">${icon("arrow-left")}返回账单</button></section>
+        </div></div>`;
+      }
+      function renderMobilePayment(attempt) {
+        const { mobilePhase: phase, external, route } = attempt;
+        const app = route === "app";
+        const destination = app ? "PayPal App" : "PayPal 网页";
+        const label = `<div class="provider-label">${icon(app ? "smartphone" : "globe")}${destination} · 本地模拟，不会扣款</div>`;
+        const amount = money(external);
+        const heading = text => `<h2 tabindex="-1" id="switch-title">${text}</h2>`;
+        if (phase === "review") return `<div class="switch-stage">${label}
+          <section class="app-review ${app ? "" : "web"}" aria-labelledby="switch-title">
+            ${ppLogo}${heading(app ? "确认付款" : "核对付款信息")}
+            <div class="merchant">付款给 <strong>TNEKO</strong></div>
+            <strong class="review-amount money">${amount}</strong>
+            <dl>
+              <div class="detail-row"><dt>订单说明</dt><dd>国际运费及服务费</dd></div>
+              <div class="detail-row"><dt>付款方式</dt><dd>${icon("credit-card")}Visa •••• 4242</dd></div>
+            </dl>
+            <p>确认后将返回 TNEKO 查看付款结果。</p>
+            <button class="button primary" id="approve-mobile" type="button">确认支付 ${amount}</button>
+            <button class="text-button" id="cancel-mobile" type="button">取消并返回 TNEKO</button>
+          </section></div>`;
+        if (phase === "manual") return `<div class="switch-stage">${label}<div class="switch-center">
+          ${icon("circle-check")}${heading("已确认付款授权")}<p>请返回 TNEKO 查看付款结果。</p>
+          <button type="button" class="button primary" id="return-mobile">返回 TNEKO</button></div></div>`;
+        const returning = phase === "returning";
+        const verifying = phase === "verifying" || phase === "cancelling";
+        const title = phase === "cancelling" ? "正在核实取消结果" : verifying ? "正在确认付款结果" : returning ? "正在返回 TNEKO" : `正在打开 ${destination}`;
+        const hint = verifying ? "请稍候，请勿重复付款。" : returning ? "已确认付款授权" : `PayPal 实付 ${amount}`;
+        return `<div class="switch-stage">${verifying ? productHeader() : ""}<div class="switch-center" role="status">
+          ${verifying ? icon("loader-circle") : `<div class="handoff ${returning ? "back" : ""}">${tnLogo}${icon(returning ? "arrow-left" : "arrow-right")}${ppLogo}</div>`}
+          ${heading(title)}<p>${hint}</p>${verifying ? `<strong class="money">${money(attempt.total)}</strong>` : ""}
+        </div></div>`;
+      }
+      function renderCheckout() {
+        if (state.attempt?.mobilePhase) return renderMobilePayment(state.attempt);
+        if (isPaid()) return productPage("在线收银台", "credit-card", feedback("本次账单已结清，无需再次付款。", "success", "circle-check") + `<button class="button" data-view="result">查看付款结果</button>`, true);
+        if (isUnverified()) return productPage("在线收银台", "credit-card", feedback("历史账单待人工核实，暂不可发起付款。", "warning", "circle-alert"), true);
+        if (activeAttempt()) return productPage("在线收银台", "credit-card", feedback("本次付款尚在处理中，请先查询原付款结果。", "warning", "clock-3") + `<button class="button primary" data-view="result">${icon("search")}查看原付款</button>`, true);
+        const balance = walletAvailable();
+        const walletText = balance === null ? state.walletMode === "foreign" ? "钱包币种与日元账单不一致" : "可用余额暂不可读取" : "可用余额 " + money(balance);
+        const canBalance = balance !== null && balance >= payable();
+        const canOnline = state.method !== "balance" && Boolean(currentAccount(state.method));
+        const total = payable();
+        const useBalance = state.method === "balance" ? total : state.combine && usableCombination() ? balance : 0;
+        const external = state.method === "balance" ? 0 : total - useBalance;
+        const summary = fees.map(([name, amount]) => `<div class="sum-row"><span>${name}</span><span class="money">${money(amount)}</span></div>`).join("");
+        const methods = `<fieldset class="methods"><legend>选择支付方式</legend>
+          ${methodRow("balance", "余额支付", walletText, !canBalance, canBalance ? "可用" : balance === null ? "暂不可用" : "余额不足")}
+          ${methodRow("paypal", "PayPal", currentAccount("paypal") ? "在 PayPal 上确认付款" : "该支付方式暂不可用", !currentAccount("paypal"), currentAccount("paypal") ? "" : "暂不可用")}
+        </fieldset>`;
+        if (mobile()) {
+          const walletOnly = state.method === "balance";
+          return productPage("在线收银台", "credit-card", `${state.notice?.scope === "checkout" ? feedback(state.notice.text, state.notice.type) : ""}
+            <div class="checkout-amount"><p>本次应付</p><strong class="money"><span>JPY</span>${total.toLocaleString("en-US")}</strong>
+              <details id="fee-details" class="fee-breakdown" ${$("fee-details")?.open ? "open" : ""}>
+                <summary>发货单 <span class="mono">${billId}</span>${icon("chevron-down")}</summary>
+                <div class="summary-list">${summary}${state.billCase === "partial" ? `<div class="sum-row"><span>已结清</span><span class="money">- ${money(3000)}</span></div>` : ""}</div>
+              </details>
+            </div>
+            ${methods}
+            ${canOnline && usableCombination() ? `<label class="combine-option" for="combine-balance"><input id="combine-balance" type="checkbox" ${state.combine ? "checked" : ""}>使用余额组合支付<strong class="money">${money(balance)}</strong></label>` : ""}
+            <div class="split-summary" id="split-summary" aria-live="polite">
+              <div class="sum-row"><span>余额支付</span><span class="money" data-amount="balance">${money(useBalance)}</span></div>
+              ${walletOnly ? "" : `<div class="sum-row"><span>PayPal 实付</span><span class="money" data-amount="external">${money(external)}</span></div>`}
+            </div>
+            <button type="button" class="button primary ${walletOnly ? "" : "paypal-pay"}" id="confirm-payment" ${ (walletOnly ? canBalance : canOnline) ? "" : "disabled"}>${walletOnly ? icon("lock-keyhole") + "确认付款" : `使用 ${ppLogo} 支付`}</button>`);
+        }
+        return productPage("在线收银台", "credit-card", `${state.notice?.scope === "checkout" ? feedback(state.notice.text, state.notice.type) : ""}
+          <div class="checkout-grid"><div>
+            <div class="checkout-amount"><p>本次应付</p><strong class="money"><span>JPY</span>${total.toLocaleString("en-US")}</strong><small>${state.billCase === "partial" ? "已扣除已结清的 JPY 3,000" : "费用已确认"}</small></div>
+            ${methods}
+
+            ${canOnline && usableCombination() ? `<label class="combine-option" for="combine-balance"><input id="combine-balance" type="checkbox" ${state.combine ? "checked" : ""}><span>使用余额组合支付 <strong class="money">${money(balance)}</strong><small>剩余 <span class="money">${money(total - balance)}</span> 通过 ${channelName(state.method)} 支付</small></span></label>` : ""}
+          </div><aside class="order-summary" aria-label="付款汇总"><h3 class="section-title">账单明细</h3><div class="summary-meta">发货单<strong class="mono">${billId}</strong>2026-11-14</div><div class="summary-list">${summary}${state.billCase === "partial" ? `<div class="sum-row"><span>已结清</span><span class="money">- ${money(3000)}</span></div>` : ""}</div>
+            <div class="sum-row total"><span>本次应付</span><strong class="money" style="font-size:18px">${money(total)}</strong></div>
+            <div class="split-summary" id="split-summary"><div class="sum-row"><span>余额支付</span><span class="money" data-amount="balance">${money(useBalance)}</span></div><div class="sum-row"><span>${state.method === "balance" ? "在线支付" : channelName(state.method) + " 实付"}</span><span class="money" data-amount="external">${money(external)}</span></div></div>
+          </aside></div>
+          <div class="checkout-footer">
+            <button class="text-button" type="button" data-view="bill">${icon("arrow-left")}返回账单</button>
+            <div class="submit-total">
+              <span>${state.method === "balance" ? "余额支付" : "PayPal 实付"}</span>
+              <strong class="money">${money(state.method === "balance" ? useBalance : external)}</strong>
+              ${state.method === "balance" ? `<button class="button primary" id="confirm-payment" type="button" ${canBalance ? "" : "disabled"}>${icon("lock-keyhole")}确认付款</button>` :
+                `<button class="button primary" id="confirm-payment" type="button" ${canOnline ? "" : "disabled"}>${icon("external-link")}前往 PayPal</button>`}
+            </div>
+          </div>`, false);
+      }
+      function resultDetails(attempt) {
+        const walletText = attempt.balance === 0 ? "未使用余额" : attempt.walletStage === "debited" ? "已扣减" : attempt.walletStage === "released" ? "已释放" : "已锁定";
+        const onlineText = attempt.received ? "已支付" : attempt.status === "failed" ? "未支付" : "待确认";
+        const rows = [
+          ["业务单号", billId], ["支付单号", attempt.id],
+          ["付款方式", attempt.channel === "balance" ? "余额支付" : (attempt.balance > 0 ? "余额 + " : "") + channelName(attempt.channel) + " " + routeName(attempt.route)],
+          ["账单应付", money(attempt.total)], ["余额支付", money(attempt.balance) + " · " + walletText]
+        ];
+        if (attempt.channel !== "balance") rows.push(["在线支付", money(attempt.external) + " · " + onlineText]);
+        rows.push(["发起时间", attempt.time]);
+        return `<dl class="result-details">${rows.map(([label, value]) => `<div class="detail-row"><dt>${label}</dt><dd>${safe(value)}</dd></div>`).join("")}</dl>`;
+      }
+      function renderResult() {
+        const attempt = state.attempt;
+        if (!attempt) {
+          if (isPaid()) return productPage("付款结果", "circle-check", `<div class="result-header"><div class="result-symbol success">${icon("circle-check")}</div><h3>账单已结清</h3><p>历史付款记录由后台核实。</p></div><div class="result-actions"><button class="button" data-view="bill">返回账单</button><button class="button primary" data-view="shipment">返回发货单明细</button></div>`);
+          return productPage("付款结果", "circle-check", `<div class="empty">${icon("receipt-text")}<h3>暂无付款记录</h3><p>本次账单尚未发起付款。</p><button class="button primary" data-view="checkout">前往收银台</button></div>`);
+        }
+        const status = {
+          success: ["支付成功", "本次账单已结清。", "success", "circle-check"],
+          unknown: ["付款结果确认中", attempt.cancelReason ? "尚未确认是否取消，请先查询原付款。" : "暂未确认本次付款结果，请查询后再操作。", "warning", "clock-3"],
+          failed: attempt.cancelReason ? ["本次付款已取消", "原付款未收款，可重新发起付款。", "", "circle-x"] : ["本次付款未完成", "本次付款已终止，可重新选择支付方式。", "danger", "circle-x"],
+          settling: ["结算处理中", "已收到在线付款，正在完成本次账单结算，无需再次付款。", "", "loader-circle"]
+        }[attempt.status];
+        const amount = attempt.status === "failed" ? "" : `<strong class="result-amount money">${money(attempt.total)}</strong>`;
+        const next = attempt.status === "success" ? `<button class="button primary" type="button" data-view="shipment">${icon("package")}返回发货单明细</button>`
+          : "";
+        const query = ["unknown", "settling"].includes(attempt.status) ? `<button class="button primary" type="button" id="query-payment">${icon("refresh-cw")}查询付款结果</button>` : "";
+        const retry = attempt.status === "failed" ? `<button class="button primary" type="button" id="retry-payment">${icon("rotate-ccw")}重新付款</button>` : "";
+        return productPage("付款结果", "circle-check", `${state.notice?.scope === "result" ? feedback(state.notice.text, state.notice.type) : ""}
+          <div class="result-header"><div class="result-symbol ${status[2]}">${icon(status[3])}</div><h3 tabindex="-1">${status[0]}</h3><p>${status[1]}</p>${amount}</div>${resultDetails(attempt)}
+          <div class="result-actions">${mobile() ? next + query + retry : ""}<button class="button" type="button" data-view="bill">${icon("arrow-left")}返回账单</button>${mobile() ? "" : next + query + retry}</div>`);
+      }
+      function maskMerchant(merchant) { return merchant.length <= 6 ? "••••" : merchant.slice(0, 5) + "•••" + merchant.slice(-3); }
+      function channelConfig(channel) {
+        const current = currentAccount(channel);
+        const options = state.accounts.filter(a => a.channel === channel && a.enabled && a.complete);
+        const log = state.logs.find(l => l.channel === channel);
+        return `<form class="channel-row" data-channel-form="${channel}">
+          <div class="channel-name">${channelName(channel)}</div>
+          <div class="current-account"><span>当前使用账户</span><strong data-current="${channel}">${current ? safe(current.name) : "未配置"}</strong><small>${current ? safe(current.entity) : "该方式暂不可用"}</small><small class="mono">${current ? safe(maskMerchant(current.merchant)) : "-"}</small></div>
+          <label class="field"><span class="field-label">切换至</span><select id="target-${channel}" name="target" required aria-label="${channelName(channel)} 目标账户"><option value="">选择目标账户</option>${options.map(a => `<option value="${a.id}" ${state.targets[channel] === a.id ? "selected" : ""}>${safe(a.name)}${a.id === state.current[channel] ? "（当前）" : ""}</option>`).join("")}</select></label>
+          <label class="field"><span class="field-label">切换原因 *</span><input id="reason-${channel}" name="reason" type="text" maxlength="100" value="${safe(state.reasons[channel] || "")}" placeholder="填写切换原因" required></label>
+          <div class="channel-save"><button class="button primary" type="submit">${icon("save")}保存切换</button>${log ? `<p class="last-change">${safe(log.time)}<br>${safe(log.operator)}</p>` : ""}</div></form>`;
+      }
+      function renderAccounts() {
+        const denied = state.saveMode === "denied";
+        const content = denied ? `<div class="empty">${icon("shield-alert")}<h3>无收款账户配置权限</h3><p>请联系管理员处理账户配置。</p></div>` : `
+          ${state.notice?.scope === "accounts" ? feedback(state.notice.text, state.notice.type, state.notice.type === "success" ? "circle-check" : "circle-alert") : ""}
+          <h3 class="section-title">各渠道当前收款账户</h3>
+          <div class="channel-config">${channelConfig("paypal")}</div>
+          <div class="subheading"><h3>收款账户<span class="table-count">共 ${state.accounts.length} 个</span></h3><button class="button" type="button" id="add-account">${icon("plus")}新增账户</button></div>
+          <table class="data-table account-table"><thead><tr><th>账户名称 / 渠道</th><th>收款主体</th><th>商户标识</th><th>币种</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>${state.accounts.map(a => `<tr data-account="${a.id}"><td><div class="account-title">${safe(a.name)}${state.current[a.channel] === a.id ? badge("当前使用", "blue") : ""}</div><small>${channelName(a.channel)}</small></td><td>${safe(a.entity)}</td><td class="mono">${safe(maskMerchant(a.merchant))}</td><td>JPY</td><td><label class="toggle-label"><input type="checkbox" role="switch" data-toggle-account="${a.id}" aria-label="启用 ${safe(a.name)}" ${a.enabled ? "checked" : ""}><span>${a.enabled ? "启用" : "停用"}</span></label></td><td><button class="icon-button" type="button" data-edit-account="${a.id}" aria-label="编辑 ${safe(a.name)}" data-tip="编辑账户">${icon("pencil")}</button></td></tr>`).join("")}</tbody></table>
+          <div class="subheading"><h3>账户操作记录</h3></div>
+          <table class="data-table log-table"><thead><tr><th>时间 / 操作人</th><th>渠道</th><th>操作</th><th>切换前 → 切换后</th><th>原因</th></tr></thead><tbody>${state.logs.length ? state.logs.map(log => `<tr><td>${safe(log.time)}<small>${safe(log.operator)}</small></td><td>${channelName(log.channel)}</td><td>${safe(log.action)}</td><td>${safe(log.before)} → ${safe(log.after)}</td><td>${safe(log.reason)}</td></tr>`).join("") : `<tr><td colspan="5" class="log-empty">暂无操作记录</td></tr>`}</tbody></table>`;
+        return `<div class="admin-page"><header class="admin-top"><div class="admin-brand"><img src="转送包裹列表-assets/tneko-logo.png" alt="TNEKO" width="68" height="40"><span>运营后台</span></div><span>测试环境 · 运营人员</span></header>
+          <div class="admin-layout"><nav class="admin-nav" aria-label="后台导航"><h3>支付管理</h3><div>${icon("receipt-text")}支付记录</div><div class="active" aria-current="page">${icon("settings-2")}收款账户配置</div></nav>
+          <div class="admin-main"><div class="page-heading"><div><h2>PayPal 收款账户配置</h2><p>客户端站点：TNEKO · 测试环境</p></div><span class="badge">测试环境</span></div>${content}</div></div></div>`;
+      }
+      const prds = {
+        bill: { title: "最终账单", type: "存量入口调整", intro: "只在既有最终应付账单增加在线收银入口。服务先记费，随运费统一结算；不新增服务独立预付。", rows: [["进入条件", "业务侧已确认本次剩余应付、币种及客户可付款资格。"], ["应付金额", "JPY 整数；排除已结清项目。历史核清的部分结清账单只收剩余。"], ["历史账单", "人工核清前暂不开放新付款；不自动迁移、补扣或回填支付渠道。"], ["已结清", "保留已付事实，不显示重复付款入口。"]], rules: ["收银台不重新计费，不改变服务或仓库节点。", "付款结果与发货状态分别记录；付款成功不表示已发货。"], source: "新增在线收银台_PRD.md", chapter: "主 PRD 第 2.1、5 节" },
+        checkout: { title: "在线收银台", type: "PC 与手机自适应", intro: "同一张账单随页面宽度切换布局。PC 保留居中双栏，手机采用单栏。两端各有一个 PayPal 付款入口。",
+          rows: [
+            ["PC 付款", "左侧选择支付方式，右侧查看账单明细和金额拆分。点击“前往 PayPal”进入网页确认。"],
+            ["手机付款", "点击发货单号展开费用明细。“使用 PayPal 支付”对应手机网页或 App 预览，场景在演示区切换。"],
+            ["切换布局", "保留当前账单、支付方式、余额勾选与付款状态。原支付单及收款账户保持不变。"],
+            ["组合条件", "仅当可用日元余额大于零且小于本次应付、PayPal 可用时展示，默认不勾选。"],
+            ["金额拆分", "应付 10,000，勾选抵扣 3,000 后，PayPal 仅收 7,000。"],
+            ["付款返回", "核实实收并结清后显示成功。结果未知时保留锁定并查询原单，确认安全终止后才可重试。"]
+          ], rules: ["组合付款先锁余额，失败不创单。回跳、补查和回报均沿用原账户。", "中国大陆商户建议优先验证网页支付，App 唤起仅作体验预览。"], source: "新增在线收银台_PRD.md", chapter: "主 PRD 第 3、8 节" },
+        shipment: { title: "发货单明细", type: "已有页面返回示例", intro: "成功后返回原发货单，刷新账单结清状态。参照用户提供的订单详情截图，使用虚构数据。", rows: [["返回定位", "沿用发起付款的发货单标识，账单总额与收银台一致。"], ["物流状态", "捆包、配送与商品状态由原系统更新，付款不代表已发货。"]], rules: ["仅演示返回落点，不改造已有页面。路由、权限及字段以现有系统为准。"], source: "新增在线收银台_PRD.md", chapter: "主 PRD 第 3、4 节" },
+        result: { title: "付款结果", type: "新增结果与恢复页面", intro: "区分成功、安全终止、结果未知及内部结算未完成，不用浏览器回跳代替可信收款确认。", rows: [["成功返回", "支付成功后可返回原发货单明细，不自动推进物流。"], ["结果未知", "保留原交易和组合余额锁定；查询原账户，不开放并行重付。"], ["三方成功", "核对原账户、交易、币种及本次三方应收差额，余额扣减和账单结清各一次。"], ["内部未完成", "余额未扣则保持锁定，已扣则保留扣减结果，仅补偿未完成步骤。"], ["安全终止", "确认未收款且不再可能扣款，释放一次余额后才可重新付款。"]], rules: ["重复、迟到通知和查单不重复扣余额或结清。", "后台切换、停用不改变旧尝试的账户、拆分金额和余额关联。", "退款、资金争议和对账差异由人工承接，不在原型中处理真实资金。"], source: "新增在线收银台_PRD.md", chapter: "主 PRD 第 2.3、4 节" },
+        accounts: { title: "三方收款账户配置", type: "新增后台页面", intro: "后台维护多个账户，每个站点、渠道及环境至多一个当前账户；不设置额度或自动分流。", rows: [["保存切换", "选择尚不生效；保存成功后用于新支付尝试，失败或过期提交保留原配置。"], ["原单关系", "查单、扣款确认、通知、对账沿用原账户及必要配置；组合差额及余额关联不改变。"], ["停用当前", "停止新付款，同时清空该渠道当前选择；历史付款仍保留，不自动启用备用。"], ["账户维护", "新增默认停用且不自动切换；修改实际商户须新增账户，旧商户标识不覆盖。"]], rules: ["中国开户主体已确认；产品、首批账户及境内外客户适用性由用户线下核实。", "日志记录切换前后、操作人、时间和原因，不记录明文凭证。", "本页未新增历史批量处理工具；历史核对要求见主 PRD 第 5 节。"], source: "新增在线收银台-三方收款账户配置_PRD.md", chapter: "账户配置专项第 2 至 7 节" }
+      };
+      function renderPrd() {
+        const prd = prds[state.view];
+        $("page-prd").innerHTML = `<div class="prd-heading"><p>页面 PRD · ${prd.type}</p><h2>${prd.title}</h2></div>
+          <section class="prd-section"><h3>本次修改概述</h3><p>${prd.intro}</p></section>
+          <section class="prd-section"><h3>页面规则</h3><table class="prd-table"><tbody>${prd.rows.map(([name, rule]) => `<tr><th>${name}</th><td>${rule}</td></tr>`).join("")}</tbody></table></section>
+          <section class="prd-section"><h3>直接影响与边界</h3><ul class="prd-rules">${prd.rules.map(rule => `<li>${rule}</li>`).join("")}</ul></section>
+          <div class="prd-boundary"><p><a href="${prd.source}" target="_blank" rel="noopener">${prd.chapter} ${icon("external-link")}</a></p><p>App 和网页均为本地示意，省略登录验证。官方示例独立打开。</p><p>原型不调用 PayPal、钱包或账务接口。实际产品准入及 JPY 能力待核实。</p></div>`;
+      }
+      function renderMobileDemo() {
+        const a = state.attempt;
+        const phase = a?.mobilePhase;
+        const app = (a?.route || state.environment) === "app";
+        const wallet = state.method === "balance";
+        const finished = ["success", "failed"].includes(a?.status);
+        const current = phase ? (["opening", "review"].includes(phase) ? 1 : 2) : a ? 3 : 0;
+        $("layout-preview").hidden = state.view === "accounts";
+        for (const button of document.querySelectorAll("[data-layout]")) {
+          button.setAttribute("aria-pressed", String(button.dataset.layout === layout));
+          button.disabled = Boolean(phase);
+        }
+        $("mobile-routes").hidden = Boolean(a) || wallet || isPaid() || isUnverified();
+        for (const button of document.querySelectorAll("[data-env]")) {
+          button.setAttribute("aria-pressed", String(button.dataset.env === state.environment));
+          button.disabled = Boolean(a && !finished);
+        }
+        $("mobile-demo").hidden = !mobile() || state.view === "accounts";
+        $("mobile-steps").hidden = wallet || isUnverified() || (!a && isPaid());
+        $("mobile-steps").innerHTML = ["收银台", app ? "PayPal App" : "PayPal 网页", a?.route === "redirect" ? "返回网站" : "返回 H5", "结果"].map((s,i) =>
+          `<li ${i === current ? 'aria-current="step"' : ""} class="${i < current ? "past" : ""}">${icon(i < current ? "circle-check" : i === current ? "circle-dot" : "circle")}${s}</li>`).join("");
+        const locked = a?.walletStage === "locked" ? `已锁定余额 ${money(a.balance)}，尚未扣减。` : "";
+        const phaseText = {
+          opening: "已创建原单，正前往 PayPal。",
+          review: `PayPal 仅收 ${money(a?.external || 0)}。此处省略身份验证，金额与商户均为示例。`,
+          manual: "客户已批准，等待手动返回原收银台。",
+          returning: "客户已批准，正在恢复原支付单。",
+          verifying: "服务端核对原单扣款结果，完成内部结算后才显示成功。",
+          cancelling: "取消返回后先核实原单是否已收款或仍可扣款。"
+        };
+        $("mobile-caption").textContent = phase ? phaseText[phase] + locked :
+          a?.status === "unknown" ? "仅查询原支付单，不重新发起。" + locked :
+          a?.status === "settling" ? "三方已收款，继续完成原账单结算。" + locked :
+          a?.status === "success" ? `已结清 ${money(a.total)}。${a.balance ? "余额已扣 " + money(a.balance) + "。" : "未使用余额。"}发货进度不变。` :
+          a?.status === "failed" ? "已核实未收款且安全终止，可重新付款。" :
+          isUnverified() || isPaid() ? "当前账单不开放新付款。" :
+          wallet ? "全额余额支付，跳过 PayPal。" :
+          app ? "仅模拟 App 唤起。中国大陆商户建议优先验证手机网页支付。" :
+          "未安装 App 或不符合唤起条件时，同一个按钮进入 PayPal 网页。中国大陆商户建议优先评审此路径。";
+        $("manual-option").hidden = !app || wallet || Boolean(a && phase !== "review") || isPaid() || isUnverified();
+        $("interrupt-return").hidden = phase !== "review";
+        $("replay-payment").hidden = !finished;
+      }
+      function renderFacts() {
+        const attempt = state.attempt;
+        const account = attempt?.account;
+        const statuses = { success: "已完成", unknown: "结果未知", failed: "已安全终止（预置）", settling: "结算处理中" };
+        const available = walletAvailable();
+        const pairs = [["账单应付", isUnverified() ? "待核实" : money(payable())], ["钱包账面", ["unknown", "foreign"].includes(state.walletMode) ? "未确认日元可用余额" : money(state.wallet)], ["本次锁定", money(attempt?.walletStage === "locked" ? attempt.balance : 0)], ["钱包可用", available === null ? "日元可用金额未确认" : money(available)], ["原付款账户", account?.name || (attempt?.channel === "balance" ? "余额" : "尚未建立付款")], ["原三方应收", attempt ? money(attempt.external) : "-"], ["原付款状态", attempt?.mobilePhase ? $("switch-title").textContent : attempt ? statuses[attempt.status] : "未发起"]];
+        $("demo-facts").innerHTML = pairs.map(([name, value]) => `<dt>${safe(name)}</dt><dd>${safe(value)}</dd>`).join("");
+      }
+      function paymentPlan() {
+        if (state.attempt && !(state.view === "checkout" && state.attempt.status === "failed")) return state.attempt;
+        const total = payable();
+        const balance = state.method === "balance" ? total : state.combine && usableCombination() ? walletAvailable() : 0;
+        return { channel: state.method, route: checkoutRoute(), account: state.method === "balance" ? null : currentAccount(state.method), total, balance, external: total - balance };
+      }
+      function renderPaymentExplanation() {
+        const plan = paymentPlan();
+        const attempt = plan === state.attempt ? state.attempt : null;
+        const pureBalance = plan.channel === "balance";
+        const usesWallet = plan.balance > 0;
+        const path = pureBalance ? "余额全额" : (usesWallet ? "余额 + " : "全额在线 · ") + channelName(plan.channel) + " " + routeName(plan.route);
+        let phase = "尚未建立付款；下列为当前选择对应的拟议顺序。";
+        if (isUnverified()) phase = "历史账单尚未核清，不开放付款；下列流程仅供说明。";
+        else if (!attempt && isPaid()) phase = "账单已结清，不再发起新付款。";
+        else if (!attempt && !pureBalance && !plan.account) phase = "当前渠道无可用账户，不能创建付款。";
+        else if (attempt?.mobilePhase) phase = $("mobile-caption").textContent;
+        else if (attempt?.status === "unknown") phase = "预置结果：尚无最终结果。保留原尝试" + (usesWallet ? "及余额锁定" : "") + "，查询原交易，不能并行重付。";
+        else if (attempt?.status === "failed") phase = "预置结果：假定已确认未收款、取得安全终止依据。仅释放未消费的锁定，再允许重付；本页未实际验证渠道取消。";
+        else if (attempt?.status === "success") phase = pureBalance ? "预置结果：余额已扣并结清账单，不调用三方。" : "预置结果：假定三方实收、余额步骤及账单结清均已完成。";
+        else if (attempt?.status === "settling") phase = attempt.walletStage === "locked" ? "预置结果：假定三方已收款，余额仍锁定；继续原锁定转扣减，再结清。" : "预置结果：假定三方已收款；" + (usesWallet ? "余额已扣，只补账单结清，不再扣减或释放。" : "本次不使用余额，只补账单结清。");
+        const prepare = ["平台复核并绑定原付款", `账单应付 ${money(plan.total)}；${pureBalance ? "复核可用余额" : "绑定" + (plan.account?.name || "可用账户") + "及配置版本"}。`, "POST /checkout/payment-attempts（本平台建议）"];
+        let steps;
+        if (pureBalance) {
+          steps = [prepare, ["按原尝试扣减余额", `实际消费 ${money(plan.balance)}；响应未知时先查原扣减，不另扣。`, "钱包逻辑动作：幂等扣减／查询原扣减"], ["结清本次账单", "扣减已确认后结清一次；已扣未结清时只补结清。", "平台账单逻辑，不创建渠道订单"]];
+        } else {
+          steps = [prepare, [usesWallet ? "先锁定余额，再调用渠道" : "跳过钱包动作", usesWallet ? `锁定 ${money(plan.balance)}，账面不减、可用减少；锁定失败不调用渠道。` : "不锁定、不扣减、不充值，三方实收直接用于本账单。", usesWallet ? "钱包逻辑动作：锁定本次抵扣额" : "余额抵扣 JPY 0"]];
+          steps.push(
+            ["服务端创建订单", `按原账户创建 ${money(plan.external)} 的订单，设置批准和取消回跳地址。`, "POST /v1/oauth2/token；POST /v2/checkout/orders（intent=CAPTURE）"],
+            plan.route === "app" ? ["唤起 PayPal App（预览）", "仅适用账户和环境可用。批准后自动或手动返回原 H5，恢复原支付单。", "App Switch · JS SDK v5 示例：hasReturned() → resume()"] :
+              ["前往 PayPal 网页", "PC 直接跳转网页，手机不满足 App 唤起条件时使用网页。沿用原订单，不重复锁定或创单。", "payer-action → return_url / cancel_url"],
+            ["客户批准回跳，服务端扣款", "校验原订单归属和批准状态后发起扣款，回跳不直接扣余额或结清。", "POST /v2/checkout/orders/{id}/capture"],
+            ["可信确认实际收款", `核 capture.status=COMPLETED、原账户、原 order 及 ${money(plan.external)}；通知须验签，未知时查原单。`, "GET /v2/checkout/orders/{id}；GET /v2/payments/captures/{capture_id}"]
+          );
+          steps.push(["完成平台结算", usesWallet ? `原锁定 ${money(plan.balance)} 转实际扣减一次，再结清 ${money(plan.total)}；只补未完成步骤。` : `结清 ${money(plan.total)}，钱包保持原值。`, "可信响应、通知、查单共用同一结算逻辑"]);
+        }
+        const walletNote = pureBalance ? "纯余额本页仅预置成功路径，结果下拉仅作用于三方付款；未知扣减的恢复规则见完整时序图。" : usesWallet ? "锁定属于账面余额；转扣减只消费一次。安全终止时只恢复可用，不增加账面余额。" : "全额在线始终跳过钱包锁定、扣减和充值。";
+        const ending = pureBalance ? "扣减响应丢失先查询原流水，未查清时不能重新扣款。" : "取消返回后先查原单。只有服务端阻止旧单后续扣款、排除在途请求并确认未收款后，才可结束原付款。";
+        $("demo-payment-explanation").innerHTML = `<h4>${safe(path)}</h4><p class="demo-money">本次应付 ${money(plan.total)} · 余额 ${money(plan.balance)} · 三方 ${money(plan.external)}</p><p class="demo-state">${safe(phase)}</p>
+          <ol class="demo-steps">${steps.map(([title, detail, api]) => `<li><strong>${safe(title)}</strong><span>${safe(detail)}</span><code>${safe(api)}</code></li>`).join("")}</ol>
+          <h4>余额与安全终止</h4><p>${safe(walletNote)}</p><p>${safe(ending)}</p><p>后台切换只影响新尝试；原付款的账户、金额及余额关联不变。停止旧扣款后仍接收并核对迟到结果，异常转人工。</p>`;
+      }
+      const sequenceSpecs = {
+        paypal: { title: "PayPal · App 与网页付款", note: "示例：应付 JPY 10,000，余额 JPY 3,000，PayPal JPY 7,000。全额在线跳过钱包动作。", rule: "中国大陆商户建议以网页为主。App Switch 为有条件的体验预览，JS SDK v5 专页限定美国买卖双方。", rows: [["1. 平台绑定原账户", "组合付款先锁定 JPY 3,000"], ["2. 服务端鉴权", "POST /v1/oauth2/token"], ["3. 创建订单", "POST /v2/checkout/orders · intent=CAPTURE · JPY 7,000"], ["4. PayPal 确认", "符合条件时由 SDK 切到 App。普通网页可打开 payer-action。仅用一笔原订单。"], ["5. 回到 H5", "App 可自动或手动返回。v5 示例为 hasReturned() → resume()。取消或中断先核对原单。"], ["6. 核实批准后扣款", "POST /v2/checkout/orders/{id}/capture"], ["7. 确认结果并结清", "GET /v2/checkout/orders/{id} 或 GET /v2/payments/captures/{capture_id}。核对原账户、币种、实收及 capture 为 COMPLETED 后，扣减原锁定一次并结清。"]] },
+        balance: { title: "纯余额 · 扣减与账单结清", image: "03-纯余额付款.png", note: "固定示例：余额 JPY 12,000，支付 JPY 10,000，成功后账面及可用 JPY 2,000。本页付款按钮只演示成功路径。", rule: "不调用三方。按原尝试扣减一次，核实成功后结清；钱包响应未知先查原扣减，已扣未结清时只补结清。具体钱包接口尚未核实，以下是逻辑动作。", rows: [["建立付款", "POST /checkout/payment-attempts（本平台建议）"], ["钱包动作", "查询可用余额 → 按原尝试幂等扣减 → 响应未知查询原扣减"], ["账单动作", "扣减已确认后结清一次；不能因结清失败重复扣款"]] },
+        recovery: { title: "结果未知、取消与内部结算恢复", note: "全额 PayPal 不影响钱包。纯余额未知按原扣减流水恢复。", rule: "查询原账户及原订单。只有未收且原尝试安全终止，才能释放未消费占用。", rows: [["平台汇总查询", "GET /checkout/payment-attempts/{id}（本平台建议）"], ["PayPal 终止", "阻止旧单继续扣款，排除在途请求并核清未收"], ["恢复资金", "已收款按原锁定转扣减，已扣只补结清。安全终止只释放未消费占用"], ["迟到结果", "继续核对原交易通知，不丢弃收款事实，异常交人工"]] }
+      };
+      function renderSequence(key, focus = false) {
+        if (!sequenceSpecs[key]) return;
+        sequenceView = key;
+        for (const tab of $("sequence-tabs").querySelectorAll("[data-sequence]")) {
+          const selected = tab.dataset.sequence === key;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+        }
+        const spec = sequenceSpecs[key];
+        $("sequence-content").setAttribute("aria-labelledby", "sequence-tab-" + key);
+        $("sequence-content").innerHTML = `<h3>${safe(spec.title)}</h3><p>${safe(spec.rule)}</p><p>${safe(spec.note)}</p><table class="prd-table"><tbody>${spec.rows.map(([label, api]) => `<tr><th scope="row">${safe(label)}</th><td><code>${safe(api)}</code></td></tr>`).join("")}</tbody></table><p class="muted">实际产品、JPY 能力及钱包接口待核实。此处不执行接口调用。</p>
+          ${spec.image ? `<figure class="sequence-figure"><div class="sequence-image-wrap" tabindex="0" role="region" aria-label="${safe(spec.title)}时序图，可左右滚动"><img src="../output/新增在线收银台-支付时序/${spec.image}" alt="${safe(spec.title)}完整时序图；关键调用和规则见上方文字"></div></figure>` : ""}`;
+        $("sequence-content").scrollTop = 0;
+        if (focus) $("sequence-tab-" + key).focus({ preventScroll: true });
+      }
+      function render() {
+        const focusedId = document.activeElement?.id;
+        canvas.classList.toggle("mobile", mobile() && state.view !== "accounts");
+        canvas.classList.toggle("force-pc", layout === "desktop" && state.view !== "accounts");
+        const content = { bill: renderBill, checkout: renderCheckout, result: renderResult, shipment: renderShipment, accounts: renderAccounts }[state.view]();
+        for (const view of views) {
+          $("panel-" + view).hidden = view !== state.view;
+          if (view !== state.view) $("panel-" + view).replaceChildren();
+          $("tab-" + view).setAttribute("aria-selected", String(view === state.view));
+          $("tab-" + view).tabIndex = view === state.view ? 0 : -1;
+          $("tab-" + view).disabled = Boolean(state.attempt?.mobilePhase && view !== "checkout");
+        }
+        $("panel-" + state.view).innerHTML = content;
+        document.querySelector(".prototype-layout").dataset.pageKey = state.view;
+        renderPrd();
+        renderMobileDemo();
+        renderFacts();
+        renderPaymentExplanation();
+        mountIcons();
+        if (focusedId && $(focusedId)) $(focusedId).focus({ preventScroll: true });
+        requestAnimationFrame(syncPan);
+      }
+      function setView(view, focus = false) {
+        if (!views.includes(view) || (state.attempt?.mobilePhase && view !== "checkout")) return;
+        state.view = view;
+        render();
+        document.querySelector(".change-log-panel").scrollTop = 0;
+        $("prototype-canvas").scrollLeft = 0;
+        if (focus) $("tab-" + view).focus({ preventScroll: true });
+        syncPan();
+      }
+      function now() { return new Date().toLocaleString("sv-SE", { timeZone: "Asia/Shanghai" }); }
+      function logAction(channel, action, before, after, reason) {
+        state.logs.unshift({ channel, action, before: before || "未配置", after: after || "未配置", reason, time: now(), operator: "示例运营" });
+      }
+      // State changes illustrate the PRD only; no wallet or provider requests are made.
+      function applyOutcome(outcome) {
+        const attempt = state.attempt;
+        if (!attempt || attempt.status === "success" || attempt.status === "failed") return;
+        const alreadyReceived = attempt.received;
+        if (alreadyReceived && ["unknown", "failed"].includes(outcome)) {
+          state.notice = { scope: "result", text: "在线付款已确认，正在继续本次结算，无需重新付款。", type: "" };
+          return;
+        }
+        if (outcome === "failed") {
+          attempt.status = "failed";
+          attempt.walletStage = "released";
+        } else if (outcome === "unknown") {
+          attempt.status = "unknown";
+        } else {
+          attempt.received = true;
+          if (outcome === "success" || outcome === "settling-debited") {
+            if (attempt.balance > 0 && attempt.walletStage !== "debited") {
+              state.wallet -= attempt.balance;
+              attempt.walletStage = "debited";
+            }
+          }
+          attempt.status = outcome === "success" ? "success" : "settling";
+        }
+      }
+      function pay() {
+        if (isPaid() || isUnverified() || activeAttempt()) return;
+        const route = checkoutRoute();
+        const total = payable();
+        const available = walletAvailable();
+        if (state.method === "balance" && (available === null || available < total)) return;
+        const account = state.method === "balance" ? null : currentAccount(state.method);
+        if (state.method !== "balance" && !account) {
+          state.notice = { scope: "checkout", type: "warning", text: "该支付方式暂不可用，请重新选择。" };
+          render();
+          return;
+        }
+        const balance = state.method === "balance" ? total : state.combine && usableCombination() ? available : 0;
+        state.attempt = { id: "DEMO-PAY-" + String(state.sequence++).padStart(4, "0"), total, balance, external: total - balance, channel: state.method, route: account ? route : null, account: account ? { ...account } : null, time: now(), status: "unknown", walletStage: balance > 0 ? "locked" : "unused", received: false };
+        state.notice = null;
+        if (state.method === "balance") {
+          applyOutcome("success");
+          setView("result");
+        } else if (route !== "redirect") {
+          history.pushState({ mobilePreview: true }, "", "#mobile-approval");
+          showMobilePhase("opening");
+        } else {
+          history.pushState(null, "", previewHash);
+          showPayPalPreview();
+        }
+      }
+      function clearMobilePreview() {
+        clearTimeout(state.attempt?.mobileTimer);
+        if (history.state?.mobilePreview) history.replaceState(null, "", location.pathname + location.search);
+      }
+      function focusPaymentScreen(element) {
+        if ($("sequence-dialog").open) return;
+        element?.focus({ preventScroll: true });
+        const canvas = $("prototype-canvas");
+        if (canvas.getBoundingClientRect().top < 0 || canvas.getBoundingClientRect().bottom > window.innerHeight) {
+          canvas.scrollIntoView({ block: "start" });
+        }
+      }
+      // Only a simulated server result can finish the original payment attempt.
+      function showMobilePhase(phase) {
+        const a = state.attempt;
+        if (!a || a.status !== "unknown") return;
+        clearTimeout(a.mobileTimer);
+        a.mobilePhase = phase;
+        if (phase === "cancelling") a.cancelReason = "mobile";
+        if (["verifying","cancelling"].includes(phase)) clearMobilePreview();
+        render();
+        focusPaymentScreen($("switch-title"));
+        if (["manual", "review"].includes(phase)) return;
+        a.mobileTimer = setTimeout(() => {
+          if (state.attempt !== a || a.mobilePhase !== phase) return;
+          if (phase === "opening") return showMobilePhase("review");
+          if (phase === "returning") return showMobilePhase("verifying");
+          finishMobilePayment(phase === "cancelling" ? $("demo-cancel").value : state.outcome);
+        }, phase === "returning" ? 850 : 1100);
+      }
+      function finishMobilePayment(outcome, interrupted = false) {
+        if (!state.attempt?.mobilePhase) return;
+        clearMobilePreview();
+        state.attempt.mobilePhase = null;
+        applyOutcome(outcome);
+        if (interrupted) state.notice = { scope: "result", type: "warning", text: "已切回收银台，尚未收到付款结果。请查询原付款，勿重复支付。" };
+        setView("result");
+        focusPaymentScreen(document.querySelector(".result-header h3"));
+      }
+      function showPayPalPreview() {
+        const attempt = state.attempt;
+        $("prototype-shell").hidden = true;
+        $("paypal-preview").hidden = false;
+        $("paypal-preview").innerHTML = `<header class="provider-bar">本地演示 · 非 PayPal 官方页面 · 不登录、不扣款</header>
+          <section class="provider-body">
+            <h1 id="paypal-preview-title" tabindex="-1">PayPal 收银台示例</h1>
+            <p class="muted">TNEKO · 最终账单</p>
+            <div class="sum-row"><span>发货单</span><span class="mono">${billId}</span></div>
+            ${attempt.balance ? `<div class="sum-row"><span>平台余额抵扣</span><span class="money">${money(attempt.balance)}</span></div>` : ""}
+            <div class="sum-row total provider-amount"><span>PayPal 实付</span><strong class="money">${money(attempt.external)}</strong></div>
+            <button class="button primary" id="approve-paypal" type="button">${icon("check")}模拟批准并返回</button>
+            <div class="provider-links"><button class="text-button" id="cancel-paypal" type="button">${icon("arrow-left")}取消并返回</button><a href="${paypalDemoUrl}" target="_blank" rel="noopener noreferrer">查看 PayPal 官方示例（新窗口）</a></div>
+          </section>`;
+        mountIcons();
+        window.scrollTo(0, 0);
+        $("paypal-preview-title").focus();
+      }
+      function finishPayPalPreview(approved) {
+        if ($("paypal-preview").hidden) return;
+        if (location.hash === previewHash) history.replaceState(null, "", location.pathname + location.search);
+        $("paypal-preview").hidden = true;
+        $("paypal-preview").replaceChildren();
+        $("prototype-shell").hidden = false;
+        if (approved) applyOutcome(state.outcome);
+        else state.notice = { scope: "result", type: "warning", text: "已从 PayPal 返回，付款结果尚未确认。请先查询原付款。" };
+        setView("result", true);
+        window.scrollTo(0, 0);
+      }
+      function openAccount(id = null) {
+        if (state.saveMode === "denied") return;
+        editingId = id;
+        dialogReturnFocus = id ? `[data-edit-account="${id}"]` : "#add-account";
+        const account = state.accounts.find(a => a.id === id);
+        $("account-form").reset();
+        $("account-name").value = account?.name || "";
+        $("account-entity").value = account?.entity || "";
+        $("account-entity").readOnly = Boolean(account);
+        $("account-merchant").value = account?.merchant || "";
+        $("account-merchant").readOnly = Boolean(account);
+        $("account-app").value = account?.app || "";
+        $("account-note").value = account?.note || "";
+        $("account-secret").required = !account;
+        $("account-secret-label").textContent = account ? "接入凭证（选填）" : "接入凭证 *";
+        $("account-secret").placeholder = account ? "不修改请留空" : "仅使用虚构占位内容";
+        $("account-dialog-title").textContent = account ? "编辑收款账户" : "新增收款账户";
+        $("credential-note").textContent = account ? "已保存的凭证不回显。更新接入信息不替换历史交易的账户关联。" : "新增账户保存后为停用状态，不自动替换当前账户。";
+        $("account-error").textContent = "";
+        $("account-dialog").showModal();
+      }
+      function resetPaymentCase() {
+        clearMobilePreview();
+        state.attempt = null;
+        state.combine = false;
+        state.method = "paypal";
+        state.notice = null;
+        state.wallet = ["foreign", "unknown"].includes(state.walletMode) ? 0 : Number(state.walletMode);
+        setView("checkout");
+      }
+      function syncPan() {
+        const maximum = Math.max(0, canvas.scrollWidth - canvas.clientWidth);
+        $("prototype-pan").hidden = maximum <= 1;
+        $("pan-range").max = String(maximum);
+        $("pan-range").value = String(canvas.scrollLeft);
+        $("pan-range").setAttribute("aria-valuetext", `已向右移动 ${Math.round(canvas.scrollLeft)}，共 ${maximum}`);
+        $("pan-left").disabled = canvas.scrollLeft <= 1;
+        $("pan-right").disabled = canvas.scrollLeft >= maximum - 1;
+      }
+      document.addEventListener("click", event => {
+        const target = event.target.closest("button");
+        if (!target || target.disabled) return;
+        if (target.dataset.layout && target.dataset.layout !== layout) {
+          layout = target.dataset.layout;
+          canvas.scrollLeft = 0;
+          render();
+        }
+        if (target.dataset.env && target.dataset.env !== state.environment) {
+          state.environment = target.dataset.env;
+          $("manual-return").checked = false;
+          render();
+        }
+        if (target.id === "replay-payment") {
+          resetPaymentCase();
+          focusPaymentScreen($("confirm-payment"));
+        }
+        if (target.dataset.view) {
+          const insidePage = target.closest("[role=tabpanel]");
+          setView(target.dataset.view, Boolean(insidePage));
+          if (insidePage) $("prototype-canvas").scrollIntoView({ block: "start" });
+        }
+        if (target.id === "confirm-payment") pay();
+        if (target.id === "approve-mobile") showMobilePhase(state.attempt.route === "app" && $("manual-return").checked ? "manual" : "returning");
+        if (target.id === "cancel-mobile") showMobilePhase("cancelling");
+        if (target.id === "return-mobile") showMobilePhase("verifying");
+        if (target.id === "interrupt-return") finishMobilePayment("unknown", true);
+        if (target.id === "approve-paypal") finishPayPalPreview(true);
+        if (target.id === "cancel-paypal") finishPayPalPreview(false);
+        if (target.id === "query-payment" && !state.attempt?.mobilePhase) {
+          state.notice = null;
+          applyOutcome(state.outcome);
+          if (state.attempt?.status === "unknown") state.notice = { scope: "result", type: "warning", text: "暂未获得最终付款结果，请稍后再次查询。" };
+          render();
+          if (mobile()) focusPaymentScreen(document.querySelector(".result-header h3"));
+        }
+        if (target.id === "retry-payment" && state.attempt?.status === "failed") {
+          state.attempt = null;
+          state.combine = false;
+          state.notice = null;
+          setView("checkout");
+          if (mobile()) focusPaymentScreen($("confirm-payment"));
+        }
+        if (target.id === "add-account") openAccount();
+        if (target.dataset.editAccount) openAccount(target.dataset.editAccount);
+        if (target.hasAttribute("data-close-dialog")) $("account-dialog").close();
+        if (target.id === "reset-demo") {
+          clearMobilePreview();
+          $("manual-return").checked = false;
+          state = { ...initialState(), environment: state.environment };
+          for (const [id, value] of [["demo-bill", "new"], ["demo-wallet", "3000"], ["demo-outcome", "success"], ["demo-cancel", "failed"], ["demo-save", "success"]]) $(id).value = value;
+          setView("checkout");
+        }
+        if (target.id === "open-demo") {
+          $("demo-tools").open = true;
+          $("demo-tools").scrollIntoView({ block: "nearest" });
+          $("demo-bill").focus({ preventScroll: true });
+        }
+        if (target.id === "open-sequence" || target.id === "mobile-sequence") {
+          dialogReturnFocus = "#" + target.id;
+          renderSequence(paymentPlan().channel);
+          $("sequence-dialog").showModal();
+        }
+        if (target.id === "close-sequence") $("sequence-dialog").close();
+        if (target.dataset.sequence) renderSequence(target.dataset.sequence);
+      });
+      document.addEventListener("change", event => {
+        const target = event.target;
+        if (target.name === "method") {
+          state.method = target.value;
+          state.combine = false;
+          render();
+        }
+
+        if (target.id === "combine-balance") { state.combine = target.checked; render(); }
+        if (target.id === "demo-outcome") { state.outcome = target.value; renderPaymentExplanation(); }
+        if (target.id === "demo-save") {
+          state.saveMode = target.value;
+          state.notice = null;
+          render();
+        }
+        if (target.id === "demo-bill") { state.billCase = target.value; resetPaymentCase(); }
+        if (target.id === "demo-wallet") { state.walletMode = target.value; resetPaymentCase(); }
+        if (target.id.startsWith("target-")) state.targets[target.id.slice(7)] = target.value;
+        if (target.dataset.toggleAccount) {
+          const account = state.accounts.find(a => a.id === target.dataset.toggleAccount);
+          if (!account || state.saveMode === "denied") return;
+          if (["failure", "stale"].includes(state.saveMode)) {
+            state.notice = { scope: "accounts", type: "danger", text: "保存失败，账户状态及当前配置未改变。" };
+          } else {
+            const wasCurrent = state.current[account.channel] === account.id;
+            account.enabled = target.checked;
+            if (!account.enabled && wasCurrent) state.current[account.channel] = null;
+            logAction(account.channel, account.enabled ? "启用账户" : "停用账户", account.name, account.enabled ? account.name : "停用", "后台手动操作");
+            state.notice = { scope: "accounts", type: account.enabled ? "success" : "warning", text: wasCurrent && !account.enabled ? "账户已停用，该渠道当前账户已清空；历史付款记录保留。" : (account.enabled ? "账户已启用，当前收款账户未改变。" : "账户已停用。") };
+          }
+          render();
+        }
+      });
+      document.addEventListener("input", event => {
+        if (event.target.id.startsWith("reason-")) state.reasons[event.target.id.slice(7)] = event.target.value;
+      });
+      document.addEventListener("submit", event => {
+        const form = event.target;
+        if (form.dataset.channelForm) {
+          event.preventDefault();
+          const channel = form.dataset.channelForm;
+          const target = state.accounts.find(a => a.id === form.elements.target.value && a.channel === channel);
+          const reason = form.elements.reason.value.trim();
+          if (state.saveMode === "denied") return;
+          if (state.saveMode === "failure" || state.saveMode === "stale") {
+            state.notice = { scope: "accounts", type: "danger", text: state.saveMode === "failure" ? "保存失败，当前账户未改变，请重试。" : "配置已被更新，请刷新后重新选择；本次切换未生效。" };
+          } else if (!target || !target.enabled || !target.complete || !reason) {
+            state.notice = { scope: "accounts", type: "danger", text: "请选择已启用且配置完整的账户，并填写切换原因。" };
+          } else if (target.id === state.current[channel]) {
+            state.notice = { scope: "accounts", type: "", text: "该账户已经是当前账户，无需重复切换。" };
+          } else {
+            const before = currentAccount(channel)?.name || "未配置";
+            state.current[channel] = target.id;
+            logAction(channel, "切换账户", before, target.name, reason);
+            state.targets[channel] = "";
+            state.reasons[channel] = "";
+            state.notice = { scope: "accounts", type: "success", text: "切换成功，新发起付款将使用该账户。已发起付款继续由原账户处理。" };
+          }
+          render();
+        }
+        if (form.id === "account-form") {
+          event.preventDefault();
+          if (state.saveMode === "denied") return;
+          if (["failure", "stale"].includes(state.saveMode)) {
+            $("account-error").textContent = "保存失败，账户信息未改变，输入内容已保留。";
+            return;
+          }
+          const data = new FormData(form);
+          const account = state.accounts.find(a => a.id === editingId);
+          const name = String(data.get("name") || "").trim();
+          const entity = String(data.get("entity") || "").trim();
+          const merchant = $("account-merchant").value.trim();
+          const app = String(data.get("app") || "").trim();
+          if (!name || !entity || !merchant || !app || (!account && !$("account-secret").value.trim())) {
+            $("account-error").textContent = "请填写完整的账户及接入信息。";
+            return;
+          }
+          if (account) {
+            const before = account.name;
+            account.name = name;
+            account.app = app;
+            account.note = String(data.get("note") || "");
+            logAction(account.channel, "编辑账户", before, account.name, "更新账户信息");
+          } else {
+            const channel = "paypal";
+            state.accounts.push({ id: "demo-account-" + state.sequence++, channel, name, entity, merchant, app, note: String(data.get("note") || ""), enabled: false, complete: true });
+            logAction(channel, "新增账户", "未建立", name, "新增备用收款账户");
+          }
+          // Credentials are intentionally neither stored nor included in logs.
+          $("account-secret").value = "";
+          state.notice = { scope: "accounts", type: "success", text: account ? "账户信息已保存，当前账户选择未改变。" : "账户已新增，当前为停用状态，尚未替换收款账户。" };
+          $("account-dialog").close();
+          render();
+        }
+      });
+      $("account-dialog").addEventListener("close", () => {
+        $("account-secret").value = "";
+        const target = dialogReturnFocus && document.querySelector(dialogReturnFocus);
+        if (target) target.focus({ preventScroll: true });
+      });
+      $("sequence-dialog").addEventListener("close", () => document.querySelector(dialogReturnFocus)?.focus({ preventScroll: true }));
+      $("sequence-tabs").addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const keys = Array.from($("sequence-tabs").querySelectorAll("[data-sequence]"), tab => tab.dataset.sequence);
+        const index = keys.indexOf(sequenceView);
+        const next = event.key === "Home" ? 0 : event.key === "End" ? keys.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + keys.length) % keys.length;
+        renderSequence(keys[next], true);
+      });
+      document.querySelector(".prototype-tabs").addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const index = views.indexOf(state.view);
+        const next = event.key === "Home" ? 0 : event.key === "End" ? views.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + views.length) % views.length;
+        setView(views[next], true);
+      });
+      $("prototype-canvas").addEventListener("scroll", syncPan, { passive: true });
+      $("pan-range").addEventListener("input", event => { $("prototype-canvas").scrollLeft = Number(event.target.value); syncPan(); });
+      $("pan-left").addEventListener("click", () => { $("prototype-canvas").scrollLeft -= 280; syncPan(); });
+      $("pan-right").addEventListener("click", () => { $("prototype-canvas").scrollLeft += 280; syncPan(); });
+      window.addEventListener("resize", syncPan, { passive: true });
+      window.addEventListener("popstate", () => {
+        if (state.attempt?.mobilePhase && !history.state?.mobilePreview) return finishMobilePayment("unknown", true);
+        if (history.state?.mobilePreview) return clearMobilePreview();
+        if (location.hash !== previewHash) finishPayPalPreview(false);
+        else if ($("paypal-preview").hidden) history.replaceState(null, "", location.pathname + location.search);
+      });
+      if (location.hash === previewHash || location.hash === "#mobile-approval") history.replaceState(null, "", location.pathname + location.search);
+      new ResizeObserver(() => {
+        if (!canvas.clientWidth) return;
+        if (layout === "auto" && state.view !== "accounts" && canvas.classList.contains("mobile") !== mobile()) {
+          render();
+        }
+        syncPan();
+      }).observe(canvas);
+      render();
+    })();
+  </script>
+</body>
+</html>
