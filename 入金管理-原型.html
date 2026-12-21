@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f4">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#f2f2f4">
+  <title>入金管理 · 申请充值与入金明细 | TNEKO</title>
+  <style>
+    :root {
+      --canvas: #f2f2f4; --surface: #fff; --text: #20242b; --muted: #697384;
+      --line: #e5e7eb; --primary: #2877ed; --primary-soft: #edf4ff;
+      --success: #16754b; --danger: #c9342f; --focus: #4c9ffe;
+      --shadow: 0 8px 24px rgba(0,0,0,.08);
+      --ease-out: cubic-bezier(.23,1,.32,1);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 400 15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif; letter-spacing: 0; }
+    button,input,select,textarea { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    button,a,[role="tab"],summary { touch-action: manipulation; }
+    button,[role="tab"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    a { color: var(--primary); }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+    h1,h2,h3,p { margin-top: 0; }
+    .shell { min-height: 100vh; padding: 16px; }
+    .project-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 10px 18px; background: #fff; border: 1px solid rgba(0,0,0,.11); border-radius: 8px; box-shadow: 0 10px 32px rgba(0,0,0,.065),0 2px 8px rgba(0,0,0,.035); }
+    .project-head h1 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; }
+    .project-head p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .project-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .prototype-label { color: #687182; font-size: 12px; }
+    .layout { display: grid; grid-template-columns: minmax(380px,440px) minmax(0,1fr); gap: 16px; align-items: start; margin-top: 16px; }
+    .change-log-panel,.prototype-column { min-width: 0; }
+    .change-log-panel { align-self: stretch; contain: size; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 16px; background: #fff; border: 1px solid rgba(0,0,0,.11); border-radius: 8px; box-shadow: var(--shadow); }
+    .change-log-panel::-webkit-scrollbar { width: 12px; }
+    .change-log-panel::-webkit-scrollbar-track { background: #f1f3f6; border-radius: 8px; }
+    .change-log-panel::-webkit-scrollbar-thumb { background: #98a3b3; border: 3px solid #f1f3f6; border-radius: 8px; }
+    .change-log-panel h2 { margin: 0 0 14px; font-size: 17px; line-height: 1.4; }
+    .record-section + .record-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5e5e7; }
+    .change-entry { border: 1px solid #e5e5e7; border-radius: 4px; overflow: hidden; }
+    .change-entry + .change-entry { margin-top: 8px; }
+    .change-entry summary { min-height: 36px; padding: 8px 10px; color: #4d5868; background: #f6f6f7; cursor: pointer; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+    .change-entry-body { padding: 8px; }
+    .change-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; color: #4d5868; }
+    .change-table th,.change-table td { padding: 7px 8px; border: 1px solid #e5e5e7; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .change-table th { width: 74px; background: #f6f6f7; }
+    .record-empty { padding: 10px 12px; color: #7d8999; background: #f6f6f7; border: 1px solid #e5e5e7; border-radius: 4px; font-size: 12px; }
+    .record-note { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+    .prototype-screen-wrap { position: relative; height: auto; overflow: auto; background: #fff; border: 1px solid #dedee1; border-radius: 8px; box-shadow: var(--shadow); }
+    .prototype-screen-wrap::-webkit-scrollbar { height: 14px; }
+    .prototype-screen-wrap::-webkit-scrollbar-track { background: #e8ecf1; border-radius: 8px; }
+    .prototype-screen-wrap::-webkit-scrollbar-thumb { background: #8492a6; border: 3px solid #e8ecf1; border-radius: 8px; }
+
+    .prototype-workspace { min-width: 0; }
+    .prototype-pan { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .prototype-pan .icon-button { background: #fff; border-color: #d8dee8; flex-shrink: 0; }
+    .prototype-pan input { appearance: none; -webkit-appearance: none; display: block; flex: 1; min-width: 0; margin: 0; height: 24px; background: transparent; cursor: ew-resize; }
+    .prototype-pan input::-webkit-slider-runnable-track { height: 12px; border: 1px solid #d4dbe5; border-radius: 4px; background: #e4e9ef; }
+    .prototype-pan input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 64px; height: 10px; border-radius: 3px; background: #74859d; }
+    .prototype-pan input::-moz-range-track { height: 10px; border: 1px solid #d4dbe5; border-radius: 4px; background: #e4e9ef; }
+    .prototype-pan input::-moz-range-thumb { width: 64px; height: 10px; border: 0; border-radius: 3px; background: #74859d; }
+    .icon { width: 18px; height: 18px; flex: 0 0 18px; vertical-align: middle; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-button { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #647084; }
+    .icon-button[data-tip]::after { content: attr(data-tip); position: absolute; right: 0; top: calc(100% + 7px); z-index: 10; width: max-content; max-width: 180px; padding: 5px 9px; border-radius: 4px; background: #24282e; color: white; font-size: 12px; opacity: 0; pointer-events: none; }
+    .icon-button[data-tip]:focus-visible::after { opacity: 1; }
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 1fr; }
+      .change-log-panel { order: 2; contain: none; overflow: visible; scrollbar-gutter: auto; }
+      .prototype-column { order: 1; }
+    }
+    @media (max-width: 720px) {
+      .shell { padding: 12px; }
+      .project-head { padding: 12px 14px; align-items: flex-start; }
+      .project-actions .prototype-label { display: none; }
+      .project-head p { line-height: 1.6; }
+    }
+    .log summary { cursor:pointer; font-size:17px; font-weight:650; list-style:none; display:flex; align-items:center; justify-content:space-between }
+    .log summary::-webkit-details-marker { display:none }
+    .log summary:after { content:''; width:7px; height:7px; border:solid #728095; border-width:0 1.5px 1.5px 0; transform:rotate(-45deg); margin-right:5px }
+    .log[open] summary:after { transform:rotate(45deg) }
+    .record-empty { margin:12px 0 0 }
+    .guide { list-style:none; padding:0; margin:0; counter-reset:guide; color:#333d4e; font-size:14px }
+    .guide li { position:relative; padding:0 0 0 32px; counter-increment:guide }
+    .guide li+li { margin-top:18px }
+    .guide li:before { content:counter(guide); position:absolute; left:0; top:0; background:#eef3fb; color:#3667a7; font-size:12px; font-weight:600; width:22px; line-height:22px; border-radius:50%; text-align:center }
+    .guide p { margin:5px 0 0; color:#5d6879; line-height:1.75; font-size:13px }
+    .simulation label { display:block; margin-bottom:9px; font-size:14px; font-weight:600 }
+    .simulation select { width:100%; color:#384253; background:white; border:1px solid #d8dee8; border-radius:4px; font-size:13px; height:36px; padding:0 8px }
+    .record-note { line-height:1.75; margin-top:8px; overflow-wrap:anywhere }
+    .boundary { margin-top:18px; border-top:1px dashed #dce1e8; padding-top:14px }
+    .prototype-pan { position:sticky; bottom:4px; z-index:3; border-radius:4px; background:var(--canvas) }
+    .prototype-screen-wrap { container:screen / inline-size }
+    :root { --ink:#5a4e45; --tn-border:#ebeef5; --tn-green:#34b101; --tn-font:'Hiragino Kaku Gothic Pro','Hiragino Sans','Yu Gothic',Meiryo,'Noto Sans CJK JP',sans-serif }
+    .site, dialog { font:400 14px/1.55 var(--tn-font); color:#606266; font-variant-numeric:tabular-nums }
+    .site { --wallet-bg:#f6f6f5; background:var(--wallet-bg) }
+    .mast { background:#dfdbce }
+    .navigation,.navigation nav,.navigation nav > * { display:flex; align-items:center }
+    .navigation { height:76px; max-width:1012px; margin:auto; padding-inline:16px; gap:26px }
+    .brand { display:block; object-fit:contain }
+    .navigation nav { flex:1; height:100%; justify-content:space-between; gap:5px }
+    .navigation nav > * { height:100%; flex-direction:column; justify-content:center; gap:2px; white-space:nowrap; color:var(--ink); text-decoration:none; min-width:68px }
+    .navigation nav > a { padding:0 10px }
+    .navigation nav > a[aria-current] { background:#ffffff42; box-shadow:inset 0 -3px #807164; font-weight:600 }
+    .navigation nav img { width:32px; height:32px; flex:0 0 32px }
+    .navigation .i-down { width:12px; height:12px }
+    .page { margin:auto; max-width:1166px; background:var(--wallet-bg) }
+    .wallet-bar { display:flex; align-items:center; justify-content:space-between; gap:16px; max-width:1166px; margin:auto; padding:20px; color:var(--ink) }
+    [data-page-key=charge] :is(.wallet-bar,.page) { background:#fff }
+    .wallet-tabs,.tab-item,.wallet-tab { display:flex; align-items:center; flex-shrink:0 }
+    .wallet-tabs { gap:30px }
+    .tab-item { position:relative; color:#a8a8a8 }
+    .tab-item:has([aria-selected=true]) { color:var(--ink) }
+    .wallet-tab { height:42px; gap:9px; background:none; padding:0 34px 0 8px; border:0; border-bottom:2px solid transparent; color:inherit; white-space:nowrap; line-height:20px }
+    .wallet-tab:before { content:''; width:9px; height:9px; box-sizing:border-box; transform:rotate(45deg); border:1px solid; background:radial-gradient(currentColor 1px,transparent 1.5px) }
+    .wallet-tab[aria-selected=true] { border-bottom-color:currentColor }
+    .help { position:absolute; top:calc(50% - 14px); right:0; width:26px; height:26px; border-radius:50%; background:#bcbcbc; background-clip:content-box; color:white; font:bold 9px/12px Arial; border:0; padding:7px }
+    [aria-selected=true]+.help { background-color:var(--ink) }
+    .site h2,.site h3,dialog h2 { color:var(--ink); font-weight:500; font-size:16px; line-height:1.5; margin:0 }
+    .action,.secondary,.notice { display:flex; align-items:center; gap:6px }
+    .i-right { width:15px; height:15px }
+    .action,.secondary { display:inline-flex; justify-content:center; padding:6px 14px; min-height:40px; min-width:150px; background:var(--tn-green); color:white; font-size:14px; font-weight:600; text-decoration:none; border:1px solid transparent; border-radius:0; white-space:nowrap }
+    .secondary { font-weight:400; background:#faf8f4; color:var(--ink); border:1px solid #ede8d9; min-height:32px; padding-block:4px; min-width:100px }
+    .method { padding:21px 26px 26px; border-top:14px solid var(--wallet-bg) }
+    .method h2 { display:flex; align-items:center; color:#986c3c; font-size:22px; font-weight:700; line-height:1.4; padding-bottom:12px; border-bottom:1px solid #eceae6 }
+    .method-logo { width:1.36em; height:1.36em; margin-right:.45em; flex:none }
+    .method-number { display:grid; place-items:center; width:22px; height:22px; margin:0 12px 0 5px; border:1.5px solid; border-radius:50%; font:600 16px/1 Arial,sans-serif }
+    .timing,#paypal-guide { margin:14px 0 18px; line-height:1.8; text-wrap:pretty }
+    .timing p { margin:0 }
+    .timing p:first-child { display:flex; align-items:center; flex-wrap:wrap; gap:0 6px; color:var(--ink); font-weight:600 }
+    .timing span { margin-left:6px }
+    .timing p+p { margin-top:2px; font-size:13px }
+    .contact-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px }
+    .contact,.transfer { display:flex; flex-direction:column; min-width:0; scroll-margin-block:20px }
+    .contact-heading,.transfer h3 { margin-bottom:10px }
+    .contact-heading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px }
+    .method h3 { font-size:15px; line-height:24px; font-weight:600 }
+    #bank-prompt { display:flex; align-items:center; gap:3px; font-size:13px; font-weight:600; line-height:1.55; color:#c1382c; margin:0 }
+    #bank-prompt .icon { stroke-width:2.4 }
+    #contact-form,.bank-info,.complete { background:#fff; border:1px solid #e6e8eb; overflow:hidden; border-radius:5px }
+    #contact-form { display:flex; flex-direction:column; flex:1 }
+    .bank-info { display:grid; margin:0; flex:1; grid-template-columns:140px minmax(0,1fr); grid-template-rows:repeat(5,1fr) }
+    .bank-info dt,.bank-info dd { display:flex; align-items:center; margin:0; padding:10px 12px; overflow-wrap:anywhere }
+    .bank-info dt { background:#fafaf9; color:#676967; border-right:1px solid var(--tn-border) }
+    .bank-info :nth-child(n+3) { border-top:1px solid var(--tn-border) }
+    .field,.submit-row { display:grid; grid-template-columns:122px minmax(0,1fr); flex:1; min-height:57px }
+    .field { border-bottom:1px solid var(--tn-border) }
+    .field > label,.submit-row:before { display:flex; align-items:center; background:#fafaf9; border-right:1px solid var(--tn-border); padding-left:16px; color:#676967 }
+    .field > div { display:flex; justify-content:center; flex-direction:column; padding:11px 16px; min-width:0 }
+    .submit-row { min-height:64px; flex:0 }
+    .submit-row:before { content:'' }
+    .submit-row .action { place-self:center start; margin:0 16px }
+    .date-input,.yen-input,.range,.day { position:relative; display:flex; align-items:center; width:100%; min-width:0 }
+    .site input:not([type=checkbox]),dialog input { border:1px solid #dcdfe6; border-radius:4px; padding:0 12px; font-size:14px; height:34px; width:100%; min-width:0; color:#454952; background:white }
+    .site input::placeholder,dialog input::placeholder { font-size:13px; color:#a1a8b5; opacity:1 }
+    :is(.site,dialog) .yen-input input[type=text] { padding-right:40px }
+    .yen-input span { position:absolute; right:12px; color:#818691 }
+    .date-input .icon,.range .icon { color:#b3bccb; width:15px; height:15px; flex:none }
+    .date-input .icon { position:absolute; left:12px; pointer-events:none; z-index:1 }
+    .site .date-input input[type=date] { position:relative; padding-left:36px }
+    input[type=date]::-webkit-calendar-picker-indicator { cursor:pointer; opacity:0; position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0 }
+    .site input[type=date]:not(:focus) { color:transparent; -webkit-text-fill-color:transparent }
+    .date-value { position:absolute; left:36px; pointer-events:none; color:#454952 }
+    .date-input input:focus + span { display:none }
+    .site input[aria-invalid=true], dialog input[aria-invalid=true] { border-color:#c5312d !important }
+    small[role=alert],.error { display:block; font-size:12px; color:#c32923; margin:4px 0 0; line-height:1.6 }
+    .error:empty,small:empty { display:none }
+    .method .action { border-radius:4px; background:#268508 }
+    #pay { min-width:186px; min-height:42px }
+    .deposit-state { margin-left:3px; font-size:11px; color:#2b7616; border-radius:3px; line-height:16px; background:#eef7e9; padding-inline:5px }
+    [data-page-key=history] .deposit-state { display:none }
+    .notice { margin:0 0 12px; padding:10px 14px; background:#f0f9eb; border:1px solid #d8efcd; color:#287311; font-size:13px }
+    .complete,.blocked { text-align:center; padding:26px 15px }
+    .complete h4 { font-size:17px; margin:10px 0 5px; color:#343733 }
+    .complete p { margin:0; font-size:13px; overflow-wrap:anywhere }
+    .complete .action { margin-top:18px }
+    .complete { flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column }
+    #another { margin-top:8px; background:transparent; border:0; padding:5px 10px; color:var(--ink); text-decoration:underline; text-underline-offset:3px; font-size:13px }
+    .success-mark { display:grid; place-items:center; width:36px; height:36px; background:var(--tn-green); color:white; border-radius:50%; margin:auto }
+    .success-mark .icon { width:24px; height:24px }
+    .blocked { padding-block:90px }
+    .blocked p { margin:18px 0 }
+    .account-summary,.balance,.rates,.amounts,.rate-values,#search,.filter-date,.kinds,.kinds label,.search-actions { display:flex; align-items:center; white-space:nowrap }
+    .account-summary { padding:22px 24px; gap:52px; border-top:1px solid #f1f1f1; background:#fff; color:#38393d }
+    .balance { gap:16px }
+    .summary-symbol { display:grid; place-items:center; flex:none; width:46px; height:46px; color:white; background:var(--tn-green); position:relative; isolation:isolate }
+    .summary-symbol:before { content:''; background:#299501; position:absolute; inset:0; clip-path:polygon(26% 58%,64% 24%,100% 59%,100% 100%,68% 100%); z-index:-1 }
+    .yen-mark { font:900 33px/1 Arial }
+    .amounts { margin:0; gap:0 }
+    .amounts div { position:relative; padding:0 32px }
+    .amounts div:first-child { padding-left:0 }
+    .amounts div:last-child { padding-right:0 }
+    .amounts div+div:before { content:''; position:absolute; left:0; top:4px; bottom:4px; width:1px; background:#e8e8e8 }
+    .amounts dt { font-size:12px; display:flex; gap:4px; align-items:center; line-height:18px }
+    .amounts dt:before { content:''; display:block; width:5px; height:5px; border-radius:50%; background:var(--tn-green) }
+    .amounts dd { margin:3px 0 0 9px; font-size:18px; line-height:24px; color:#d22222 }
+    .rates { gap:22px }
+    .fx-mark svg { width:32px; height:32px }
+    .rate-title { font-weight:500 }
+    .rate-values { color:#d22222; gap:20px }
+    .filters { min-width:0 }
+    #search { gap:22px; justify-content:flex-end }
+    #search .secondary { background:#ede9da; border:0; min-width:86px; height:42px; color:var(--ink); font-size:12px }
+    .filter-date,.kinds,.kinds label { gap:8px }
+    .kinds { gap:14px }
+    .kinds label { cursor:pointer; min-height:34px; gap:7px }
+    .kinds input { margin:0; width:15px; height:15px; accent-color:#329b07; cursor:pointer }
+    .search-actions { gap:10px }
+    .range { background:#fff; border:1px solid #ede8d9; border-radius:1px; padding:0 10px; gap:5px; width:300px; height:42px }
+    .range:focus-within,.date-input:focus-within input[type=date] { border-color:#ac915d }
+    .site .day input[type=date] { height:28px; border:0; padding:0 1px; text-align:center; font-size:13px; position:relative }
+    .day span { position:absolute; inset-inline:0; pointer-events:none; text-align:center; color:#a1a8b5; font-size:13px }
+    .day input:focus + span { visibility:hidden }
+    .day input:not(.blank) + span { color:#454952 }
+    #search-error { margin:6px 0 0; text-align:right }
+    .transactions { padding:0 6px }
+    table { width:100%; border-collapse:collapse; table-layout:fixed; text-align:left; font-size:14px }
+    .num { width:4.4% } .dt { width:10.8% } .id { width:8.3% } .value { width:8.2% } .state { width:9.2% } .memo { width:10.8% } .order { width:7.6% } .operation { width:5.5% }
+    th,td { padding:13px 9px; border-bottom:1px solid #ebeef5; line-height:23px; overflow-wrap:anywhere }
+    th { background:#f5f5ed; font-weight:600; font-size:13px; color:#858994; white-space:nowrap }
+    td { background:#fff }
+    :is(td,th):is(:nth-child(5),:nth-child(6),:nth-child(7)) { text-align:right }
+    :is(td,th):is(:nth-child(8),:last-child) { text-align:center }
+    td time { display:block; white-space:nowrap }
+    .status { display:inline-block; padding:0 9px; color:white; border-radius:4px; font-size:12px; white-space:nowrap; background:#67b937; line-height:22px; font-weight:500 }
+    .pending .status { background:#e79c2e }
+    tr.latest td:first-child { box-shadow:inset 3px 0 0 #67b937 }
+    .order-link,.slip { background:none; border:none; padding:4px 0; color:inherit; text-decoration:underline; text-underline-offset:2px }
+    .slip { display:inline-grid; place-items:center; width:32px; height:34px; color:#30ac00; text-decoration:none }
+    #empty { text-align:center; padding:65px 12px; background:#fff; line-height:1.9; min-height:210px }
+    #empty p { margin-bottom:12px }
+    #results { text-align:right; color:#82868f; padding:13px; font-size:12px }
+    dialog { padding:0; border:none; width:min(445px,calc(100vw - 28px)); border-radius:5px; box-shadow:0 8px 32px #25211d38; max-height:90dvh }
+    dialog::backdrop { background:rgba(36,34,30,.35) }
+    dialog > header, .popup-actions { display:flex; align-items:center; padding:12px 20px; gap:12px; background:white; position:sticky; z-index:1 }
+    dialog > header { top:0; justify-content:space-between; border-bottom:1px solid var(--tn-border) }
+    .popup-actions { bottom:0; justify-content:flex-end; padding:14px 20px 18px; flex-wrap:wrap }
+    .popup-actions .action,.popup-actions .secondary { height:38px; min-width:108px }
+    .popup-body { padding:20px 20px 6px }
+    .popup-body p { line-height:1.85; margin-bottom:12px }
+    .popup-body p:last-child { margin-bottom:0 }
+    .popup-body dl { margin:0; display:grid; grid-template-columns:118px minmax(0,1fr); border:1px solid var(--tn-border); border-bottom:0 }
+    .popup-body dt,.popup-body dd { padding:10px 12px; margin:0; border-bottom:1px solid var(--tn-border); overflow-wrap:anywhere }
+    .popup-body dt { background:#fafafa; color:#737780 }
+    #pay-form p { margin:10px 0 0; color:#797f87; font-size:13px }
+    #pay-form label { display:block; margin-bottom:7px }
+    #pay-form input { height:40px }
+    .demo-banner { padding:8px 10px; background:#faf8f4; color:var(--ink); font-size:12px }
+    .popup-body .error { margin:10px 0 0 }
+    @media (hover:hover) and (pointer:fine) {
+      .action:hover { background:#2e9c03 }
+      .method .action:hover { background:#1d6e06 }
+      .secondary:hover { background:#f3f0e9; border-color:#d9d1bc }
+      .icon-button:hover,.navigation a:hover { background:#ffffff80 }
+      .tab-item:hover { color:var(--ink) }
+      #search .secondary:hover { background:#e4decd }
+      .help:hover { background-color:var(--ink) }
+      .order-link:hover,.slip:hover,#another:hover { color:#267908; text-decoration:underline; text-underline-offset:3px }
+      tbody tr:hover td { background:#f4f6f8 }
+    }
+    :is(.action,.secondary,.icon-button):active:not(:disabled) { filter:brightness(.93) }
+    @media (prefers-reduced-motion:no-preference) {
+      .action,.secondary { transition:transform 125ms var(--ease-out),background-color 125ms ease }
+      :is(.action,.secondary):active:not(:focus-visible) { transform:scale(.98) }
+    }
+    .site :is(h2,h4)[tabindex]:focus { outline:0 }
+    .site :focus-visible,dialog :focus-visible { outline-color:#976b16 }
+    @container screen (max-width:1060px) {
+      .wallet-bar { padding:16px; gap:14px }
+      .wallet-tabs { gap:18px }
+      .range { width:264px }
+      #search { gap:12px; font-size:13px }
+      #search .secondary { min-width:75px; padding-inline:10px }
+      .kinds,.search-actions { gap:10px }
+      .account-summary { gap:40px; padding-inline:20px }
+      .amounts div { padding-inline:22px }
+      .rates,.rate-values { gap:16px }
+      .secondary { min-width:84px }
+      .navigation { gap:14px }
+      .navigation nav > * { min-width:58px }
+      .navigation nav > a { padding:0 6px }
+      .contact-grid { gap:20px }
+      .method { padding-inline:20px }
+      .field,.submit-row { grid-template-columns:104px minmax(0,1fr) }
+      .field > label { padding-left:12px }
+      .field > div { padding-inline:12px }
+      .submit-row .action { margin-inline:12px }
+      .bank-info { grid-template-columns:132px minmax(0,1fr) }
+      .bank-info dt,.bank-info dd { padding-inline:10px }
+      th,td { padding-inline:5px }
+      .status { padding-inline:6px }
+      table { font-size:13px }
+      .num { width:3.8% }
+      .dt { width:11% }
+    }
+    @container screen (max-width:925px) {
+      .navigation { gap:8px; padding-inline:10px }
+      .navigation nav > * { font-size:13px; min-width:52px }
+      .navigation nav > a { padding-inline:4px }
+      .navigation .brand { width:84px }
+      .wallet-bar { padding:14px; gap:10px }
+      .wallet-tabs { gap:10px }
+      .wallet-tab { padding-right:28px; gap:7px; font-size:13px }
+      .help { right:-2px }
+      #search { gap:10px }
+      .kinds,.kinds label,.search-actions { gap:6px }
+      #search .secondary { min-width:66px; padding-inline:7px }
+      .range { width:252px; padding-inline:5px; gap:3px }
+      .account-summary { gap:28px; padding:18px 16px }
+      .summary-symbol { width:42px; height:42px }
+      .amounts div { padding-inline:18px }
+      .amounts dd { font-size:17px }
+      .balance,.rates,.rate-values { gap:12px }
+      .rates { font-size:13px }
+      .field > div { padding-inline:10px }
+      .method { padding-inline:16px }
+      .contact-grid { gap:16px }
+      .contact-heading { column-gap:8px }
+      #bank-prompt { font-size:12px }
+      .bank-info { grid-template-columns:118px minmax(0,1fr) }
+      .bank-info dt,.bank-info dd { padding-inline:7px; font-size:13px }
+      .status { padding-inline:4px }
+      th,td { padding-inline:4px }
+    }
+    @container screen (min-width:721px) and (max-width:834px) {
+      .site:has(#panel-history:not([hidden])) { min-width:780px }
+      .wallet-bar { padding-inline:10px; gap:8px }
+      .wallet-tabs { gap:6px }
+      .wallet-tab { padding-left:5px; padding-right:24px; gap:5px }
+      #search { gap:8px }
+      .kinds,.kinds label,.filter-date { gap:5px }
+      .range { width:244px }
+      .account-summary { padding-inline:12px; gap:22px }
+      .amounts div { padding-inline:14px }
+      .amounts dd { font-size:16px }
+      .balance,.rates,.rate-values { gap:10px }
+      .transactions { padding-inline:4px }
+      th,td { padding-inline:3px }
+      .dt { width:11.4% }
+      .memo { width:10% }
+    }
+    @container screen (min-width:721px) and (max-width:780px) {
+      .rate-values { flex-direction:column; align-items:flex-start; gap:2px }
+    }
+    @container screen (max-width:780px) {
+      .navigation nav > * { min-width:auto }
+      .navigation nav { gap:3px }
+      .navigation .brand { width:76px }
+      .field,.submit-row { grid-template-columns:92px minmax(0,1fr) }
+      .field > label { padding-left:8px }
+      .field input::placeholder { font-size:12px }
+    }
+    @container screen (max-width:720px) {
+      .navigation { height:66px; gap:16px; padding:0 14px }
+      .navigation .brand { width:88px }
+      .navigation nav { justify-content:flex-end; gap:8px }
+      .navigation nav > span { display:none }
+      .navigation nav > a { min-width:72px }
+      .wallet-bar { flex-direction:column; align-items:stretch; padding:8px 14px 12px; gap:12px }
+      .wallet-tabs { gap:22px }
+      .wallet-tab { font-size:14px; gap:8px; padding:0 34px 0 8px }
+      .help { right:0 }
+      .method { padding:16px 14px 20px; border-top-width:10px }
+      .method h2 { font-size:19px; padding-bottom:10px }
+      .method-number { font-size:14px; width:20px; height:20px; margin-right:8px }
+      .timing,#paypal-guide { margin:12px 0 15px; font-size:13px }
+      .timing span { margin-left:0 }
+      #pay { width:100% }
+      .contact-grid { display:flex; flex-direction:column; gap:18px }
+      .bank-info { grid-template-rows:repeat(5,auto) }
+      .bank-info dt,.bank-info dd { padding:12px 9px }
+      .field,.submit-row { grid-template-columns:96px minmax(0,1fr) }
+      .field > div { padding:9px }
+      .submit-row .action { margin:0 9px }
+      .field input:not([type=checkbox]),dialog input { font-size:16px; height:38px }
+      .field input::placeholder { font-size:12px }
+      .account-summary { align-items:stretch; flex-direction:column; gap:12px; padding:16px 14px; border-bottom:1px solid #ebeef5 }
+      .balance,.rates { gap:12px }
+      .amounts { flex:1; justify-content:space-between }
+      .amounts div { padding-inline:16px }
+      .amounts dd { margin-left:0; font-size:16px; line-height:21px }
+      .summary-symbol { width:36px; height:36px }
+      .yen-mark { font-size:26px }
+      .fx-mark svg { width:26px; height:26px }
+      .rates { border-top:1px solid #ebeef5; padding-top:12px }
+      .rate-values { gap:14px }
+      #search { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 16px }
+      .filter-date { grid-column:1 / -1; gap:12px }
+      .range { width:100%; height:38px; padding-inline:9px }
+      .kinds { gap:12px }
+      .kinds label { min-height:38px }
+      .kinds input { width:16px; height:16px }
+      #search .secondary { height:38px; flex:1; font-size:13px }
+      #search-error { text-align:left }
+      .transactions { padding:0 8px }
+      table,tbody { display:block }
+      thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+      thead tr { display:block; width:max-content }
+      table tr { background:white; display:grid; grid-template-columns:1fr 1fr; padding:9px 6px; border-bottom:1px solid #dcdfe6 }
+      table td,table tr.latest td { display:flex; flex-direction:column; align-items:flex-start; padding:6px; background:none; border:0; min-width:0; text-align:left !important }
+      td:before { content:attr(data-label); color:#797e87; font-size:12px; line-height:20px }
+      td time { white-space:normal }
+      td time { display:block; line-height:20px }
+      td:nth-child(8), td:nth-child(1) { flex-direction:row; align-items:center; gap:6px; border-bottom:1px solid #ebeef5; padding-bottom:9px; order:-1 }
+      td:nth-child(8) { justify-content:flex-end }
+      td:nth-child(12):empty { display:none }
+      td .slip { justify-content:start }
+    }
+    @container screen (max-width:485px) {
+      .bank-info { grid-template-columns:116px minmax(0,1fr) }
+      .bank-info dt,.bank-info dd { padding-inline:6px }
+      .site #amount::placeholder { font-size:12px }
+      .navigation { padding:0 9px; gap:6px }
+      .navigation nav { gap:4px }
+      .balance { gap:8px }
+      .amounts div { padding-inline:8px }
+      .amounts dd { font-size:14px }
+      .amounts dt { font-size:11px }
+      .rates { gap:8px; font-size:12px }
+      .rate-values { flex-wrap:wrap; gap:4px 10px }
+      .search-actions { justify-content:flex-end }
+      #search .secondary { flex:0 1 86px }
+      .filter-date { gap:6px }
+      .range { padding-inline:5px }
+      .field,.submit-row { grid-template-columns:88px minmax(0,1fr) }
+      .field > label { font-size:13px }
+      .submit-row .action { min-width:0; justify-self:stretch }
+      .method { padding-inline:10px }
+      .timing span { width:100%; padding-left:24px }
+      .deposit-state { font-size:10px; margin-left:0; padding-inline:2px }
+    }
+    @container screen (max-width:355px) {
+      .wallet-bar,.account-summary { padding-inline:8px }
+      .wallet-tabs { gap:8px }
+      .amounts div { padding-inline:5px }
+      .amounts dd { font-size:13px }
+      .summary-symbol { width:30px; height:30px }
+      .fx-mark svg { width:23px; height:23px }
+      .rate-values { flex-direction:column; align-items:flex-start; gap:1px }
+      #search { column-gap:7px }
+      .filter-date { display:grid; gap:3px }
+      .kinds { gap:7px }
+      #search .secondary { min-width:60px; padding-inline:4px; font-size:12px }
+    }
+    @media (max-width:480px) {
+      .popup-actions { padding:12px 14px; gap:8px }
+      .popup-actions .action,.popup-actions .secondary { min-width:0; padding-inline:10px }
+      dialog .popup-body { padding-inline:14px }
+      .popup-body dl { grid-template-columns:100px minmax(0,1fr) }
+      .popup-body dd,.popup-body dt { padding-inline:8px }
+      dialog input { font-size:16px }
+    }
+    @media print {
+      @page { size:A4 landscape; margin:10mm }
+      * { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+      body { background:white }
+      .shell { padding:0; min-height:0 }
+      .layout { display:block; margin:0 }
+      .change-log-panel,.prototype-pan,.project-actions,dialog { display:none!important }
+      .prototype-screen-wrap,.project-head { overflow:visible; border:0; box-shadow:none; height:auto }
+      .project-head { padding:0; min-height:44px; margin-bottom:8px }
+      .project-head h1 { font-size:15px }
+      .site,.page { width:100%; min-width:0!important }
+      .wallet-bar { padding-block:6px }
+      .navigation { height:58px }
+      .account-summary { padding-block:8px }
+      table { font-size:12px }
+      th,td { padding:7px 5px; line-height:19px }
+      tr,.method,.contact-grid { break-inside:avoid }
+      .method { padding:8px 16px; border-top-width:6px }
+      .method h2 { font-size:18px; padding-bottom:5px }
+      .timing,#paypal-guide { margin:6px 0 9px; font-size:13px; line-height:1.5 }
+      .contact-heading,.transfer h3 { margin-bottom:5px }
+      .field,.submit-row { min-height:44px }
+      .field > div,.bank-info dt,.bank-info dd { padding-block:4px }
+      .method .action,#pay { min-height:34px; padding-block:4px }
+      .complete { padding:12px }
+      .notice { margin-bottom:8px; padding-block:5px }
+    }
+
+  </style>
+</head>
+<body>
+<main class="shell prototype-shell">
+  <header class="project-head">
+    <div><h1>入金管理 · 需求原型</h1><p>TNEKO 代购 · 本地演示，不会发起真实付款或变更账户余额</p></div>
+    <div class="project-actions"><span class="prototype-label">客户网站</span><button class="icon-button" id="reset-demo" aria-label="重置演示" data-tip="重置演示" title="重置演示"><svg class="icon i-reset" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button></div>
+  </header>
+  <div class="layout prototype-layout" data-requirement-key="tneko-wallet" data-page-key="charge">
+    <aside class="change-log-panel" tabindex="0" aria-label="需求迭代记录与原型演示">
+      <details class="record-section log"><summary>需求迭代记录</summary><p class="record-empty">本次未要求记录需求迭代</p></details>
+      <section class="record-section" id="guide-charge">
+        <h2>申请充值</h2>
+        <ol class="guide">
+          <li><strong>银行转账或 PayPal 充值</strong><p>线下转账可查看「銀行振込先」的收款信息，转账后直接填写入金联络。线上充值请点击下方「PayPalでチャージ」。</p></li>
+          <li><strong>填写入金联络</strong><p>填写转账金额、付款人姓名和转账日期，点击「登録」核对后发送。模拟 PayPal 付款会带回金额和日期。</p></li>
+          <li><strong>查看入金明细</strong><p>发送成功后点击「入金明細を見る」，在首行查看刚提交的记录。</p></li>
+        </ol>
+      </section>
+      <section class="record-section" id="guide-history" hidden>
+        <h2>入金明细</h2>
+        <ol class="guide">
+          <li><strong>按交易日查询</strong><p>在「入金明細」标签旁选择起止日期。可试选 2026-08-09 至 2026-08-17，点击「検索」。</p></li>
+          <li><strong>筛选入金或出金</strong><p>勾选「入金」查看充值，勾选「出金」查看支出。点击「リセット」恢复全部明细。</p></li>
+          <li><strong>核对记录</strong><p>点击绿色单据图标查看入金信息，点击订单号查看相应出金记录。关闭后保留检索条件。</p></li>
+        </ol>
+      </section>
+      <section class="record-section simulation"><label for="scene">演示场景</label>
+        <select id="scene"></select><p class="record-note" id="scene-note" role="status"></p>
+      </section>
+      <p class="record-note boundary">收款信息和汇率按截图展示，仅供原型评审。PayPal 回填、入金确认状态和实际入账时点待确认。</p>
+    </aside>
+    <section class="prototype-column" aria-label="入金管理原型演示">
+      <div class="prototype-workspace">
+        <div class="prototype-screen-wrap" role="region" tabindex="0" aria-label="原型演示区域，可左右滚动">
+          <div class="site" lang="ja">
+            <header class="mast"><div class="navigation">
+              <img class="brand" src="data:image/png;base64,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" width="104" height="61" alt="TNEKO">
+              <nav aria-label="メインメニュー">
+                <span><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAABvElEQVRYhe2WWUsCYRSG588lWZHlcuNOZdhGVphlJBUWZiSkQUULonjRAqKVQWBmuZSpYeYyTjY/5YRDMzElbjPqRV68d2fO+8ycd873ITiWhHYK6QDgnRFgzIOEZWPtCWEh+wzmFR1IeBywGPWA5WKtA0gl7kE7OQTi/i5K+mkVvL8+NB8gdOcFtUxIMyc1rhBBNOhrHsDlhR0Uwp6y5qSUwj7wuZ3sAnwWEnC0awYxj1PRnFQpF/YDCzsAaOYJNpbnajL+LfPqfMVwIlXDFg+AdkLZkDkp3dQwpJPB+gEe/R5QSwWMzEmNKUQQCV7VDuA9t4NCwGXFnAqnoPdPOJFy5h/5F5ANdhMPSQdqC101kX1Kf1Ap0FW/wLZxEWZGpXDtdrICcONxgWZEAjsmQ30hRDNRVgCK6M9bswYwq5bDoc1ESaOSthbg1LFHq3UdW1sLcObYpwOcdACs7I+giCaondDoCEoLqOGzAMeSxG2HCYBt08AMAM1EYWttgThiyaZyPhfCAfpuD/k9IONzadvPsr5EXN0YAeDfyr2FIR65JZRNhcvWZFIhqiafjlbtidQD0AwhHQD8v4/gC+TlasK/eV75AAAAAElFTkSuQmCC" alt="">ホーム</span>
+                <span><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAAC2klEQVRYhe2We1NSURTF+XIqmiJcfBAgiIqomVM2lDPSWE6+n2WKmqiRNqKlNvkoIRVQFHkoSGBg3I+ymnPUDJOQS2rT+McamHse+8fea+8Lj414cZ3i3QCw/2IJpsb7ob4thFyYAVluOpVUkJaUSgpz4Fhf4AZQWijgFDQGoCAHNss8NwBZisH/H4AmXS227UvwOi1H2rZgbsoAjZy5GgCreQ6HBy5Ewx5EIx76GfRtQldbcbkAcuERQP19DcwLJqyvzFKtrczCONyDUongsgEy6CVFIj5UBTkoKRT8lFKcdSGP/B0Aho9yqQgaufgcMVAVZMeFSQmg6BhA3/MMDusCnBvLv8u+jOUPk6hWSeje4rxbqCmToqdFh7GBDrwZ6cWea40jgIhPL135OEVNGO+w37OOJw+roa0qxrzJAJfjM96/HcZgbxOGnjfjVV8rxge7EPI7uAFoq1QYedlGLzmrMX0Xelt06Giso4EJqHvLjCplPj1PpGAycbdEgpB/kxuAVJBGa0w8cVZkD+kSz7aFtmcktIOZicGYswpxJiYNL7iUIDOhy8n7Yml+At+/uekZn3sNtRpFDDjxx77XmjyAgjn9FfH0+EElAnt2up9ALM4aqRFP1pV5WTQjnEyoYBJnYHSgE4ehHbr/q28DjXU1Meuq/GysfnpH/UG8cZKpCwEoxVkJAWYmhuheUn/L0jTKJLkx68QnaqkQFUVi3FPL4rYk77yHlYq8BNMuHdNGPQ1O3D/S14ZyGUOHFvkjo/ylFCSbowPtiIaTKIHJqKfTTk0uPEckkKG/nQYnqQ3s2mk3EJEB1d1cf5QFER8N2jsIB53JeYCNeBH0b2LfazuW9fT7rg2BXRsOAls0A2fPkeetDVqaQZJJr/NL8iZkU1DQt0HbkbSpedHErQvYFETGMzHd66FusBHP1QPsuVbR/vTRH+t+qQDRsCduz18JAJukeDcA7DWX4AdixUtn8I3HZwAAAABJRU5ErkJggg==" alt="">商品登録</span>
+                <span><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAAC1ElEQVRYhe2We1MSYRTG/XJpNqVOXrAVBUFTR8T7PSV1Elubyi2tzDVHslAckMJLISaJFzQoTUs046M8zXkFRiCnXaSaJv94ZnbPnvOcH++NNyV46MffVMo5QPBfnIJt3zLEQR6VqjwmeqbYbwX4fuCDc3YSt9procy6CC7jQpQoRt8oh3KTBrC37YHp6T1Uaa/FNT1NlEs1VJswwPJbK/iuJhRdTZfcOFZUSx7kJQtgxWVPuOlpeu+yyxuBdfcs7hs7oM69nHBTqiUP8pI1Anx3M56LAgK769jfXcPk+BDqyoskN6ZcqqFa8iAvmgrJAFzIqESRiWGhD7sfV1jc7bShv7sFquxLcU0pRt8oh3KpZlgwMo9wjmwALmKejoG+TnzYcB7vjB0PTCMDqC0rZKJnitE3v3cRAt8JVU48pGyAgszUmL2eCqOhAavvHHE1a24H+gwNUGalQZufgekXw2jUac4GcLe3HRbTY1QVK6KMCKyrRY/A3jqb457W6gjsyEMeQv9N5mMxPYLDOs5GMCGASrUC9qln+La/BZtZRE1pQRSIw2piCr/TLz/Y8+LgixczZhG+jUXm11Zz/WxrQK/lYDOP4CiwhQlRiMRnpkaZwu/lymx4ll7B2Fl/DKTIxGe/G636krMBcCHpihUQeEMUgP0EwJzNxOopLxybt0/g0+ZScgC4GMWOwJOBXrYu2qpLIzHXvIX9L/wRAGVWGryeBWyuvkF7bRlGh3i2HipUufIA9FpOMsDJKdDkXYFvwwmfdzFyJnzdWYVOrYBOky8dYNu3jDs9rWzfyxkBtnNUeWwNkE/vjTrW/Lahka0DyQDBkLwrc+hu1ssCOKmO+gp4fnJoSQYIhuRasKCpUiMZoKFCDafD/EtfyQBhvZ4ei7oZxQLQwWWbFJN7JQvG6Gh/Cy/HBlFemMO22NLCNHueEB+wE/P/uJYHzwEOz6fAn7R18ANKJjkKst+UogAAAABJRU5ErkJggg==" alt="">商品管理</span>
+                <span><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAACu0lEQVRYhe1X+U8TURDef85aIqGHBEgvaSitDRG7SmyVBgPFoHJY0AghmjRVI+KB0iCpQCWkQbNpqFet0MBqOQoef8OYeWY3e3W7WzXW6A9f2jc78823896895ZiC2vwJ0H9F8D+LVNQyDOQnL0L0YEw0D4nuJvqwWE2kF8cox2fo98vFbC5noHp+AT47FawNRyqCPRDf4z7aQFZJgVd/lZNiaXAOIyvWkB6aRa8Gt+6HDAeeXQLyDIpTcnbbRZoa2moKEKtEpTSnGspeyTUCXuf3kJx6xV0096K01FuTVBSAy4gYbDLWgenjrvgpMfG24YiITjYzcO3gwJBqZiD/nMB/nmg3U5inBYjb0PeigIKeUa22nuDJ0iSzGqSjMdHIvCltMEn5/B57wMM958lPq8zz4mtm/aJukOpRSnhAPtYWr7rw32EbP7xbfC0mODr/o/kiQcxPjn3H6tiNxlg6ek0GePeIORCflUBUUkA4v6tcUIWn7xCxmOXemCwNwh+VyMvwHW0DkYvhsnUoM9U7Bqx37k5KuJCflUBtM8pE7CcfEjIuPJykAoQPrt6+TyxP0uIK4r8qgLcTfUyAbnsCiELdXo0C+jp8hN7llkU2ZFfVYDDbBAF4Hzu77wnZG3N4n53mA/D2ssFWF1OyERz4nY+vpHEGPRVoMPdTIiKm1l9u6DJQFoTY702i/YK0JI1gG+N7SVsN+yC0/5jsqQ4RdLWxOq1Nh7RvgaiCl3ApOdlxItz92R+KwszMr906om+Lkgq7AOxiSEZMVahtJ0TQeqDmBwb0LcPFBR2wjMdbkVyLcAtWddOyCqcBYitjYzu5OvvXog4NJ0FbJnTcO5RXLeAmakb1Z2GrMJ9YLAvqFvAhTBd3X2AVbgROa1GCHjtuuCwGKu/EbG1cCdka+FWzNbCdwH7m0H98wK+Az6lF9xspQQ2AAAAAElFTkSuQmCC" alt="">梱包発送</span>
+                <a href="#charge" data-page="charge" aria-current="page" id="wallet-menu"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAACTElEQVRYhe2W709SURjH+efyR7NAh1HIVUQbGFcqplxZlnLTMQhEmVNEzAZEgiliIpEuolApgaHOyrF2/5RvO2fGq1oQt1stX3xf3LNn5/mc833O81yZUCnhT0p2ASD8axbk325jzs0j6PfgcD8tLcBp+R10167A1KdGn0oO9dVLMBsYLM+78GEv/fsATkpZuB5aMXSrB2p5E1IbYXw+OcCrrRVMTd5D/w0FhbmrZ/B4zon3uZS4AOMcCwOjhGNsGAPdSpqMaW+B1dSPhRk7XiYi2FoPwmMfrcJYWB3Kh5nGAc5O89AoWrAaXqiuFfO7WIv44eKtYHtVNKFG0QyLUYdEbBm72zGwuuv01hoG2ElGaYLiwc4PY8hJ49ElTI6a0SVvohbYuEH6/csAmfQaQovT4DkTujtaEVz0/Fx+D60RJ8+B6WiFbWSQrifXQ/UBpBJP6UnIycUSsaxmAK9zTNTkRKR31Awwbb//dwN4HQ8QC/po5X97ks8jfjjGLdIADA1o8fEoh3g0QAs0GQ+hXMiA1aqks2DY2ItPx3s4Kr7BcTFL27NkFtzRM3RD8lRJfHrzGWZdNhilugEnz2E/m0ThfBqSCZl7vQneels6C7oUzTDrGRpvYDppLUhmwfzUxHc3c09YpQHQdraBY3V4xI9UpyUZRD3Ky9JZoD5/jiT+prpd3Ebk99prAtAq2/DE5642JNEAcpkXNQHUo7oAhEoJocAMNArxJuJq2FcfgFAp0R9NAhKYdTakjZUlfDkr1A8gSCDZBYDwv1vwFeqL9D4BKQfHAAAAAElFTkSuQmCC" alt="">お金の管理</a>
+                <span><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAACW0lEQVRYhe2W709SURjH+ecEIYULCBJcLio/lH5MWqscrRduuZbO5gvWi/TKqi3FAiUDK1kZhKCALXOllfGnfNt5BHIT9N48VFu++OzcF2fn+ZxznvM8V1P9toW/ieZMoPovXkFkYhR9PQY4jR1c8PaaIEfGlQt4rAa4TFpuAqKgw7DPpVzAySlwHbaZCx57ewVEQUe0Egh6bO0TkCx63LjkxchlH303FZDaJCBZ9Lg3FsZ2ZQ0fy28xPnq9qcCQ1MNfQLLoMTl2E7s7Bfz4WsH3L5vIpBeOJDAJuK18BTxWA6bu3MLn7TwF398ro5BN4WpQanoCgyJHgX5bFwX/9CHbCJ578xzh0GDTRDwQsPARcJs7MXk7jL2dAs1lwTfer2Bk2H/sKwi4eAiYOmgnS7FZ7O+WKHgxl8aVgNgy+C8B8+kF+mznsBiT6fiX4w+x/i6Faxf7T6yaJODkIBCUbCjmVpBfW0bI76LTUFKy2Ry/Uzi9wIC9G+FQACG/SN9K+wWb5zuvQsDVYuHfblAkYFIuIHLshCRu1MLrUCMg6PgKmJiAUYWAufPEBeuIgrbRCeuwWnEYVrJVvQJ3TUCyGiDfn0D8yQPE56aRYMzPIDE3Q+MiIybXmMXSAkNGksYokoynUSSfRfEi8Ui5gFRrqZJVj9XUPLY2Mg0qjGIG5eIqUSq8Rmn9FbGZf0mwysie6wFpFLJpGlULiIKO6r7PYaI79PYaMUB0H8V+PENuFe3Y5xC4/xOq6oZy5C4G7F2qsryRhIcSj8HaNgv+eHpKuUD1D6I5E6j+71fwEyVRVmaD9lBhAAAAAElFTkSuQmCC" alt="">支払代行</span>
+                <span><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAADaElEQVRYhe2Xa1NSURSG/XNpKQqFIAEJ5wCSHhBvQKJxmRHvdkGnHKeLlmiZ5S1NSyxFRSEJUVCzyZ/yNnuVfg6202Xqw54zi/dw9rPXetc++xScHCfxO0fBf4CTP7kE4YchmDUKaMsucA2boMHiTDh3AKvuCnTyQm4AvaIIbrs5dwDt6QPkhbh2+SIqr1zKabCJ2f/ZIiSjOj8AQSXDQG8Ab6ZHsTg7lsMIY3iwD2aNnABqDHkC2EUNktuRvAx2kN5AU42RD6C+So/djx/yAvic3YanropK8fcC1BHA+/wAMtvwOCzQKzhKUF2pQmxtPi+AT/EIJGMFnwf0iiIYVTI0Vhvhsok/PZySSB3A2pcLQCcvRKXyErWjobyYHmgoL4GglsGgLKZ+Z1emG8tLCJh0dr+ymGIuAKteibmXI4hGprG8MEE1ZX2+dhrXVWF+6imikRmsLE6SZ5bmxrG2PI13r59BEjhLIBnV2IouILO7juT2MgJuOz7G3iKTYnEEwZZ68gjTU4n3cNtNSGwuYT8VJd1h1vIBGMtLaFUuSUSdRQdTRRkarJU/Yj0sWgVNwuIG6zVKPfvdWSNQC4vqUj4AQS3D3S4vhkIdCHX7aMKBHj/F/d0+KtHdzpsUsy3bpJHTfUOhdvT3+AmYC8Bh1lEqvxwmKO09ATf2kqs4Pogju7uOOx2tVBqmH2W24HNKSO98wHE2joP0Jtw2kTMDKhlNOngnSCtl+8Kt9pazmD24r62Z4lCXFyZNGW4FPRi83Ua6yJsBg7KYjOV1Smh2WCBWlJ7FHkcVTeiUBIpb6q3kGbfNBG9TDXUIWwAXQK3pKrn+aH+LUt8dcCGVWMHhfgx7yTV0+11neja9QSVg3XC4F6NO4C6BRavA1LOHWJ6fwNzkCAHNvhjGu/nnmJl4TE5/Nf7gTG+sNiCTiuLr553zeRlZ9UqMDw9gdnIYE0/uU8uxK4N4/uQeGq8bEH4UIn0yPASXJJBZzw3AJmqQ2PyeYubuTl8TPsVXcLQfQ3pnFV1+J+IbS9QB2d0N8gHTWYlYCZy8BxJBJYPfZUdfmwfB1nqYr8oRuFFLzg+2NlCGfE4b6R3eJnoBMb23rRntNxtpX8j7TGjWlJ3bqZgdzXIGGHvUTyvk/y6owML0aO4AJ79gFPzzAN8AXv0zipgVu+YAAAAASUVORK5CYII=" alt="">見積り</span>
+                <span><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAACkElEQVRYhe2W/08ScRjH+ee8RRGofBk7DjgV8xRmqYlz1GK2dIpZJopuFCoYCRlGiVKimV+aojhNl6wx/pR3u3Oa5x3rDk9ryx/e293zee5zr3ue557Poyr+zOFvSnUNUPyXU1DI7yAa8qONscFWrQaprZAsi45Ao9WA5z0PsZ9bkQ9QyG+jq7NZ1ktLqYGqQnYjLQ8gHBxU5OUnanfVyAO4V08pCsDq28qcdACq8gbv4Wc9DxAK9EtWcKgX9WQVb48PMxPSAcgzD9JGDQpHWdkV7uvq4O3zPhYqD4DUVsBpN8HtqpOsNsYu2ONCAKQCuhAAbbjJ5VRMbIouFYA23MKP/fXSDesoi7sO8vIALDoC42MDmH3zUlTR8WHQhj9H4cpqwOt2IRkPIbeVweHuKrbWFxCdGMaXT+/KB6g13UYTbeLUaDNwUTnvU2PSIJWIYDEVg7fDdRwVHQGG0nNnwu5mptwa0CB/sMFbD/p7eT5s48rMxzE22C0Kd/IRi6np8mog6O9DPBzgND0ZQLuT5vkM+byIR0Z5Nk8rg/7HnYIo7W5llK+B7EYadyz81svCLqdnBL5sOhQFYCg91paSAjsLsLTwVmBvtBvlAVCVBDeYzM9GOM0lwvC0NJyus213PjklCsD+AeeHGfZe1mlIGzQ43FvjrY887fodAZsR68sfBQBuZx3XwBaSr3kQ7Lkiex6gKgnY9OpjiYxnm6spMFajwH6/icbB3hriU2Onthd9j5SfiAaeeJCIBkXXmh0kOpsd3HWdWYu97WXlZ0KLjuCa0KsRX0kfh1kn6IaqUgBnp+JWxippKrbr1YhNjmLlcwLdnhbupLRWq+GqNXM1833nq/ROWLwiqa4Biv97Cn4BdbiCVA1IJbsAAAAASUVORK5CYII=" alt="">お問合せ</span>
+                <span><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAAD/0lEQVRYhe1X/VeSWRD2nyvLSvnIdQX8RPDraByKo6Xb5m5Rq6u16hqa5AeKEiYuHhWVXBVBQJESEFGTP+XZM1Pvm1bWq9Z2+vjhnnuGO3fmuTPPzLxkpHc38CVXxg8A6a81BXvJMCYcVrTevg63s5/l/wXA/k4E3mknbl6rQqHiPDSyTBTIz+GGQY/FuXE+/2wAQr4Z3Dc3oPSnS+xYlX1GXCSX5F5E250GrPlnPy2AeHQZA91t0Kvk/FpVzhvHby86L8uXoffvZiSer5wOQCoRxOTYAMo1Cg63OufskY4PLtIj/XKNEq5RK3a2QscD8DK1jqV5F0zVJRxWqY7fB6Q49wKM5QVsj+xKAvBk8CF0+bJ38nzSRXZ0Kjme2nukAXDaLChSZn0S58Iie/bHHdIAJGMBzr1Br4GGSHcKx0TKWq0KLocVW5t+6STc215DJOjFkLUderX82Okg/XK1AtauFkTDz9jeicpwZysE34KbO57255yPEpLOSY/0A0tTH6yAIwFQN9uOrx7qapQWzz92NNXXcGW8zzn9/qupGnOTo6x/sKretvdBAM9mnLj7y1U4Bru4CQnlQwbiz31cJabqUpGotF+tLIJzyMLngiO6R/JIXyfMjUa2KwlAb+cf3EiKLl9AXY0W064hJpAAhPZIyItHHfd4JtAeDS+IeSYAyc0A3M4+NBor2Q7ZI7uSAESC82i9c4M7mVqWidK8bNxuMODf2aeHQrmXXEMqHsTu60lIv5O84BlDS1OdODOIjC2/1TNoySTcTYbhnXFyTgmA0Ew6mm8htOJ5h1wkB33T6P7LLDYxukcRWvJOHEnGjI9VAb1oxm3HtapiJplGnonKwssYftzO5bUdW+Xwk1xRoOS6L869yByZGrdxxI5dBclYgF8Zj/rEvCderGB0oIubCpGOcmrQaTivtdr8V5xRZvG5rfcB6wt8iUWXEfZ7pDeiYWs7v9ZUVYJl7wQTaj+1zjnejCyip+Me9GoFChTnocp+NflI7my5hdjGMuuRY7pH92kYER/6u9ukAXAMPkRZfg7nkYw31dVwuHcSQTa+n4pgfXUed2+amKjNTXXcNckpEzER5Ag2Gis4KmSHvhHsfZ3HGMfeCSaQMI5L8y7hz9/r8WJ9kQn65pV+Uaad+HDf3AhtXjbfo/tUyisLbumNKH1gHky5bKgtU6NQmcUGK4ty0W9pRWxjic/JKO3UcOiriQhKevTyK2VqzE6OiGV6oipIU4klgnDYLPxlRCzXyM7CWFGIJzYLf3aNj/TCoFOzYzqnahgb7jnUjk8FIP160StpuglDScgt7STrVDLuisT6z/q/IOz3oM3cIA4lCjd1urXA3Hf0zyj9rQD4D2RyXlKXK8IUAAAAAElFTkSuQmCC" alt=""><span>その他 <svg class="icon i-down" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span>
+              </nav>
+            </div></header>
+            <div class="wallet-bar">
+              <div class="wallet-tabs" role="tablist" aria-label="お金の管理">
+                <div class="tab-item" role="presentation">
+                  <button class="wallet-tab" type="button" id="tab-charge" role="tab" aria-controls="panel-charge" aria-selected="true" data-page="charge">チャージ</button>
+                  <button class="help" type="button" aria-label="チャージのヘルプ" data-help="charge">?</button>
+                </div>
+                <div class="tab-item" role="presentation">
+                  <button class="wallet-tab" type="button" id="tab-history" role="tab" aria-controls="panel-history" aria-selected="false" tabindex="-1" data-page="history">入金明細</button>
+                  <button class="help" type="button" aria-label="入金明細のヘルプ" data-help="history">?</button>
+                </div>
+              </div>
+              <div class="filters" hidden>
+                <form id="search" role="search" aria-label="入金明細の検索" novalidate>
+                  <div class="filter-date" role="group" aria-label="取引日">
+                    <div class="range"><svg class="icon i-calendar" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h.1m5 0h.1m5 0h.1M7 17h.1m5 0h.1"/></svg><label class="day"><input aria-label="取引日 開始日" aria-describedby="search-error" id="from" type="date"><span aria-hidden="true" data-hint="開始日">開始日</span></label><span>−</span><label class="day"><input aria-label="取引日 終了日" aria-describedby="search-error" id="to" type="date"><span aria-hidden="true" data-hint="終了日">終了日</span></label></div>
+                  </div>
+                  <div class="kinds" role="group" aria-label="分類"><label><input type="checkbox" id="incoming">入金</label><label><input type="checkbox" id="outgoing">出金</label></div>
+                  <div class="search-actions"><button class="secondary" type="submit">検索</button><button class="secondary" type="reset">リセット</button></div>
+                </form>
+                <p id="search-error" role="alert" class="error"></p>
+              </div>
+            </div>
+            <section class="page account-summary" id="account-summary" aria-label="残高と基本レート">
+              <div class="balance">
+                <span class="summary-symbol yen-mark" aria-hidden="true">¥</span>
+                <dl class="amounts">
+                  <div><dt>残高</dt><dd data-summary="balance"></dd></div>
+                  <div><dt>出金予定</dt><dd data-summary="scheduled"></dd></div>
+                  <div><dt>差額<span class="deposit-state">入金不要</span></dt><dd data-summary="difference"></dd></div>
+                </dl>
+              </div>
+              <div class="rates">
+                <span class="summary-symbol fx-mark" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 6h23l-4-4m4 4-4 3M28 26H5l4 4m-4-4 4-3"/>
+                    <path d="M13 11.5H8.5a2.25 2.25 0 0 0 0 4.5h2a2.25 2.25 0 0 1 0 4.5H6M9.5 10v12M17 11l4.5 5 4.5-5m-4.5 5v6m-3.7-6h7.4m-7.4 3h7.4" stroke-width="1.8"/>
+                  </svg>
+                </span>
+                <span class="rate-title">基本レート</span>
+                <div class="rate-values"><span>CNYJPY 24.13円</span><span>USDJPY 155円</span></div>
+              </div>
+            </section>
+            <section id="panel-charge" class="page" role="tabpanel" aria-labelledby="tab-charge">
+              <section class="method" aria-labelledby="transfer-title">
+                <h2 id="transfer-title">
+                  <svg class="method-logo" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                    <path fill-rule="evenodd" d="M15.2 2.2a1.7 1.7 0 0 1 1.6 0l13 6.6a1.4 1.4 0 0 1-.6 2.7H2.8a1.4 1.4 0 0 1-.6-2.7ZM16 5.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 1 0 0-3.6"/>
+                    <path fill="#be915a" d="M4 13h4v10H4zm6.7 0h4v10h-4zm6.6 0h4v10h-4zm6.7 0h4v10h-4z"/>
+                    <path d="M4 24.5h24a1 1 0 0 1 1 1v1H3v-1a1 1 0 0 1 1-1ZM2 28h28a1 1 0 0 1 1 1v1H1v-1a1 1 0 0 1 1-1Z"/>
+                  </svg>チャージ<span class="method-number">1</span>銀行振込
+                </h2>
+                <div class="timing">
+                  <p><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2"/></svg>入金確認時間<span>営業日 10時・16時ごろ（日本時間）</span></p>
+                  <p>入金のタイミングは、差額欄の「入金必要」「入金不要」を目安にしてください。</p>
+                </div>
+                <div class="contact-grid" id="contact-grid">
+                  <section class="transfer" aria-labelledby="bank-title">
+                    <h3 id="bank-title">銀行振込先</h3>
+                    <dl class="bank-info" id="bank-info"></dl>
+                  </section>
+                  <section class="contact" aria-labelledby="contact-title">
+                    <div class="contact-heading">
+                      <h3 id="contact-title">入金連絡</h3>
+                      <p id="bank-prompt"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>お振り込み後、必ずご登録ください。</p>
+                    </div>
+                    <div id="paid-message" class="notice" role="status" hidden></div>
+                    <form id="contact-form" novalidate autocomplete="off">
+                      <div class="field"><label for="amount">振込金額</label><div><div class="yen-input"><input id="amount" type="text" inputmode="numeric" placeholder="金額のみご入力ください（例：10000）" required aria-describedby="amount-error"><span>円</span></div><small id="amount-error" role="alert"></small></div></div>
+                      <div class="field"><label for="payer">振込名義人</label><div><input id="payer" type="text" required aria-describedby="payer-error"><small id="payer-error" role="alert"></small></div></div>
+                      <div class="field"><label for="paid-on">振込日</label><div><div class="date-input"><svg class="icon i-calendar" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h.1m5 0h.1m5 0h.1M7 17h.1m5 0h.1"/></svg><input id="paid-on" type="date" required aria-describedby="paid-on-error"><span class="date-value" aria-hidden="true"></span></div><small id="paid-on-error" role="alert"></small></div></div>
+                      <div class="submit-row"><button class="action" type="submit">登録</button></div>
+                    </form>
+                    <div class="complete" id="complete" hidden>
+                      <div class="success-mark"><svg class="icon i-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></div><h4 tabindex="-1">入金連絡を受け付けました</h4>
+                      <p id="received"></p><p>入金明細で確認状況をご覧ください。</p>
+                      <a class="action" href="#history" data-page="history" id="view-received">入金明細を見る <svg class="icon i-right" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
+                      <button id="another" type="button">別の入金を連絡する</button>
+                    </div>
+                  </section>
+                </div>
+              </section>
+              <section class="method" aria-labelledby="method-title">
+                <h2 id="method-title">
+                  <svg class="method-logo" viewBox="0 0 32 32" aria-hidden="true">
+                    <path fill="#003087" d="M8.4 1.5h10.1c6 0 8.7 2.5 7.8 7.6-1.1 6.7-5.1 9.2-11.2 9.2h-2.4c-.7 0-1.3.5-1.4 1.2l-1.2 7.3H4.3a.9.9 0 0 1-.9-1L7 2.7c.1-.7.7-1.2 1.4-1.2Z"/>
+                    <path fill="#009cde" d="M26.3 9.1c2.3 1.2 3.1 3.6 2.5 6.9-1 5.9-4.6 8.4-10.1 8.4h-1.1c-.6 0-1.1.4-1.2 1l-.7 4.1c-.1.6-.6 1-1.2 1H9.6a.8.8 0 0 1-.8-.9l1.6-10.1Z"/>
+                    <path fill="#012169" d="m10.4 19.5 1.7-10.6c.1-.6.6-1 1.2-1h7.5c2.3 0 4.1.4 5.5 1.2-1.1 6.7-5.1 9.2-11.2 9.2h-2.4c-.7 0-1.3.5-1.4 1.2l-1.2 7.3H9.2Z"/>
+                  </svg>チャージ<span class="method-number">2</span>PayPal
+                </h2>
+                <p id="paypal-guide">PayPalでのお支払い後、振込金額と振込日が自動で入力されます。<br>振込名義人を入力し、入金連絡をお送りください。確認状況は「入金明細」でご覧いただけます。</p>
+                <button class="action" id="pay" aria-describedby="paypal-guide">PayPalでチャージ</button>
+              </section>
+            </section>
+            <section id="panel-history" class="page" role="tabpanel" aria-labelledby="tab-history" hidden>
+              <div id="history-body">
+                <div class="transactions">
+                  <table aria-label="入金明細（円）">
+                    <colgroup><col class="num"><col class="dt"><col class="dt"><col class="id"><col class="value"><col class="value"><col class="value"><col class="state"><col><col class="memo"><col class="order"><col class="operation"></colgroup>
+                    <thead><tr><th>No</th><th>登録日</th><th>取引日</th><th>入金ID</th><th>出金</th><th>入金</th><th>残高</th><th>状態</th><th>摘要</th><th>メモ</th><th>注文ID</th><th>操作</th></tr></thead>
+                    <tbody id="entries"></tbody>
+                  </table>
+                  <div id="empty" hidden></div><div id="results" role="status"></div>
+                </div>
+              </div>
+            </section>
+            <section class="page blocked" id="blocked" hidden><h2 tabindex="-1"></h2><p>このページを表示する権限がありません。</p><a class="secondary" id="back-link"></a></section>
+          </div>
+        </div>
+        <div class="prototype-pan" id="prototype-pan" role="group" aria-label="原型演示区横向滚动" hidden>
+          <button class="icon-button" id="prototype-pan-left" aria-label="向左移动原型"><svg class="icon i-left" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+          <input type="range" id="prototype-pan-range" min="0" max="0" value="0" step="1" aria-label="原型横向滚动位置">
+          <button class="icon-button" id="prototype-pan-right" aria-label="向右移动原型"><svg class="icon i-right" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="popup" lang="ja" aria-labelledby="popup-title">
+  <header><h2 id="popup-title"></h2><button class="icon-button" id="dismiss" aria-label="閉じる"><svg class="icon i-close" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+  <div class="popup-body" id="popup-body"></div>
+  <div class="popup-actions" id="popup-actions"></div>
+</dialog>
+<template id="pay-content">
+  <p class="demo-banner">お支払いのデモです。実際の決済は行われません。</p>
+  <form id="pay-form" novalidate autocomplete="off">
+    <label for="pay-amount">チャージ金額</label>
+    <div class="yen-input"><input id="pay-amount" type="text" inputmode="numeric" aria-describedby="pay-amount-error" required placeholder="例：10000"><span>円</span></div>
+    <small id="pay-amount-error" role="alert"></small>
+    <p>お支払い後、入金連絡の画面に戻ります。</p>
+  </form>
+</template>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+      function syncPrototypeScroll() {
+        const canvas = document.querySelector(".prototype-screen-wrap");
+        const maximum = Math.max(0,canvas.scrollWidth - canvas.clientWidth);
+        $("prototype-pan").hidden = maximum <= 1;
+        $("prototype-pan-range").max = maximum;
+        $("prototype-pan-range").value = canvas.scrollLeft;
+        $("prototype-pan-range").setAttribute("aria-valuetext",`已向右移动 ${Math.round(canvas.scrollLeft)}，共 ${maximum}`);
+        $("prototype-pan-left").disabled = canvas.scrollLeft <= 1;
+        $("prototype-pan-right").disabled = canvas.scrollLeft >= maximum - 1;
+      }
+      const prototypeCanvas = document.querySelector(".prototype-screen-wrap");
+      prototypeCanvas.addEventListener("scroll",syncPrototypeScroll,{passive:true});
+      new ResizeObserver(syncPrototypeScroll).observe(prototypeCanvas);
+      $("prototype-pan-range").addEventListener("input",event => {
+        prototypeCanvas.scrollLeft = Number(event.target.value);
+        syncPrototypeScroll();
+      });
+      ["left","right"].forEach((direction,index) => {
+        $("prototype-pan-" + direction).addEventListener("click",() => {
+          prototypeCanvas.scrollBy({left:(index ? 1 : -1) * Math.max(240,prototypeCanvas.clientWidth * .75),behavior:"instant"});
+          syncPrototypeScroll();
+        });
+      });
+const popup=$('popup'), modalContent=$('popup-body'), actions=$('popup-actions');
+const fields=['amount','payer','paid-on'];
+const tabs=['charge','history'];
+const scenarios={
+  charge:[['normal','正常充值','直接提交的联络演示为「銀行振込」，本页模拟付款后提交的联络演示为「PayPal」。两者在明细中均为「確認待ち」。'],['pay-error','PayPal 付款失败','下一次模拟付款会失败，可直接重试。'],['contact-error','入金联络发送失败','下一次发送会失败，原信息保留，可再次发送。']],
+  history:[['normal','正常明细','余额、出金予定和差额与充值页一致。基本汇率沿用截图示例，未接入实时行情。'],['empty','暂无明细','预览无交易记录时的列表。'],['load-error','明细加载失败','点击「再読み込み」恢复示例列表。']]
+};
+let current='charge', mode='normal', stage='initial', latest=null, rows=[], selection=[];
+const format=n=>Number(n).toLocaleString('ja-JP');
+// 两个标签展示同一组账户示例，查询结果只影响下方的明细。
+const accountSummary={balance:470026,scheduled:53976};
+accountSummary.difference=accountSummary.balance-accountSummary.scheduled;
+document.querySelectorAll('[data-summary]').forEach(node=>{
+  node.textContent=format(accountSummary[node.dataset.summary])+'円';
+});
+function jstNow(){return new Date(Date.now()+9*3600000).toISOString().slice(0,19).replace('T',' ')}
+function element(tag,text,cls){ const node=document.createElement(tag); if(text!=null) node.textContent=text; if(cls)node.className=cls; return node }
+// 截图中的收款信息只用于本地展示，正式页面由后台配置提供。
+const transferAccount={bank:'PayPay銀行',branch:'ビジネス営業部',branchCode:'005',type:'普通',number:'4923598',holder:'ティーネコジャパンオザワカオリ'};
+function showTransferAccount({bank,branch,branchCode,type,number,holder}){
+  const labels=[['銀行名',bank],['支店名',branch],['店番号',branchCode],[`口座番号（${type}）`,number],['口座名義',holder]];
+  $('bank-info').replaceChildren(...labels.flatMap(([label,value])=>[element('dt',label),element('dd',value)]));
+}
+showTransferAccount(transferAccount);
+function button(text,cls,onClick){const node=element('button',text,cls);node.type='button';if(onClick)node.addEventListener('click',onClick);return node}
+function openPopup(title,content,primary=null,cancel='閉じる'){
+  $('popup-title').textContent=title;
+  modalContent.replaceChildren(content);
+  actions.replaceChildren(button(cancel,'secondary',()=>popup.close()));
+  if(primary) actions.append(primary);
+  popup.showModal();
+  (modalContent.querySelector('input') || actions.querySelector('button')).focus();
+}
+$('dismiss').onclick=()=>popup.close();
+function details(items){
+  const dl=element('dl');
+  for(const [label,value] of items) dl.append(element('dt',label),element('dd',value));
+  return dl;
+}
+document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{
+  const charge=b.dataset.help==='charge';
+  openPopup(charge?'チャージの手順':'入金明細の見方',element('p',charge?'銀行振込の場合は「銀行振込先」を確認し、お振り込み後に入金連絡をお送りください。PayPalの場合は、決済後に振込金額と振込日を確認し、振込名義人を入力して入金連絡をお送りください。入金状況は「入金明細」で確認できます。':'日付の範囲を指定し、「入金」「出金」で明細を絞り込めます。入金の詳細は書類アイコン、注文に関する出金の詳細は注文IDからご確認ください。'));
+});
+function setMode(next){
+  clearTimeout(reloadTimer);
+  mode=next;
+  const options=[...scenarios[current],['denied','当前页无权限','预览直接进入受限页面时的提示，可返回另一页面。']];
+  $('scene').replaceChildren(...options.map(([val,text])=>new Option(text,val)));
+  $('scene').value=mode;
+  $('scene-note').textContent=options.find(([k])=>k===next)[2];
+  const denied=next==='denied';
+  $('panel-'+current).hidden=denied;
+  $('account-summary').hidden=denied;
+  document.querySelector('.filters').hidden=denied||current!=='history';
+  $('blocked').hidden=!denied;
+  if(denied){
+    $('blocked').querySelector('h2').textContent=current==='charge'?'チャージ':'入金明細';
+    const other=current==='charge'?'history':'charge';
+    $('back-link').href='#'+other;
+    $('back-link').dataset.page=other;
+    $('back-link').textContent=other==='charge'?'チャージに戻る':'入金明細に戻る';
+  }
+  if(current==='history'&&!denied) renderRows();
+  syncPrototypeScroll();
+}
+$('scene').onchange=e=>{
+  if(current==='charge'&&((stage==='submitted'&&['pay-error','contact-error'].includes(e.target.value))||(e.target.value==='pay-error'&&stage==='paid'))) clearContact();
+  setMode(e.target.value);
+  if(matchMedia('(max-width:1180px)').matches)prototypeCanvas.scrollIntoView({block:'start'});
+};
+function route(page,{write=false,focus='tab'}={}){
+  if(popup.open)popup.close();
+  if(write&&location.hash!=='#'+page)history.pushState(null,'','#'+page);
+  if(page==='charge'&&stage==='submitted'&&current==='history')clearContact();
+  current=page;
+  document.querySelector('.prototype-layout').dataset.pageKey=page;
+  for(const name of tabs){
+    const on=page===name, tab=$('tab-'+name);
+    $('panel-'+name).hidden=!on;
+    $('guide-'+name).hidden=!on;
+    tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;
+  }
+  if(page==='history')resetSearch();
+  setMode('normal');
+  document.querySelector('.change-log-panel').scrollTop=0;
+  prototypeCanvas.scrollLeft=0;
+  syncPrototypeScroll();
+  if(focus!=='none')$('tab-'+current).focus({preventScroll:true});
+  if(focus!=='none' && prototypeCanvas.getBoundingClientRect().top<0)document.querySelector('.prototype-column').scrollIntoView({block:'start'});
+}
+document.addEventListener('click',event=>{
+  const target=event.target.closest('[data-page]');
+  if(!target||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(target.matches('[role=tab][aria-selected=true]'))return;
+  route(target.dataset.page,{write:true});
+});
+document.querySelector('.wallet-tabs').onkeydown=e=>{
+  if(!e.target.matches('[role=tab]'))return;
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const page=e.key==='Home'?'charge':e.key==='End'?'history':current==='charge'?'history':'charge';
+  route(page,{write:true,focus:'tab'});
+};
+const hashPage=()=>location.hash==='#history'?'history':'charge';
+window.addEventListener('hashchange',()=>route(hashPage()));
+function dateStyle(){
+  document.querySelectorAll('input[type=date]').forEach(input=>{
+    input.classList.toggle('blank',!input.value);
+    const display=input.nextElementSibling;
+    display.textContent=input.value||display.dataset.hint||'';
+  });
+}
+new ResizeObserver(([entry])=>{
+  const width=entry.contentRect.width;
+  $('amount').placeholder=width<180?'例：10000':width<265?'金額のみ入力（例：10000）':'金額のみご入力ください（例：10000）';
+}).observe($('amount'));
+function markError(id,text=''){
+  if(text)$(id).setAttribute('aria-invalid','true');else $(id).removeAttribute('aria-invalid');
+  $(id+'-error').textContent=text;
+}
+function amountValue(id){
+  const raw=$(id).value.trim().normalize('NFKC');
+  const value=Number(raw.replaceAll(',',''));
+  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw)||!Number.isSafeInteger(value)||value<=0){
+    markError(id,'金額は1円以上の整数で入力してください。');return null;
+  }
+  markError(id);return value;
+}
+document.addEventListener('input',e=>{
+  const input=e.target;
+  if(input.type==='date')dateStyle();
+  if(fields.includes(input.id)||input.id==='pay-amount')markError(input.id);
+  if(input.closest('#search')) clearSearchError();
+});
+function clearContact(){
+  stage='initial';$('contact-form').reset();fields.forEach(id=>markError(id));dateStyle();
+  $('paid-message').hidden=true;$('complete').hidden=true;$('contact-form').hidden=false;
+  $('bank-prompt').hidden=false;$('pay').textContent='PayPalでチャージ';
+}
+$('another').onclick=()=>{clearContact();$('amount').focus()};
+function focusContact(){
+  $('payer').focus({preventScroll:true});
+  document.querySelector('.contact').scrollIntoView({block:'nearest'});
+}
+$('pay').onclick=()=>{
+  if(stage==='paid'){focusContact();return}
+  const payBtn=button('支払いを完了する','action');
+  payBtn.type='submit';payBtn.setAttribute('form','pay-form');
+  openPopup('PayPalでチャージ',$('pay-content').content.cloneNode(true),payBtn,'キャンセル');
+  $('pay-form').onsubmit=event=>{
+    event.preventDefault();const amount=amountValue('pay-amount');
+    if(!amount){$('pay-amount').focus();return}
+    if(mode==='pay-error'){
+      markError('pay-amount','お支払いが完了しませんでした。もう一度お試しください。');setMode('normal');return;
+    }
+    popup.close();
+    if(stage==='submitted')clearContact();
+    stage='paid';
+    $('amount').value=String(amount);$('paid-on').value=jstNow().slice(0,10);dateStyle();
+    fields.forEach(id=>markError(id));
+    $('paid-message').textContent=`PayPalで${format(amount)}円のお支払いが完了しました。振込名義人を入力し、入金連絡をお送りください。`;
+    $('paid-message').hidden=false;
+    $('bank-prompt').hidden=true;$('pay').textContent='入金連絡へ';
+    focusContact();
+  };
+};
+$('contact-form').onsubmit=event=>{
+  event.preventDefault();
+  if(stage==='submitted'||popup.open)return;
+  const amount=amountValue('amount'),payer=$('payer').value.trim(),date=$('paid-on').value;
+  markError('payer',payer?'':'振込名義人を入力してください。');
+  markError('paid-on',date?'':'振込日を選択してください。');
+  const invalid=fields.find(id=>$(id).hasAttribute('aria-invalid'));
+  if(invalid){$(invalid).focus();return}
+  const method=stage==='paid'?'PayPal':'銀行振込';
+  const send=button('入金連絡を送信','action',()=>{
+    if(stage==='submitted')return;
+    if(mode==='contact-error'){
+      const alert=element('p','通信エラーのため送信できませんでした。もう一度お試しください。','error');
+      alert.setAttribute('role','alert');modalContent.append(alert);setMode('normal');return;
+    }
+    send.disabled=true;
+    stage='submitted';
+    latest={id:String(140001+rows.length),registered:jstNow(),day:date,credit:amount,debit:0,balance:null,payer,description:method,memo:'チャージ',pending:true};
+    rows.unshift(latest);
+    popup.close();
+    $('paid-message').hidden=true;$('contact-form').hidden=true;$('complete').hidden=false;
+    $('received').textContent=`入金ID ${latest.id}　${format(amount)}円　確認待ち`;
+    $('bank-prompt').hidden=true;$('pay').textContent='PayPalでチャージ';
+    $('complete').querySelector('h4').focus({preventScroll:true});$('view-received').scrollIntoView({block:'nearest'});
+  });
+  openPopup('入金連絡の確認',details([['入金方法',method],['振込金額',format(amount)+'円'],['振込名義人',payer],['振込日',date]]),send,'修正する');
+};
+// 明细只在当前演示中保存，待确认记录不产生入账余额。
+const ledger=[
+  ['139799','2026-08-17 09:50:00',23330,0,470026,'TNEKO','注文出金','98813'],
+  ['137847','2026-08-14 10:03:21',0,1000,493356,'test','チャージ',null,'ヤマダ タロウ'],
+  ['137450','2026-08-09 14:20:03',2777,0,492356,'TNEKO','注文出金','98520'],
+  ['124833','2026-02-02 09:02:41',2359,0,495133,'TNEKO','DF2026020200000003'],
+  ['122438','2025-12-31 08:19:02',0,1000,497492,'wag','チャージ',null,'スズキ ハナコ'],
+  ['122422','2025-12-30 16:11:36',0,100,496492,'test','チャージ',null,'ヤマダ タロウ']
+].map(([id,registered,debit,credit,balance,description,memo,order,payer])=>({id,registered,day:registered.slice(0,10),debit,credit,balance,description,memo,order,payer}));
+function inspect(row){
+  const items=[['入金ID',row.id],['登録日',row.registered],['取引日',row.day+' 00:00:00']];
+  if(row.credit)items.push(['振込金額',format(row.credit)+'円'],['振込名義人',row.payer],['振込日',row.day]);
+  else items.push(['注文ID',row.order],['出金',format(row.debit)+'円']);
+  items.push(['状態',row.pending?'確認待ち':'確認済'],['摘要',row.description],['メモ',row.memo],['残高',row.balance==null?'−':format(row.balance)+'円']);
+  openPopup(row.credit?'入金情報':'注文出金の詳細',details(items));
+}
+function timeCell(stamp){const node=element('time');node.dateTime=stamp.replace(' ','T');node.append(stamp.slice(0,10),element('br'),stamp.slice(11));return node}
+function buildRow(row,index){
+  const tr=element('tr');
+  if(row.pending)tr.classList.add('pending');if(row===latest)tr.classList.add('latest');
+  const order=row.order?button(row.order,'order-link',()=>inspect(row)):'−';
+  const slip=button('','slip',()=>inspect(row));slip.innerHTML='<svg class="icon i-file" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 2h10l6 6v14H4ZM14 2v6h6M8 12h8M8 16h8M8 8h2"/></svg>';slip.setAttribute('aria-label','入金ID '+row.id+' の詳細');slip.title='入金情報';
+  const cols=[String(index+1),timeCell(row.registered),timeCell(row.day+' 00:00:00'),row.id,format(row.debit),format(row.credit),row.balance==null?'−':format(row.balance),element('span',row.pending?'確認待ち':'確認済','status'),row.description,row.memo,order,row.credit?slip:''];
+  cols.forEach((val,i)=>{const td=element('td');td.dataset.label=document.querySelectorAll('thead th')[i].textContent;td.append(val);tr.append(td)});
+  return tr;
+}
+let reloadTimer;
+function reloadList(){
+  mode='loading';renderRows();
+  clearTimeout(reloadTimer);
+  reloadTimer=setTimeout(()=>{if(current==='history'&&mode==='loading')setMode('normal')},1100);
+}
+function renderRows(){
+  const empty=$('empty'),entries=$('entries');
+  entries.replaceChildren();empty.replaceChildren();empty.hidden=true;$('results').textContent='';
+  if(mode==='loading'){
+    empty.hidden=false;empty.setAttribute('role','status');empty.textContent='明細を読み込んでいます…';return;
+  }
+  empty.removeAttribute('role');
+  if(mode==='load-error'||mode==='empty'||!selection.length){
+    empty.hidden=false;
+    if(mode==='load-error')empty.append(element('p','明細を読み込めませんでした。もう一度お試しください。'),button('再読み込み','secondary',reloadList));
+    else if(mode==='empty')empty.append(element('p','入出金の記録はありません。'),button('チャージへ','secondary',()=>route('charge',{write:true})));
+    else empty.append(element('p','指定した条件に一致する明細はありません。'),button('検索条件をクリア','secondary',()=>{$('search').reset();$('from').focus()}));
+  }else selection.forEach((row,index)=>entries.append(buildRow(row,index)));
+  $('results').textContent=mode==='normal'?`全 ${selection.length} 件`:'';
+}
+function clearSearchError(){ $('search-error').textContent='';$('to').removeAttribute('aria-invalid') }
+function resetSearch(){
+  $('from').value=$('to').value='';$('incoming').checked=$('outgoing').checked=false;
+  clearSearchError();dateStyle();selection=[...rows,...ledger];
+}
+$('search').onreset=event=>{event.preventDefault();resetSearch();renderRows()};
+$('search').onsubmit=event=>{
+  event.preventDefault();
+  const from=$('from').value,to=$('to').value, incoming=$('incoming').checked,outgoing=$('outgoing').checked;
+  clearSearchError();
+  if(from&&to&&from>to){$('search-error').textContent='終了日は開始日以降の日付を選んでください。';$('to').setAttribute('aria-invalid','true');$('to').focus();return}
+  selection=[...rows,...ledger].filter(r=>(!from||r.day>=from)&&(!to||r.day<=to)&&(incoming===outgoing||(incoming?r.credit:r.debit)>0));
+  renderRows();
+};
+$('reset-demo').onclick=()=>{rows=[];latest=null;clearContact();route(current,{focus:'none'})};
+dateStyle();
+route(hashPage(),{focus:'none'});
+
+</script>
+</body>
+</html>
