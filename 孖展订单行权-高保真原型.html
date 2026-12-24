@@ -1811,12 +1811,14 @@ body:has(#ix-minimized-window:not([hidden])) .toast { bottom:78px; }
 #modal.stock-ticket .acct-ref,#modal.stock-ticket .acct-ref-note{display:block;margin:3px 0 0 auto;font-size:11px;line-height:1.3}
 #modal.stock-ticket .acct-ref{color:#185a96;background:none;border:0;padding:2px 0;cursor:pointer}
 #modal.stock-ticket .acct-ref-note{color:#586c7f}
-#modal.stock-ticket .desk-sell-child{min-width:0;grid-column:span 2}
+#modal.stock-ticket .desk-sell-child,#modal.stock-ticket .desk-sell-quantity{min-width:0;grid-column:span 2}
 #modal.stock-ticket .desk-sell-child select{min-width:0;text-overflow:ellipsis}
-#modal.stock-ticket .desk-sell-limit{display:block;font-size:11px;color:#536578;line-height:1.4}
+#modal.stock-ticket .desk-sell-limit{display:block;font-size:12px;font-weight:400;color:#536578;line-height:1.45;font-variant-numeric:tabular-nums}
 #modal.stock-ticket .desk-sell-limit[data-short="true"]{color:#98332c}
-@media screen and (max-width:420px){
- #modal.stock-ticket .desk-sell-child{grid-column:1/-1}
+#modal.stock-ticket .desk-sell-quantity input[aria-invalid="true"]{border-color:#b6382d}
+#modal.stock-ticket .desk-sell-quantity input[type="number"]{max-width:none}
+@media screen and (max-width:979px){
+ #modal.stock-ticket .desk-sell-child,#modal.stock-ticket .desk-sell-quantity{grid-column:1/-1}
 }
 .stock-partial-badge{display:inline-block;border:1px solid #e9b9ba;background:#fff3f2;color:#98332c;padding:1px 6px;border-radius:3px;font-size:12px;white-space:nowrap}
 #modal.stock-ticket .stock-handoff{order:1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 10px;max-width:100%}
@@ -1931,8 +1933,16 @@ body:has(#ix-minimized-window:not([hidden])) .toast { bottom:78px; }
 #modal[data-info] .info-account .data-table{width:100%;white-space:nowrap;min-width:max-content;font-variant-numeric:tabular-nums}
 #modal[data-info] .info-account input{width:72px;min-height:27px;text-align:right}
 #modal[data-info] .info-account .table-wrap{margin:3px 0}
-#modal[data-info] .info-phrase{display:flex;align-items:flex-start;gap:8px}
-#modal[data-info] .info-phrase pre{flex:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#modal[data-info] .phrase-footer{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-top:6px}
+#modal[data-info] .info-phrase .mx-op-copy-text{line-height:1.6;font-variant-numeric:tabular-nums}
+#modal[data-info] .phrase-footer{color:#526578;font-size:12px}
+#modal[data-info] .phrase-footer .btn{margin-left:auto}
+@media screen {
+ #modal[data-instruction] .ix-side [data-ix-copy-preview]{max-height:clamp(240px,49vh,440px);line-height:1.45;padding:7px 0;overflow:auto;scrollbar-gutter:stable}
+}
+
+@media print{#modal[data-info] .phrase-footer{display:none}}
+#modal[data-info] #mx-info-phrase{margin:0;white-space:normal;overflow-wrap:anywhere}
 #modal[data-info] .info-action-hint{padding:4px 14px;margin:0;color:#8a4a1b;background:#fff9ee;font-size:12px}
 #modal[data-info] #ix-footer-actions{display:flex;flex-wrap:wrap;gap:6px}
 #modal[data-info] .info-cancel:not(:disabled){color:#a33b37}
@@ -2219,6 +2229,45 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
     </section>
     <section class="record-section">
       <h2>原型变动记录</h2>
+  <details class="change-entry" id="requirement-b002-c07">
+   <summary>2026-12-21 · B-002-C07 · 行权指令每日从 001 编号</summary>
+   <div class="change-entry-body">
+    <table class="change-table"><tbody>
+      <tr><th scope="row">所属迭代</th><td>B-002 · 跨业务客户行权</td></tr>
+      <tr><th scope="row">来源与原因</th><td>评审明确：用序号识别当天第几笔孖展行权，不能用母订单或子单尾号代替。</td></tr>
+      <tr><th scope="row">编号规则</th><td>首次保存成功才取号。同一天的孖展行权指令按保存顺序从 001 递增，次日重新从 001 开始。改单、撤单、驳回和跨日办理保留原日期及序号，不回收旧号。</td></tr>
+      <tr><th scope="row">关联页面</th><td>指令及行权信息的索引、列表、弹窗和导出沿用指令日期与序号。内部话术带序号，客户版不带。跨日查单仍按完整指令号关联。</td></tr>
+      <tr><th scope="row">核对方法</th><td>演示工具 → 跨日编号。昨天第一笔和今天第一笔均为 001，今天第二笔为 002。输入 001 查询，可按日期打开各自的指令。</td></tr>
+    </tbody></table>
+    <p class="record-note"><a href="../20261117混合交易台/交易台-需求变更记录.md#requirement-b002-c07">原型变动记录</a> · <button class="prd-jump" type="button" data-prd-to="prd-section-1" aria-haspopup="dialog">指令 PRD</button> · <button class="prd-jump" type="button" data-prd-to="prd-section-3-1" aria-haspopup="dialog">行权信息 PRD</button></p>
+   </div>
+  </details>
+  <details class="change-entry" id="requirement-b002-c06">
+   <summary>2026-12-21 · B-002-C06 · 行权指令与成交话术</summary>
+   <div class="change-entry-body">
+    <table class="change-table"><tbody>
+      <tr><th scope="row">所属迭代</th><td>B-002 · 跨业务客户行权</td></tr>
+      <tr><th scope="row">来源与原因</th><td>按评审提供的三张截图统一交接内容，让客服、财务和交易员能直接复制所需版本。</td></tr>
+      <tr><th scope="row">行权指令</th><td>保留客户、财务、冲冲三版。客户版用于确认，财务版注明确认情况，冲冲版列出保证金、已追保金额、认购费（含续期）、合计支付及客户、群和券商。删除正股和期权两种渠道话术，保留原分配和执行流程。</td></tr>
+      <tr><th scope="row">行权信息</th><td>仅保留一句可复制的成交话术，列明标的、本次行权名本、客户期末价和结算金额。推送前显示预计金额，成功后显示实际金额。未确认、修改后未重新确认、撤单或驳回时不可复制。</td></tr>
+      <tr><th scope="row">核对方法</th><td>演示工具 → 话术示例。行权指令可切换三版，冲冲版合计支付为 1,312,000 元。行权信息无版本切换，复制内容与展示的一句话一致。</td></tr>
+    </tbody></table>
+    <p class="record-note"><a href="../20261117混合交易台/交易台-需求变更记录.md#requirement-b002-c06">原型变动记录</a> · <button class="prd-jump" type="button" data-prd-to="prd-section-1-1" aria-haspopup="dialog">指令 PRD</button> · <button class="prd-jump" type="button" data-prd-to="prd-section-3-2" aria-haspopup="dialog">行权信息 PRD</button></p>
+   </div>
+  </details>
+      <details class="change-entry" id="requirement-b002-c05">
+        <summary>2026-12-17 · B-002-C05 · 用户确认 · 强平补单成交后自动扣减失败股数</summary>
+        <div class="change-entry-body">
+          <table class="change-table"><tbody>
+            <tr><th scope="row">所属迭代</th><td>B-002 · 跨业务客户行权</td></tr>
+            <tr><th scope="row">来源与原因</th><td>强平委托连续被拒后，交易员已在线下或通过手动 FIX 补卖。风控消息需要反映还没卖出的失败余量。</td></tr>
+            <tr><th scope="row">风控消息</th><td>人工补单保存成功或手动 FIX 成交后，按实际补卖股数增加已强平股数，并等量扣减对应失败股数。归零后红色分段消失，原拒单记录保留。</td></tr>
+            <tr><th scope="row">孖展交易台</th><td>成交按原强平任务和持仓子单匹配并去重。在途 FIX 只占用可补卖数量。各子单全部卖足且本批 FIX 全部终态后，自动推送一次行权信息。</td></tr>
+            <tr><th scope="row">本次范围</th><td>沿用原系统人工补单和 FIX 委托入口。本次仅更新 PRD 和变动记录，未改业务页面，未联调实际成交回报。</td></tr>
+          </tbody></table>
+          <p class="record-note"><a href="../20261117混合交易台/交易台-需求变更记录.md#requirement-b002-c05">原型变动记录</a> · <a href="../20261202孖展续期/孖展续期-交互原型.html#requirement-b002-c05">风控原型</a> · <a href="../20261204孖展行权/孖展订单行权_PRD.md">行权 PRD · 2.1</a></p>
+        </div>
+      </details>
       <details class="change-entry" id="requirement-b002-c02">
         <summary>2026-12-09 · B-002-C02 · 用户确认 · 孖展总名义本金统一及行权扣减</summary>
         <div class="change-entry-body">
@@ -2244,11 +2293,11 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 </div>
 </main>
 <dialog id="prd-reader" aria-labelledby="prd-reader-title">
-<header class="prd-reader-head"><div><h2 id="prd-reader-title">孖展订单行权 · 完整 PRD</h2><p>开发评审稿 · 2026-12-09</p></div><button type="button" class="btn prd-close" id="prd-close" autofocus>关闭 PRD</button></header>
+<header class="prd-reader-head"><div><h2 id="prd-reader-title">孖展订单行权 · 完整 PRD</h2><p>开发评审稿 · 更新于 2026-12-24</p></div><button type="button" class="btn prd-close" id="prd-close" autofocus>关闭 PRD</button></header>
 <div class="prd-reader-grid">
 <nav class="prd-toc" id="prd-toc" aria-label="PRD 章节目录"><p>目录</p><ul><li><button class="prd-toc-major" type="button" data-prd-to="prd-overview">需求概览</button></li><li><button class="prd-toc-major" type="button" data-prd-to="prd-handoff">跨角色流程的逐步交接表</button><ul><li><button class="prd-toc-minor" type="button" data-prd-to="prd-handoff-intake">1–3｜建单、客户确认与保存分配</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-handoff-channels">4–5｜下发分流、执行与回报</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-handoff-settlement">6–8｜财务结算、订单回写与结果查询</button></li></ul></li><li><button class="prd-toc-major" type="button" data-prd-to="prd-section-1">1. 孖展订单行权指令</button><ul><li><button class="prd-toc-minor" type="button" data-prd-to="prd-instruction-fields">列表字段</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-instruction-list">索引、查询和导出</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-1-1">1.1 指令弹窗与交接文案</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-1-2">1.2 关联订单核对</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-1-3">1.3 三步工作流</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-1-4">1.4 财务分配后的办理路径</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-1-5">1.5 改单、撤单与驳回</button></li></ul></li><li><button class="prd-toc-major" type="button" data-prd-to="prd-section-2">2. 孖展交易台</button></li><li><button class="prd-toc-major" type="button" data-prd-to="prd-section-3">3. 孖展订单行权信息</button><ul><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-3-1">3.1 列表与状态索引</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-3-2">3.2 行权信息弹窗</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-3-3">3.3 对冲子单与办理操作</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-3-4">3.4 客户结算公式</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-3-5">3.5 总名义本金扣减与金额拆分</button></li></ul></li><li><button class="prd-toc-major" type="button" data-prd-to="prd-section-4">4. 孖展订单</button><ul><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-4-1">4.1 期权订单回查</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-section-4-2">4.2 变更记录：按客户子单记录拆单</button></li></ul></li><li><button class="prd-toc-major" type="button" data-prd-to="prd-section-5">5. 验收场景</button><ul><li><button class="prd-toc-minor" type="button" data-prd-to="prd-open-items">本期边界与待确认项</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-force-exercise">强平交接</button></li><li><button class="prd-toc-minor" type="button" data-prd-to="prd-references">参考依据</button></li></ul></li></ul></nav>
 <div class="prd-compact-toc"><label for="prd-section">章节目录</label><select id="prd-section"><option value="prd-overview">需求概览</option><option value="prd-handoff">跨角色流程的逐步交接表</option><option value="prd-handoff-intake">　1–3｜建单、客户确认与保存分配</option><option value="prd-handoff-channels">　4–5｜下发分流、执行与回报</option><option value="prd-handoff-settlement">　6–8｜财务结算、订单回写与结果查询</option><option value="prd-section-1">1. 孖展订单行权指令</option><option value="prd-instruction-fields">　列表字段</option><option value="prd-instruction-list">　索引、查询和导出</option><option value="prd-section-1-1">　1.1 指令弹窗与交接文案</option><option value="prd-section-1-2">　1.2 关联订单核对</option><option value="prd-section-1-3">　1.3 三步工作流</option><option value="prd-section-1-4">　1.4 财务分配后的办理路径</option><option value="prd-section-1-5">　1.5 改单、撤单与驳回</option><option value="prd-section-2">2. 孖展交易台</option><option value="prd-section-3">3. 孖展订单行权信息</option><option value="prd-section-3-1">　3.1 列表与状态索引</option><option value="prd-section-3-2">　3.2 行权信息弹窗</option><option value="prd-section-3-3">　3.3 对冲子单与办理操作</option><option value="prd-section-3-4">　3.4 客户结算公式</option><option value="prd-section-3-5">　3.5 总名义本金扣减与金额拆分</option><option value="prd-section-4">4. 孖展订单</option><option value="prd-section-4-1">　4.1 期权订单回查</option><option value="prd-section-4-2">　4.2 变更记录：按客户子单记录拆单</option><option value="prd-section-5">5. 验收场景</option><option value="prd-open-items">　本期边界与待确认项</option><option value="prd-force-exercise">　强平交接</option><option value="prd-references">　参考依据</option></select></div>
-<div class="prd-scroll" id="prd-scroll" role="region" aria-label="完整 PRD 正文"><article class="prd-doc" data-prd-sha256="bb5a761ea4d4154d51c40583b1529719a12ed9f035bc1e9a811ddb90863684d1">
+<div class="prd-scroll" id="prd-scroll" role="region" aria-label="完整 PRD 正文"><article class="prd-doc" data-prd-sha256="3be31a6a91fb2dd48e12c747bdedd3e43300dcf7803ac241cafc3f5af39f2b9c">
 <h1 id="prd-overview" tabindex="-1">孖展订单行权 PRD</h1>
 
 <p>2026-12-09 · 开发评审稿</p>
@@ -2316,7 +2365,7 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 <td>1. 保存申请</td>
 <td>客服 · 孖展订单 → 母单「行权」</td>
 <td>填写申请行权名本和成交要求，保存指令</td>
-<td>生成行权指令号，占用母单在途名本并重算可用名本，保存母单关联、申请名本和成交要求；客服在「孖展订单行权指令」查看「待处理」</td>
+<td>生成行权指令号并分配当日序号，占用母单在途名本并重算可用名本，保存母单关联、申请名本和成交要求；客服在「孖展订单行权指令」查看「待处理」</td>
 <td>保存成功；只打开或关闭未保存弹窗不建单</td>
 <td>沿用母单行权入口；新增孖展行权指令，保存才建单</td>
 </tr>
@@ -2388,10 +2437,10 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 <tr>
 <td>5A.1 登记实际成交</td>
 <td>孖展交易员 · 交易台「行权卖出」</td>
-<td>选择卖出持仓子单，核对带出的券商账户及可卖股数后做 FIX 委托或人工补单</td>
+<td>选择卖出持仓子单，核对账户和可卖股数。FIX 委托核对系统建议数量后提交；人工补单按实际成交填写</td>
 <td>「交易明细」带子单编号，「订单数据」按子单汇总实际成交</td>
 <td>FIX 收到成交回报或人工补单保存后生成或更新该子单的成交行</td>
-<td>增加持仓子单选择和可卖股数校验</td>
+<td>按子单带出委托数量并校验可卖股数</td>
 </tr>
 <tr>
 <td>5A.2 保存子单订单数据</td>
@@ -2495,8 +2544,12 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 </thead>
 <tbody>
 <tr>
+<td>当日序号、指令日期</td>
+<td>按北京时间，以首次保存成功的日期和顺序编号。不同客户、母单和经办人共用当天的序列：001、002、003……次日首笔重新从 001 开始。至少三位，超过 999 继续递增。未保存、保存失败不占号；改单、跨日继续办理、撤单和驳回均保留原号，不回收。重复提交同一申请不重复取号。</td>
+</tr>
+<tr>
 <td>行权指令号、母订单编号</td>
-<td>指令号标识本次申请，母订单编号标识来源。同一母单再次发起行权时，按各自的指令号分别查询。</td>
+<td>完整指令号唯一标识本次申请，母订单编号标识来源。指令、行权信息的索引、列表、详情和导出均沿用首次保存的日期与序号。指令号筛选框也支持输入序号。同号跨日时按日期区分，关联、勾选和导出仍以完整指令号为准。</td>
 </tr>
 <tr>
 <td>客户姓名、群编号、标的名称、标的代码</td>
@@ -2537,7 +2590,7 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 </tr>
 <tr>
 <td>打开指令／操作日志</td>
-<td>点卡片、行权指令号或「查看指令」，均打开该笔指令的实际步骤。卡片显示指令号、客户及群、标的名称及代码和状态。「操作日志」直接打开该行的只读日志，与弹窗中的日志共用记录和顺序（字段见第 1.1 节）。关闭返回时保留原查询、状态和勾选。</td>
+<td>点卡片、当日序号、行权指令号或「查看指令」，均打开该笔指令的实际步骤。卡片显示当日序号、指令日期、客户及群、标的名称及代码和状态。「操作日志」直接打开该行的只读日志，与弹窗中的日志共用记录和顺序（字段见第 1.1 节）。关闭返回时保留原查询、状态和勾选。</td>
 </tr>
 <tr>
 <td>刷新</td>
@@ -2567,7 +2620,7 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 <tbody>
 <tr>
 <td>指令摘要与来源</td>
-<td>摘要依次展示「行权指令号、标的名称、标的代码、投资者分成、周期、本次行权名本、客户姓名、群编号及管理员」。首次保存前行权指令号显示「新申请」，保存后显示实际编号。摘要下列明来源孖展母单号与当前申请名本。本次行权名本在拟单时随输入实时更新，查看时读取该指令保存的申请名本。摘要与来源在各步骤均可见。</td>
+<td>摘要依次展示「行权指令号、当日序号、指令日期、标的名称、标的代码、投资者分成、周期、本次行权名本、客户姓名、群编号及管理员」。首次保存前行权指令号显示「新申请」，保存后显示实际编号。摘要下列明来源孖展母单号与当前申请名本。本次行权名本在拟单时随输入实时更新，查看时读取该指令保存的申请名本。摘要与来源在各步骤均可见。</td>
 </tr>
 <tr>
 <td>孖展母单条款</td>
@@ -2582,16 +2635,20 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 <td>点击版本标签预览，点击「复制指令」复制所选版本。拟单中只能预览，保存后按下列角色复制。财务修改已保存分配期间，须先保存或取消修改才能复制内部版本；已撤单或已驳回的指令仅供查看。</td>
 </tr>
 <tr>
+<td>三版共用字段</td>
+<td>按建仓日期、标的名称、标的代码、方向、投资者分成比例、周期、到期日、名义本金、期初价格、回本股价、行权指令排列。名义本金取本次申请的整万元数，行权指令取成交要求。合约字段按申请时的母单记录展示，回本股价沿用订单值。日期为年/月/日，分成比例保留两位小数，价格保留四位。</td>
+</tr>
+<tr>
 <td>客户版</td>
-<td>用于客服和客户线下确认。展示母单编号、建仓日期、标的、期初价格、到期日、客户申请名本、成交要求及客户／群，不含渠道分配、执行账号及内部核对信息。填单可实时预览，保存后由客服复制。客户确认后，客户版保留确认当时的申请与成交要求。改单后的当前执行要求、回执及历史另行展示，不改写这份确认记录。</td>
+<td>客服复制。标题为「行权指令」，末行「请确认行权指令」。不带内部编号、客户群、费用和券商资料。客户确认后保留当时的申请与成交要求；后续改单不改写确认记录。</td>
 </tr>
 <tr>
 <td>财务版</td>
-<td>由财务复制，用于内部核对客户已保存的行权申请和成交要求。已保存渠道分配时，可一并核对分配；未分配和明确无对冲分开表达。</td>
+<td>标题为「孖展行权指令」加当日序号，如「孖展行权指令001」。以当前生效的成交要求交接。未登记确认时显示「待客户确认」；客服登记后，财务可复制以「客户已确认，请行权」结尾的指令。</td>
 </tr>
 <tr>
-<td>渠道版</td>
-<td>财务及对应渠道交易员可复制本渠道版本。文案列来源指令、母单、标的、本渠道分配名本及当前生效的成交要求；财务交接时不要求提供执行账户、卖出股数或期权子单。只有正股或期权分配时只提供对应版本；混合分配时两个版本独立；尚未分配或明确无对冲时不生成渠道版。</td>
+<td>冲冲版</td>
+<td>财务和交易员可复制。标题和成交要求与财务版一致，另列申请时母单的初始保证金、已追保金额、认购费（含续期）及前三项合计支付金额，按元显示，千分位分隔。末尾列客户姓名、群编号及管理员、接单券商。缺失项显示「—」，不得当成零加总。三版均不随对冲分配切换，不再单列正股、期权渠道话术。</td>
 </tr>
 <tr>
 <td>单据记录</td>
@@ -2659,7 +2716,7 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 </div>
 <h3 id="prd-section-1-3" tabindex="-1">1.3 三步工作流</h3>
 
-<p>顶部固定显示「客户申请 → 客户确认 → 行权分配」。首次保存前为第 1 步「客户申请」，显示「新申请」，关闭不建单。客服点「保存指令」成功后生成指令号，原弹窗显示「待处理」，并进入第 2 步「客户确认」，关闭后返回指令列表。打开已有指令时定位到实际步骤，已完成步骤可只读回看，未到达步骤不可进入。下发后打开指令默认显示第 3 步的已保存分配明细。切换步骤、复制文案、打开核对窗口都不推进状态。</p>
+<p>顶部固定显示「客户申请 → 客户确认 → 行权分配」。首次保存前为第 1 步「客户申请」，显示「新申请」，关闭不建单。客服点「保存指令」成功后生成指令号和当日序号，原弹窗显示「待处理」，并进入第 2 步「客户确认」，关闭后返回指令列表。打开已有指令时定位到实际步骤，已完成步骤可只读回看，未到达步骤不可进入。下发后打开指令默认显示第 3 步的已保存分配明细。切换步骤、复制文案、打开核对窗口都不推进状态。</p>
 <div class="prd-table" role="region" aria-label="1.3三步工作流表格" tabindex="0"><table>
 <thead>
 <tr>
@@ -2834,12 +2891,32 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 <td>FIX 委托和人工补单都选择本指令关联、未到期的同标的正股孖展子单。下拉显示子单编号、券商及账户简称，选定后自动带出只读上手账户。多个子单共用账户时仍分别选择，只有一个可卖子单时可默认选中。</td>
 </tr>
 <tr>
-<td>可卖股数</td>
-<td>在委托数量、成交股数下显示所选子单当前可卖数量。按该子单持仓可用量扣除尚未回写的已成交股数及在途余量，撤单仅释放未成交余量。数量须为正整数且不超过该子单可卖量。未选子单、余额缺失或余额不足时拦截并提示。</td>
+<td>子单可卖股数</td>
+<td>只看所选子单。以该子单的可用股数为准，扣除尚未反映在余额中的已成交股数和在途委托未成交股数，最低为 0。同一账户的其他子单不共用可卖量。</td>
 </tr>
 <tr>
-<td>委托交易与人工补单</td>
-<td>FIX 与人工补单均把成交归到选定的子单，FIX 回报沿用原委托的子单。正常时可按所选子单可卖量带入剩余理论股数，向下取整，交易员可调整。总名义本金不足或理论股数缺失时委托数量留空。改动已提交的委托时，先撤未成交余量，再按仍需卖出的净股数重新委托。</td>
+<td>任务剩余理论卖出股数</td>
+<td><strong>剩余理论卖出股数 = 任务理论股数 − 本任务累计已成交股数 − 本任务在途 FIX 未成交股数</strong>。汇总本任务所有子单的 FIX 成交和人工补单，结果向下取整，最低为 0。切换子单不重算任务原始理论股数。</td>
+</tr>
+<tr>
+<td>FIX 委托数量</td>
+<td>首次选中或切换持仓子单时，<strong>默认委托数量 = 任务剩余理论卖出股数与所选子单可卖股数中的较小值</strong>。不按持仓比例拆分，不乘对冲率，也不自动向其他子单下单。数量下方同时提示「本单可卖 10,000 股 · 剩余理论卖出 20,000 股」。</td>
+</tr>
+<tr>
+<td>修改与提交</td>
+<td>交易员可手改，允许高于剩余理论股数。未换子单时保留手填值，切换时按新子单重新带入。提交时重新核对：必须已选子单，股数为正整数且不超过该子单当前可卖股数。可卖股数为 0 或无法核实时，数量留空并拦截提交。</td>
+</tr>
+<tr>
+<td>不自动填数的情况</td>
+<td>未选子单、任务剩余理论股数为 0、理论股数缺失、总名义本金不足或无法核实时，委托数量留空。已选子单且可卖量明确大于 0 时，交易员可核对后手填。</td>
+</tr>
+<tr>
+<td>成交、撤单和重下</td>
+<td>上一笔 FIX 未终态时不能再次提交 FIX。成交回报沿用原委托的子单；每次成交从在途余量转入已成交，不重复扣减。要改已提交的数量，先撤剩余委托；撤单成功只释放未成交股数，重新委托时按最新余额计算。</td>
+</tr>
+<tr>
+<td>人工补单</td>
+<td>选择持仓子单后带出账户，并在成交股数下显示本单可卖股数。成交股数不预填，由交易员按实际成交填写，保存时同样校验子单和可卖股数。只在保存成功后计入成交。</td>
 </tr>
 <tr>
 <td>实际成交</td>
@@ -2867,7 +2944,45 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 </tr>
 </tbody>
 </table></div>
-<p><strong>正股推送条件。</strong> 无在途 FIX 和待回执改单，各成交子单已按最新成交保存。成交与分配等额也可推送；是否只满足一部分由交易员判断，不按名本差额自动判定。零成交时可明确确认「不卖出并推送」。</p>
+<p><strong>普通行权卖出示例</strong>　任务理论卖出 20,000 股。A 可卖 30,000 股，B 可卖 10,000 股，由交易员选择先卖哪张。</p>
+<div class="prd-table" role="region" tabindex="0" aria-label="子单委托数量示例"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th style="text-align:right">本任务剩余理论卖出</th>
+<th style="text-align:right">选中子单可卖</th>
+<th style="text-align:right">默认委托数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次选 A，未提交</td>
+<td style="text-align:right">20,000 股</td>
+<td style="text-align:right">30,000 股</td>
+<td style="text-align:right">20,000 股</td>
+</tr>
+<tr>
+<td>改选 B，尚未提交</td>
+<td style="text-align:right">20,000 股</td>
+<td style="text-align:right">10,000 股</td>
+<td style="text-align:right">10,000 股</td>
+</tr>
+<tr>
+<td>B 委托 10,000 股并全部成交，再选 A</td>
+<td style="text-align:right">10,000 股</td>
+<td style="text-align:right">30,000 股</td>
+<td style="text-align:right">10,000 股</td>
+</tr>
+<tr>
+<td>若 B 只成交 4,000 股，撤掉余下 6,000 股后改选 A</td>
+<td style="text-align:right">16,000 股</td>
+<td style="text-align:right">30,000 股</td>
+<td style="text-align:right">16,000 股</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>强平交易指令</strong>　人工补单和手动 FIX 成交均计入原强平任务。失败股数和自动推送规则见「补充 · 强平交接」。</p>
+<p><strong>普通行权的正股推送条件</strong>　 无在途 FIX 和待回执改单，各成交子单已按最新成交保存。成交与分配等额也可推送；是否只满足一部分由交易员判断，不按名本差额自动判定。零成交时可明确确认「不卖出并推送」。</p>
 <p>成交缺少子单归属、子单未保存、成交更新后未重存、仍有在途 FIX 或待回执改单时，提示并拦截，处理后可重试。</p></div><aside aria-label="操作截图"><figure class="exercise-prd-figure"><figcaption>订单数据：逐子单填写本次平仓名本和确认均价，可点击参考值填入</figcaption><button type="button" aria-label="查看大图：订单数据中的正股成交回报" aria-haspopup="dialog"><img src="data:image/webp;base64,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" width="1393" height="293" alt="" decoding="async"><span aria-hidden="true">查看大图 ↗</span></button></figure></aside></div>
 <h2 id="prd-section-3" tabindex="-1">3. 孖展订单行权信息：财务确认客户结果</h2>
 <h3 id="prd-section-3-1" tabindex="-1">3.1 列表与状态索引</h3>
@@ -2883,15 +2998,15 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 <tbody>
 <tr>
 <td>独立筛选</td>
-<td>客户姓名、群编号、标的名称、标的代码、来源指令号和母单编号独立输入；日期区间筛选<strong>行权信息生成日期</strong>，含起止日期。非空条件共同生效，点击「查询」或按回车才应用，成功后保留当前状态并清空勾选；「重置」清空查询及勾选，状态回到「全部」。起始日期晚于结束日期时提示修正，保留编辑值、已生效查询及勾选。</td>
+<td>客户姓名、群编号、标的名称、标的代码、来源指令号和母单编号独立输入，来源指令号也支持按当日序号查询；日期区间筛选<strong>行权信息生成日期</strong>，含起止日期。非空条件共同生效，点击「查询」或按回车才应用，成功后保留当前状态并清空勾选；「重置」清空查询及勾选，状态回到「全部」。起始日期晚于结束日期时提示修正，保留编辑值、已生效查询及勾选。</td>
 </tr>
 <tr>
 <td>状态索引</td>
-<td>初始选中「全部」，索引卡片展开。各状态数量按已生效的查询条件统计。切换状态同时筛选卡片和表格，清空勾选；收起索引只隐藏卡片。点卡片、来源指令号或「办理／查看详情」均打开该笔行权信息弹窗；关闭保留当前查询、状态和勾选。</td>
+<td>初始选中「全部」，索引卡片展开。各状态数量按已生效的查询条件统计。切换状态同时筛选卡片和表格，清空勾选；收起索引只隐藏卡片。点卡片、指令序号、来源指令号或「办理／查看详情」均打开该笔行权信息弹窗；关闭保留当前查询、状态和勾选。</td>
 </tr>
 <tr>
 <td>列表与导出</td>
-<td>展示来源指令号、母单编号、客户姓名、群编号、标的名称／代码、生成时间、申请名本、最终行权名本、实际结算、对冲渠道和处理状态。名本与金额列单位为万元；未确认结果显示「—」。「正股未卖出」「仅部分满足」是渠道标记，不替代处理状态。「导出行权信息」生成 Excel：有勾选时导出所选，否则导出当前查询与状态共同匹配的全部记录。导出失败保留勾选，可直接重试。</td>
+<td>展示来源指令的序号、指令日期、完整指令号、母单编号、客户姓名、群编号、标的名称／代码、生成时间、申请名本、最终行权名本、实际结算、对冲渠道和处理状态。名本与金额列单位为万元；未确认结果显示「—」。「正股未卖出」「仅部分满足」是渠道标记，不替代处理状态。「导出行权信息」生成 Excel：有勾选时导出所选，否则导出当前查询与状态共同匹配的全部记录。导出失败保留勾选，可直接重试。</td>
 </tr>
 <tr>
 <td>刷新与空态</td>
@@ -2949,8 +3064,16 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 <td>输入有效后实时预览本次行权结果子单的实际结算金额；展开可核对保证金分摊、亏损、收益及剩余保证金。结算金额及百分比显示两位小数。计算按第 3.4 节，四项拆分金额的精度见第 3.5 节。未推送时为预览，推送后显示本次已保存的结果。</td>
 </tr>
 <tr>
-<td>当前股价及进度、成交话术</td>
-<td>有行情时列当前股价、涨跌幅、涨跌停和日内高低，缺失显示「—」。进度显示交易员回传、财务确认及最终推送等实际操作记录。确认有效的客户结算后可以复制话术，仅包含客户侧行权资料；推送前的话术不写为已完成结算。</td>
+<td>当前股价及进度</td>
+<td>有行情时列当前股价、涨跌幅、涨跌停和日内高低，缺失显示「—」。进度显示交易员回传、财务确认及最终推送等实际操作记录。</td>
+</tr>
+<tr>
+<td>成交话术</td>
+<td>仅显示一句话，不分版本。例如「腾讯控股（00700）本次行权60万元，期末价20.0000，预计结算金额为66,000.00元。」名本取本次行权值，期末价取客户期末价。结算金额按第 3.4 节计算，以元为单位保留两位小数。负数保留负号，在同一句中注明需补足的金额。</td>
+</tr>
+<tr>
+<td>成交话术复制</td>
+<td>未确认或修改后尚未重新确认时仅预览。确认后可复制预计结算金额，推送成功后显示实际结算金额。撤单或驳回后不可复制。复制仅取该句正文，不改变流程状态。</td>
 </tr>
 </tbody>
 </table></div></div><aside aria-label="操作截图"><figure class="exercise-prd-figure"><figcaption>客户期末价录入后，可展开查看分摊与损益</figcaption><button type="button" aria-label="查看大图：结算预览显示实际结算金额及分摊、亏损和收益明细" aria-haspopup="dialog"><img src="data:image/webp;base64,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" width="480" height="294" alt="" decoding="async"><span aria-hidden="true">查看大图 ↗</span></button></figure></aside></div>
@@ -3177,8 +3300,16 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 <td>完整摘要及来源置于三步进度之前，新建显示「新申请」，输入名本时摘要同步。逐步查看母单条款的展开与收起，重新打开时默认展开。核对桌面双栏、两张参考表并排独立横滚、窄屏单栏，以及滚动后当前角色和步骤的操作仍可在页脚办理。切换四种成交要求，按各自方式校验和保存。未保存关闭不建指令。客服复制客户版不改变状态，代客登记线下确认后财务才可分配和下发。</td>
 </tr>
 <tr>
-<td>A8 交接文案按分配显示</td>
-<td>点击版本标签查看并复制所选文案。客户版没有内部安排，财务版能区分未分配和明确无对冲。仅正股、仅期权各显示自己的渠道版，混合时两个版本互不串用分配，无对冲时没有渠道版。首次打开弹窗时改单记录收起、操作日志展开，两者可分别切换。</td>
+<td>A8 行权指令三版话术</td>
+<td>无论如何分配，均只有客户、财务、冲冲三个版本。核对客户版无内部编号、群及券商，已确认的财务版以「客户已确认，请行权」结尾。冲冲版示例：400,000 元初始保证金、800,000 元追保、112,000 元认购费（含续期），合计 1,312,000 元。核对剪贴板与所选版本一致。改单记录默认收起、操作日志默认展开，两者可分别切换。</td>
+</tr>
+<tr>
+<td>A8a 每日序号</td>
+<td>同日两笔不同母单依次取 001、002，首笔撤单不回收，下一笔为 003。次日首笔为 001。回看旧指令或其行权信息时日期和序号均不变，能分别打开、导出两天的 001。</td>
+</tr>
+<tr>
+<td>A8b 行权信息话术</td>
+<td>申请 100 万、实际行权 60 万时，指令仍保留申请金额。行权信息只显示一句成交话术，取 60 万及客户期末价，不带申请金额、内部序号或券商信息。修改后不能复制旧金额；重新确认、推送后分别检查预计和实际金额。</td>
 </tr>
 <tr>
 <td>A9 关联订单核对</td>
@@ -3231,6 +3362,18 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 <tr>
 <td>A21 卖出选子单与成交更新</td>
 <td>FIX 与人工补单都先选持仓子单，账户自动带出，超可卖量时拦截。部分成交后撤单只释放该子单未成交余量。FIX 与人工成交按子单汇总，新增成交只要求重存该子单。</td>
+</tr>
+<tr>
+<td>A21a 切换子单</td>
+<td>理论卖出 20,000 股，A 可卖 30,000 股，B 可卖 10,000 股。选 A 带出 20,000，手改为 22,000 可提交。未提交改选 B 时改带 10,000，手填 10,001 拦截。B 成交 10,000 后选 A，只带出 10,000。</td>
+</tr>
+<tr>
+<td>A21b 部分成交与撤单</td>
+<td>B 委托 10,000 股，成交 4,000 股，另 6,000 股在途。任务剩余理论卖出 10,000 股，B 可卖 0 股，不可重复下 FIX。撤单成功后任务余量为 16,000 股，B 可卖 6,000 股。选 B 带出 6,000，选 A 带出 16,000。</td>
+</tr>
+<tr>
+<td>A21c 手填与空值</td>
+<td>未选子单时不带数量。选中后手填值不因改限价被覆盖。剩余理论股数为 0 时委托数量留空。人工补单不预填成交股数，录入小数、零或超可卖量均拦截。</td>
 </tr>
 <tr>
 <td>A22 结果预览</td>
@@ -3346,16 +3489,26 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 </table></div>
 
 <h2 id="prd-force-exercise" tabindex="-1">补充 · 强平交接</h2>
-<p>顶部演示场景可查看全部成交、FIX 未终态、盘中重试到上限、收盘部分成交和财务留仓。示例不连接真实行情、券商 FIX 或风控服务。</p>
+<p>顶部演示场景可查看全部成交、FIX 未终态、盘中重试到上限、收盘部分成交和财务留仓。强平补单沿用原系统入口，本原型仅说明补单规则，不连接真实行情、券商 FIX 或风控服务。</p>
 <ul><li><b>风控 → 行权指令：</b>各渠道均无成交且无在途 FIX 时，自动撤销原行权，释放在途名本后重新计算可用名本。原行权已有成交时，保留该行权及其在途名本，核对成交归属和可卖股数后，按剩余可用名本继续强平，无需等原行权结算。还有在途 FIX 或委托状态不明时先人工核对。若需撤 FIX 委托，只撤未成交余量，收到终态回报并核对最终成交和可卖股数后，再下发对应持仓的强平卖单。例如母单总名义本金 500 万元、已行权名本为 0，原行权占用 200 万元且已有成交，强平按剩余 300 万元办理。风控生成的指令标记「强平」，推送交易台后显示「已确认已推送」；客户确认人和时间留空。</li>
 <li><b>交易台 → 行权信息：</b>系统按每张持仓子单下达的应强平股数核对实际成交。每张子单的目标股数都已成交，且本批所有 FIX 均已终态，交易台才自动推送一次行权信息。重挂沿用原目标，重复回报只计一次；撤单股数、失败股数不计成交。即使任务合计已达标，也须逐张核对。存在未终态 FIX 时，自动、人工推送都要等待。交易员可通知财务关停，没有交易员手动停止入口。</li>
-<li><b>盘中达到重试上限：</b>对应委托停止重挂，未成交余量记为失败，留在交易台人工处理。例：目标 10 万股，成交 4 万股、失败 6 万股，成交进度为 40%，不自动生成行权信息。</li>
+<li><b>盘中达到重试上限</b>　停止重挂，未成交余量记为失败，留在交易台处理。交易员可在原强平指令下补卖，系统按有效成交更新风控进度。具体规则见下表。</li>
 <li><b>收盘只完成部分强平：</b>例如母单可用名本原为 100 万元，本次强平目标 100 万元，当日实平 40 万元。系统不自动回传。等本批 FIX 全部终态，孖展交易员核对股数及实平名本，在交易台手动推送这 40 万元的行权信息。财务确认并推送孖展订单，生成一张 40 万元的行权子单，本笔强平办结。母单释放本笔占用的 100 万元，累计已行权增加 40 万元，在途归零，可用名本为 60 万元。次日开盘，风控按母单当时的可用名本、有效股价及抛单条件重新判断；满足条件才发起新的强平，不满足则不发单。已办结的指令不再执行。</li>
 <li><b>财务主动留仓：</b>财务关停后，等 FIX 全部终态，由人工核对并交接留仓结果。即使实卖 0 股也可按原子单全量总名义本金结算，余股由公司承接，结清后退出轮询。做 T 只改变持仓股数。行权结算扣减原子单本金，母单总名义本金保持开仓值。</li>
 <li><b>行权信息 → 孖展订单：</b>财务人工填写客户期末价、确认并推送；穿仓保留负数，客户负责补足，财务跟进。券商最晚回报时间待确认。</li></ul>
+<h3 id="prd-force-cover" tabindex="-1">达到拒单上限后的补卖</h3>
+<div class="prd-table" role="region" aria-label="强平补单及自动推送规则" tabindex="0"><table><thead><tr><th scope="col">环节</th><th scope="col">原强平任务的处理规则</th></tr></thead><tbody>
+<tr><td>交易员补卖</td><td>交易员沿用原强平指令的「人工补单」和「FIX 委托」。系统按原强平交易指令编号、持仓子单编号和对应的上手单关联成交。做 T、普通行权、其他子单或其他批次的卖出均不抵扣。无法确定归属时，保留原记录，按数据待核对处理。</td></tr>
+<tr><td>更新强平进度</td><td>人工补单在实际成交记录保存成功时计入。手动 FIX 按每次新增成交计入，仅提交委托不扣减。部分成交后撤单或拒单，未成交部分仍计在原失败股数内，不重复增加。每次新增有效成交同步增加已强平股数、扣减相应失败股数，不扩大原目标。</td></tr>
+<tr><td>防止重复卖出</td><td>手动 FIX 在途未成交股数仍计入失败股数，但占用可补卖数量。可补卖股数取该子单当前可卖股数与本笔失败股数扣除对应在途余量后余额的较小值，最低为 0。沿用原委托终态后再下下一笔的规则。撤单或拒单终态仅释放未成交余量。</td></tr>
+<tr><td>更正和去重</td><td>同一笔成交通过人工补单和 FIX 回报重复到达时只计一次。成交更正或作废后，按有效成交重算已强平股数、失败股数和成交进度。交易台保留原拒单和补卖记录。</td></tr>
+<tr><td>自动推送行权信息</td><td>每张持仓子单的有效成交股数都达到本批各自的应强平股数，且本批全部 FIX 委托均已终态，交易台才自动推送一次行权信息。系统成交和补卖成交合并核对。失败股数归零、重试次数用完或收盘均不能单独触发推送。已推送的任务不重复推送，孖展订单仍由财务确认后手动推送。</td></tr>
+</tbody></table></div>
+<p><strong>补卖示例</strong>　应强平 100,000 股，系统成交 40,000 股后连续拒单达到上限，失败 60,000 股。人工补录成交 20,000 股后，失败余量为 40,000 股。手动 FIX 委托 40,000 股，此时可补卖 0 股。成交 30,000 股后还剩 10,000 股失败。若余量撤单成功，可再补卖 10,000 股。若余量全部成交，等待本批 FIX 全部终态后自动推送一次。</p>
+<p><strong>验收要点</strong>　同一笔成交补录后又收到 FIX 回报，已强平和失败股数均不得重复变动。补录成交由 20,000 股更正为 15,000 股时，失败股数由 40,000 股恢复至 45,000 股。其他任务的成交不影响本笔。</p>
 <p><strong>验收示例。</strong>两张子单分别应卖 12,500 股和 37,500 股。两张均足额成交且本批 FIX 全部终态时，列表出现一条待处理行权信息，日志记为系统自动推送；重复收到同一回报，行权信息仍只有一条。收盘部分成交时，人工推送前列表无该笔信息，推送后可查逐子单成交及操作人。自动或人工推送行权信息均不直接结算母单。</p>
 <h3 id="prd-references" tabindex="-1">参考依据</h3>
-<p>依据：已评审的需求简报、B-002-C02 孖展本金修订、后续确认的母单在途名本规则，以及当前行权原型、现有交易台与续期变更记录页面。其他业务沿用各自的推送规则。</p>
+<p>依据：行权卖出委托数量评审结论、B-002-C07 当日序号、B-002-C06 行权话术、已评审的需求简报、B-002-C05 强平补单规则、B-002-C02 孖展本金修订、后续确认的母单在途名本规则，以及当前行权原型、现有交易台与续期变更记录页面。其他业务沿用各自的推送规则。</p>
 </article></div>
 </div>
 </dialog>
@@ -3430,7 +3583,7 @@ function instructionStatus(record){
  return instructionStatusByStage[record.stage];
 }
 const instructionColumns={
- id:'行权指令号',mother:'母订单编号',customer:'客户姓名',group:'群编号',stockName:'标的名称',stockCode:'标的代码',
+ dailyNo:'当日序号',instructionDay:'指令日期',id:'行权指令号',mother:'母订单编号',customer:'客户姓名',group:'群编号',stockName:'标的名称',stockCode:'标的代码',
  nominal:'申请行权名本（万元）',requirement:'成交要求',confirmed:'客户确认时间',route:'分配渠道',status:'状态'
 };
 const instructionFilters=['customer','group','stockName','stockCode','id','mother'];
@@ -3445,11 +3598,11 @@ function instructionListData(root){
   const o=record.order;
   const [code,...name]=String(o.stock||'').trim().split(/\s+/);
   const state=instructionStatus(record);
-  const cells={id:record.instructionId,mother:o.id,customer:o.client||'',group:o.group||o.account||'',
+  const cells={dailyNo:record.dailyNo,instructionDay:record.instructionDay,id:record.instructionId,mother:o.id,customer:o.client||'',group:o.group||o.account||'',
    stockName:o.stockName||name.join(' '),stockCode:o.stockCode||code,nominal:record.req,requirement:record.requirement||'',
    confirmed:record.confirmedAt||'',route:instructionAllocated(record)?modes[record.mode]||'':'',status:instructionStatusLabels[state]};
   return {record,state,cells};
- }).filter(({cells})=>terms.every(([key,value])=>normalize(cells[key]).includes(value)));
+ }).filter(({cells})=>terms.every(([key,value])=>(key==='id'&&cells.dailyNo===value)||normalize(cells[key]).includes(value)));
  const visible=ixList.stage?records.filter(({state})=>state===ixList.stage):records;
  return {records,visible};
 }
@@ -3466,7 +3619,7 @@ function renderInstruction(root){
  const tabs=Object.entries({'':'全部',...instructionStatusLabels}).map(([key,label])=>
   '<button type="button" data-action="ix-list-status" data-id="'+h(key)+'" aria-pressed="'+(key===ixList.stage)+'">'+h(label)+' <span>'+count(key)+'</span></button>').join('');
  const cards=visible.map(({record,cells:c})=>'<button type="button" class="ix-index-card" data-action="instruction-number" data-id="'+h(c.id)+'"'+
-  (ixList.opened===c.id?' aria-current="true"':'')+'><span class="ix-card-top"><strong>#'+h(c.id)+'</strong><b>'+h(c.stockName)+'</b> <small>'+h(c.stockCode)+'</small></span>'+
+  (ixList.opened===c.id?' aria-current="true"':'')+'><span class="ix-card-top"><strong title="'+h(c.id)+'">'+h(dailyLabel(record))+'</strong><b>'+h(c.stockName)+'</b> <small>'+h(c.stockCode)+'</small></span>'+
   '<span class="ix-card-bottom"><span>'+h(c.customer)+' / '+h(c.group)+'</span><span>'+forceTag(record)+instructionBadge(record)+'</span>'+'</span></button>').join('');
  const empty=(records.length||ixList.stage||Object.values(ixList.applied).some(Boolean))?'未找到匹配的行权指令。':'暂无行权指令。请从孖展订单发起行权。';
  const rows=visible.map(({record,cells})=>{
@@ -3479,15 +3632,15 @@ function renderInstruction(root){
    if(!record.force)action.push(controlButtons(record));
   }
   return mxOrderRow(['<input type="checkbox" data-ix-select="'+h(id)+'" aria-label="选择 '+h(id)+'"'+(ixList.selected.has(id)?' checked':'')+'>',
-   kindLink(id,'instruction-number',id)+forceTag(record),h(cells.mother),h(cells.customer),h(cells.group),h(cells.stockName),h(cells.stockCode),
+   kindLink(cells.dailyNo,'instruction-number',id)+forceTag(record),h(cells.instructionDay),kindLink(id,'instruction-number',id),h(cells.mother),h(cells.customer),h(cells.group),h(cells.stockName),h(cells.stockCode),
    m(cells.nominal),h(cells.requirement||'—'),h(cells.confirmed||'—'),h(cells.route||'—'),instructionBadge(record),'<div class="toolbar">'+action.join(' ')+'</div>']);
  }).join('');
  const filters=instructionFilters.map(key=>'<label><span>'+instructionColumns[key]+'</span><input type="search" name="'+key+
-  '" value="'+h(ixList.draft[key]||'')+'" placeholder="全部" autocomplete="off"></label>').join('');
+  '" value="'+h(ixList.draft[key]||'')+'" placeholder="'+(key==='id'?'指令号或序号':'全部')+'" autocomplete="off"></label>').join('');
  const header='<input type="checkbox" id="ix-select-all" aria-label="全选当前结果"'+(visible.length?'':' disabled')+'>';
  const table='<div class="table-wrap" role="region" tabindex="0" aria-label="行权指令列表"><table class="data-table"><thead><tr><th scope="col">'+header+'</th>'+
   [...Object.values(instructionColumns),'操作'].map(label=>'<th scope="col">'+h(label)+'</th>').join('')+'</tr></thead><tbody>'+
-  (rows||'<tr><td colspan="13" class="muted">'+empty+'</td></tr>')+'</tbody></table></div>';
+  (rows||'<tr><td colspan="'+(Object.keys(instructionColumns).length+2)+'" class="muted">'+empty+'</td></tr>')+'</tbody></table></div>';
  return '<section class="ix-list" aria-label="孖展订单行权指令"><h2 class="section-title">孖展订单行权指令</h2>'+
   '<section class="ix-index" aria-label="指令索引"><div class="ix-index-head"><div><strong>指令索引</strong><small>当前查询 · '+records.length+' 条</small></div>'+
   '<nav class="ix-index-tabs" aria-label="按指令状态筛选">'+tabs+'</nav>'+deskButton(ixList.collapsed?'▾':'▴','ix-list-collapse','','btn ix-collapse',
@@ -3751,7 +3904,7 @@ function infoState(x){
  return x.settlementSaved?'saved':'pending';
 }
 const infoStatusLabels={pending:'待处理',saved:'已确认未推送',done:'已确认已推送',cancelled:'已撤单',rejected:'已驳回'};
-const infoColumns={id:'来源指令号',mother:'母单编号',customer:'客户姓名',group:'群编号',stockName:'标的名称',stockCode:'标的代码',at:'行权信息生成时间',requested:'申请名本（万元）',final:'最终行权名本（万元）',settled:'实际结算（万元）',channel:'对冲渠道',status:'处理状态'};
+const infoColumns={dailyNo:'指令序号',instructionDay:'指令日期',id:'来源指令号',mother:'母单编号',customer:'客户姓名',group:'群编号',stockName:'标的名称',stockCode:'标的代码',at:'行权信息生成时间',requested:'申请名本（万元）',final:'最终行权名本（万元）',settled:'实际结算（万元）',channel:'对冲渠道',status:'处理状态'};
 const infoFields=['customer','group','stockName','stockCode','id','mother'];
 function newInfoList(){return {draft:{},applied:{},stage:'',selected:new Set(),collapsed:false};}
 let infoList=newInfoList();
@@ -3764,9 +3917,9 @@ function infoListData(root){
   const o=x.order,[code,...name]=String(o.stock||'').trim().split(/\s+/),state=infoState(x);
   const r=x.stage==='done'?x.settlement:x.savedPreview;
   const notes=[stockNoSaleReported(x)?'正股未卖出':'',x.stockOutcome==='partial'?'仅部分满足':''].filter(Boolean);
-  return {x,state,notes,cells:{id:x.instructionId,mother:o.id,customer:o.client,group:o.group||o.account,stockName:o.stockName||name.join(' '),stockCode:o.stockCode||code,
+  return {x,state,notes,cells:{dailyNo:x.dailyNo,instructionDay:x.instructionDay,id:x.instructionId,mother:o.id,customer:o.client,group:o.group||o.account,stockName:o.stockName||name.join(' '),stockCode:o.stockCode||code,
    at:x.infoAt||'',requested:x.req,final:x.final,settled:r?.settled??null,channel:modes[x.mode],status:infoStatusLabels[state]}};
- }).filter(({cells:c})=>terms.every(([k,v])=>norm(c[k]).includes(v))&&(!q.from||c.at.slice(0,10)>=q.from)&&(!q.to||!!c.at&&c.at.slice(0,10)<=q.to));
+ }).filter(({cells:c})=>terms.every(([k,v])=>(k==='id'&&c.dailyNo===v)||norm(c[k]).includes(v))&&(!q.from||c.at.slice(0,10)>=q.from)&&(!q.to||!!c.at&&c.at.slice(0,10)<=q.to));
  return {records,visible:records.filter(row=>!infoList.stage||row.state===infoList.stage)};
 }
 function infoBadge(state){return '<span class="ix-status-badge" data-stage="'+h({pending:'info',saved:'allocated'}[state]||state)+'">'+h(infoStatusLabels[state])+'</span>';}
@@ -3774,12 +3927,12 @@ function renderInfoList(root){
  const {records,visible}=infoListData(root),matching=new Set(visible.map(({cells})=>cells.id));
  infoList.selected=new Set([...infoList.selected].filter(id=>matching.has(id)));
  const tabs=Object.entries({'':'全部',...infoStatusLabels}).map(([k,label])=>deskButton(h(label)+' <span>'+(k?records.filter(row=>row.state===k).length:records.length)+'</span>','info-list-status',k,'','aria-pressed="'+(k===infoList.stage)+'"')).join('');
- const cards=visible.map(({x,cells:c,state})=>'<button class="ix-index-card" type="button" data-action="info-number" data-id="'+h(c.id)+'"><span class="ix-card-top"><strong>'+h(c.id)+'</strong><b>'+h(c.stockName)+'</b> <small>'+h(c.stockCode)+'</small></span><span class="ix-card-bottom"><span>'+h([c.customer,c.group].filter(Boolean).join(' / '))+'</span><span>'+forceTag(x)+infoBadge(state)+'</span></span></button>').join('');
- const filter=infoFields.map(k=>'<label><span>'+h(infoColumns[k])+'</span><input name="'+k+'" type="search" value="'+h(infoList.draft[k]||'')+'"></label>').join('');
+ const cards=visible.map(({x,cells:c,state})=>'<button class="ix-index-card" type="button" data-action="info-number" data-id="'+h(c.id)+'"><span class="ix-card-top"><strong title="'+h(c.id)+'">'+h(dailyLabel(x))+'</strong><b>'+h(c.stockName)+'</b> <small>'+h(c.stockCode)+'</small></span><span class="ix-card-bottom"><span>'+h([c.customer,c.group].filter(Boolean).join(' / '))+'</span><span>'+forceTag(x)+infoBadge(state)+'</span></span></button>').join('');
+ const filter=infoFields.map(k=>'<label><span>'+h(infoColumns[k])+'</span><input name="'+k+'" type="search" placeholder="'+(k==='id'?'指令号或序号':'全部')+'" value="'+h(infoList.draft[k]||'')+'"></label>').join('');
  const dates=[['from','生成日期起'],['to','生成日期止']].map(([k,label])=>'<label><span>'+label+'</span><input name="'+k+'" type="date" value="'+h(infoList.draft[k]||'')+'"></label>').join('');
  const empty=infoList.stage||Object.values(infoList.applied).some(Boolean)?'未找到匹配的行权信息。':'暂无行权信息。';
  const rows=visible.map(({x,state,cells:c,notes})=>'<tr><td><input type="checkbox" data-info-select="'+h(c.id)+'" aria-label="勾选 '+h(c.id)+'"></td>'+Object.keys(infoColumns).map(k=>'<td'+(['requested','final','settled'].includes(k)?' class="amount-cell"':'')+'>'+(
-   k==='id'?kindLink(c.id,'info-number',c.id)+forceTag(x):k==='status'?infoBadge(state):k==='channel'?h(c.channel||'—')+notes.map(note=>' <span class="tag">'+h(note)+'</span>').join(''):
+   k==='dailyNo'?kindLink(c.dailyNo,'info-number',c.id)+forceTag(x):k==='id'?kindLink(c.id,'info-number',c.id):k==='status'?infoBadge(state):k==='channel'?h(c.channel||'—')+notes.map(note=>' <span class="tag">'+h(note)+'</span>').join(''):
    k==='settled'?mxRenewalOrderNumeric(c[k], n => settlementDecimal.format(n)):
    ['requested','final'].includes(k)?(finite(c[k])?h(m(c[k])):'—'):h(c[k]||'—'))+'</td>').join('')+
    '<td>'+deskButton(x.stage==='info'&&x===root&&role==='finance'?'办理':'查看详情','info-number',c.id)+'</td></tr>').join('');
@@ -3830,10 +3983,14 @@ function deskProgressValue(x){
  const shares=deskTheoreticalShares(x);
  return shares>0?x.fillShares*100/shares:null;
 }
-function deskSuggestedQuantity(x){
+function deskRemainingShares(x){
  const theory=deskTheoreticalShares(x);
- if(deskHoldingShortfall(x)||deskHoldingActive(x)==null||theory==null)return '';
- return Math.floor(Math.max(0,theory-x.fillShares-x.pending))||'';
+ return theory==null?null:Math.floor(Math.max(0,theory-x.fillShares-x.pending));
+}
+function deskSuggestedQuantity(x,available){
+ const remaining=deskRemainingShares(x);
+ if(!(available>0&&remaining>0)||deskHoldingShortfall(x)||deskHoldingActive(x)==null)return '';
+ return Math.min(remaining,available);
 }
 function deskHoldingShortfall(x){
  const active=deskHoldingActive(x);
@@ -4002,10 +4159,9 @@ function deskBoundStocks(x){
 }
 function deskSellableShares(x,id){
  const before=deskBoundStocks(x).find(c=>c.id===id);
- const live=x.order.children.find(c=>c.id===id&&c.position&&c.type==='stock'&&
-  mxRenewalOrderExpiry(c.expired)==='否');
+ const live=x.stage==='done'?before:eligibleLinks(x,x.sourceChildId,false).find(c=>c.id===id&&c.position&&c.type==='stock');
  if(!before?.account||live?.account!==before.account||!validNotional(before.shares,0)||!validNotional(live?.shares,0))return null;
- const balance=live.availableShares??live.shares;
+ const balance='availableShares' in live?live.availableShares:live.shares;
  if(!validNotional(balance,0))return null;
  const filled=x.fills.filter(f=>f.childId===id).reduce((sum,f)=>sum+f.shares,0);
  const reserved=x.fixOrders.filter(o=>o.childId===id).reduce((sum,o)=>sum+o.open,0);
@@ -4021,7 +4177,7 @@ function deskSellChildField(x,name,trading){
 }
 function deskQuantityField(name,label,attrs=''){
  const hint=name+'-sell-limit';
- return '<label class="field"><span>'+label+'</span><input name="'+name+'" type="number" min="1" step="1" inputmode="numeric" aria-describedby="'+hint+'" '+attrs+'>'+
+ return '<label class="field desk-sell-quantity"><span>'+label+'</span><input name="'+name+'" type="number" min="1" step="1" inputmode="numeric" aria-describedby="'+hint+'" '+attrs+'>'+
   '<small id="'+hint+'" class="desk-sell-limit" aria-live="polite">请先选择持仓子单</small></label>';
 }
 function deskManualForm(x,trading){
@@ -4230,7 +4386,7 @@ function showDeskTicket(x){
  const [code,...name]=x.order.stock.split(' '),stockName=name.join(' ');
  const progress=deskProgressValue(x),theory=deskTheoreticalShares(x);
  const info=deskSection('', '<div class="form-grid desk-task-summary">'+[
-  ['订单编号',x.instructionId],['标的名称',stockName],['标的代码',code],['本渠道承接的客户行权名本（万元）',m(x.plan)],
+  ['订单编号',x.instructionId],['标的名称',stockName],['标的代码',code],['正股行权名本（万元）',m(x.plan)],
   ['对冲未完量（股）',m(x.pending)],['理论股数（股）',theory==null?'未提供':m(theory)]
  ].map(([label,value])=>deskField('',label,value,'readonly')).join('')+'</div>');
  const context='<div class="order-context"><div><strong>'+h(stockName+' '+code)+'</strong><p>'+
@@ -4241,7 +4397,6 @@ function showDeskTicket(x){
  const locked=trading?'':' disabled';
  const orderForm='<div id="stock-order-form"><div class="form-grid">'+
   '<label class="field"><span>交易方向</span><select aria-label="交易方向"'+locked+'><option>卖出</option></select></label>'+
-  deskField('hedgeRatio','对冲率（%）',100,'type="number" min="0.01" step="0.01"'+locked)+
   deskSellChildField(x,'deskChild',trading)+deskField('deskAccount','上手账户','','readonly placeholder="按子单带出"')+
   deskQuantityField('quantity','委托数量（股）',locked)+
   '<label class="field"><span>订单类型</span><select name="orderType"'+locked+'><option>市价</option><option>限价</option></select></label>'+
@@ -4261,8 +4416,8 @@ function showDeskTicket(x){
    .map(([label,qty,amount])=>'<tr><td>'+label+'</td><td class="numeric">'+m(qty)+'</td><td class="numeric">'+amount+'</td></tr>').join('')+
   '</tbody></table></div>');
  const facts=deskExecutionFacts(x,trading);
- const work='<div class="order-layout"><div>'+info+deskStockCommands(x,trading)+deskSection('委托交易',orderForm)+
-  '</div><div>'+customer+hedge+manual+totals+'</div></div>';
+ const work='<div class="order-layout"><div>'+deskStockCommands(x,trading)+deskSection('委托交易',orderForm)+info+
+  '</div><div>'+hedge+manual+customer+totals+'</div></div>';
  const arrows='<span class="stock-scroll-tools" hidden>'+
   deskButton('‹','desk-detail-scroll','-1','icon-button','aria-label="交易明细向左滚动"')+
   deskButton('›','desk-detail-scroll','1','icon-button','aria-label="交易明细向右滚动"')+'</span>';
@@ -4397,7 +4552,7 @@ function instructionMotherData(x){
  const initial=o.initial, extra=o.extra;
  const stockName=match?.[2]||o.stock, stockCode=o.code||match?.[1];
  const share=o.share==null?'—':m(o.share*100)+'%';
- const beforeAmount=[x.instructionId?'行权指令 #'+x.instructionId:'行权指令 · 新申请',stockName,stockCode,'投资者分成 '+share,o.cycle].filter(Boolean);
+ const beforeAmount=['行权指令 '+dailyLabel(x),stockName,stockCode,'投资者分成 '+share,o.cycle].filter(Boolean);
  const afterAmount=[o.client,group,group?o.manager:null].filter(Boolean);
  const data=[
   ['建仓日期',o.date||'—'],['股票名称',match?.[2]||o.stock],['股票代码',o.code||match?.[1]||'—'],
@@ -4431,34 +4586,55 @@ function instructionFields(x,editable,preset){
   '<div class="ix-mode-box"><div class="ix-choices" aria-label="成交要求类型">'+Object.entries(instructionMethods).map(([id,label])=>'<span class="ix-static-choice'+(id===type?' selected':'')+'">'+h(label)+'</span>').join('')+'</div><p class="ix-deal-readonly">'+h(x.requirement||'—')+'</p></div>';
  return instructionPanel('客户行权要求','<div class="ix-form-grid"><div>'+left+'</div><div><span class="ix-form-label">成交要求</span>'+detail+instructionQuote(x.order)+'</div></div>');
 }
-function instructionVariants(x){
- const assigned=instructionAllocated(x);
- return {customer:x.confirmedAt&&(x.confirmedReq!==x.req||x.confirmedRequirement!==x.requirement)?'客户版本（确认时）':'客户版本',finance:'财务版本',...(assigned&&stockMode(x.mode)?{stock:'正股渠道'}:{}),...(assigned&&optionMode(x.mode)?{option:'期权渠道'}:{})};
+function instructionVariants(){return {customer:'客户版本',finance:'财务版本',chong:'冲冲版本'};}
+const phrasePrice=v=>finite(v)?Number(v).toFixed(4):'—';
+const phrasePercent=v=>finite(v)?(100*Number(v)).toFixed(2)+'%':'—';
+const phraseDate=v=>v?String(v).slice(0,10).replaceAll('-','/'):'—';
+const phraseNotional=n=>validNotional(n)?m(n)+'万元':'待填写';
+function phraseMoney(n,showCents=false){
+ if(!finite(n))return '—';
+ return (Number(n)*10000).toLocaleString('zh-CN',{minimumFractionDigits:showCents?2:0,maximumFractionDigits:2})+'元';
+}
+function phraseStock(o){
+ const [code,...name]=String(o.stock||'').trim().split(/\s+/);
+ return [o.stockName||name.join(' ')||o.stock||'—',o.stockCode||o.code||code||'—'];
+}
+function chongDetails(o){
+ const brokers=[...new Set((o.children||[]).filter(c=>c.position&&mxRenewalOrderExpiry(c.expired)==='否').map(c=>c.broker||c.hedgeBroker||c.hedgeLinks?.find(l=>l.id===c.hedgeChildId)?.broker).filter(Boolean))];
+ const group=o.group||/^客户群\s*(.+)$/.exec(o.account||'')?.[1];
+ return ['客户姓名：'+(o.client||'—'),'群编号：'+([group,o.manager].filter(Boolean).join(' ')||'—'),'接单券商：'+(brokers.join('、')||'—')];
 }
 function instructionCopyText(x,variant,live){
- const confirmed=variant==='customer'&&x.confirmedAt&&!live;
- const o=x.order, req=confirmed?(x.confirmedReq??x.req):(live?.raw??x.req);
- const requirement=confirmed?(x.confirmedRequirement||x.requirement):(live?.requirement??x.requirement);
- const amt=finite(req)&&+req>0?w(req):'待填写';
- const deal=requirement||'待填写';
- const base=['母单编号：'+o.id,'建仓日期：'+(o.date||'—'),'标的：'+o.stock,'期初价格：'+m(o.start),'到期日：'+(o.expiry||'—')];
- const request=['申请行权名本：'+amt,'成交要求：'+deal];
- if(variant==='customer'){
-  const group=o.group||/^客户群\s*(.+)$/.exec(o.account||'')?.[1]||'—';
-  return ['孖展订单行权指令',...base,...request,'客户姓名：'+(o.client||'—'),'群编号：'+group,'',stopped(x)?instructionWorkflowState(x).label:x.confirmedAt?'客户已确认':'请确认行权指令'].join('\n');
- }
- if(variant==='finance'){
-  const plans=instructionAllocated(x)?[
-   '对冲安排：'+modes[x.mode],
-   ...(stockMode(x.mode)?['孖展对冲名本：'+w(x.plan)]:[]),
-   ...(optionMode(x.mode)?['期权对冲名本：'+w(x.optPlan)]:[])
-  ]:['对冲安排：尚未分配'];
-  return ['孖展订单行权指令 · 财务',...base,...request,'客户确认：'+(x.confirmedAt||'未登记'),...plans].join('\n');
- }
- const stock=variant==='stock';
- return [stock?'正股行权卖出指令':'期权渠道行权指令','来源指令：'+(x.instructionId||'—'),'母单编号：'+o.id,'标的：'+o.stock,
-  stock?'本渠道承接的客户行权名本：'+w(x.plan):'期权计划名本：'+w(x.optPlan),
-  '成交要求：'+deal].join('\n');
+ const o=x.appliedOrder||x.order,[name,code]=phraseStock(o);
+ const customer=variant==='customer',request=live?.raw??(customer&&x.confirmedAt?x.confirmedReq:null)??x.req;
+ const deal=live?live.requirement:customer&&x.confirmedAt?(x.confirmedRequirement||x.requirement):x.requirement;
+ const lines=[customer?'行权指令':'孖展行权指令'+(x.dailyNo||'（待保存）'),
+  '建仓日期：'+phraseDate(o.date),'标的名称：'+name,'标的代码：'+code,'方向：'+(o.direction||'—'),
+  '投资者分成比例：'+phrasePercent(o.share),'周期：'+(o.cycle||'—'),'到期日：'+phraseDate(o.expiry),
+  '名义本金：'+phraseNotional(request),'期初价格：'+phrasePrice(o.start),'回本股价：'+phrasePrice(o.breakEven)];
+ if(variant!=='chong')lines.push('');
+ lines.push('行权指令：'+(deal||'待填写'),'');
+ if(variant==='chong'){
+  const children=activeMarginChildren(o);
+  const fees=children.flatMap(c=>[c.subscriptionAmount,c.renewalAmount]);
+  const paidFees=fees.length&&fees.every(finite)?fees.reduce((sum,v)=>sum+amountCents(v),0)/1000000:null;
+  const amounts=[o.initial,o.extra,paidFees];
+  const total=amounts.every(finite)?amounts.reduce((sum,n)=>sum+Number(n),0):null;
+  lines.push('初始保证金：'+phraseMoney(o.initial),'已追保金额：'+phraseMoney(o.extra),
+   '认购费（含续期）：'+phraseMoney(paidFees),'合计支付：'+phraseMoney(total),'',...chongDetails(o));
+ }else if(customer)lines.push(x.force?'风控强平，无需客户确认':'请确认行权指令');
+ else lines.push(x.force?'风控强平，无需客户确认':x.confirmedAt?'客户已确认，请行权':'待客户确认');
+ if(stopped(x)){if(variant!=='chong')lines.pop();lines.push(instructionWorkflowState(x).label);}
+ return lines.join('\n');
+}
+function instructionCopyGate(x,variant){
+ if(stopped(x))return '指令已终止';
+ if(x.force&&variant==='customer')return '强平无需客户确认';
+ if(!x.instructionId)return '请先保存指令';
+ const allowed=variant==='customer'?role==='service':variant==='finance'?role==='finance':['finance','trader','optionTrader'].includes(role);
+ if(!allowed)return '当前角色不可复制'+instructionVariants()[variant]+'指令';
+ if(variant==='finance'&&!x.force&&!x.confirmedAt)return '待客服登记客户确认';
+ return '';
 }
 function instructionChanges(x){
  return (x.history||[]).filter(y=>['修改行权指令','提交改单','改单回执'].includes(y.label));
@@ -4481,7 +4657,7 @@ function renderInstructionSide(x){
  const logBody=instructionLogBody(logs);
  return '<aside class="ix-side" aria-label="指令文案与记录">'+
   (x.amendments?.length?'<p class="ix-change-state">最近改单：'+h(x.amendments.at(-1).summary)+' · '+h(({pending:'待交易台回执',accepted:'已生效',failed:'未生效',void:'指令已终止'})[x.amendments.at(-1).status])+'</p>':'')+
-  '<header class="ix-handoff-heading"><h3>交接指令</h3></header>'+
+  '<header class="ix-handoff-heading"><h3>指令话术</h3></header>'+
   '<div class="ix-variants" role="tablist" aria-label="指令版本">'+tabs+'</div>'+panels+
   '<div class="ix-copy-row"><span class="ix-copy-status" id="ix-copy-status" role="status" hidden></span><button type="button" class="btn ix-copy" data-action="instruction-copy">复制指令</button></div>'+
   '<div class="ix-side-records"><details class="ix-record"><summary>改单记录 <span>（'+changes.length+'）</span></summary>'+
@@ -4502,7 +4678,7 @@ function selectInstructionVariant(task,button){
   panel.hidden=!selected;
   if(selected)panel.querySelector('[data-ix-copy-preview]').id='instruction-copy-text';
  });
- $('ix-copy-status').hidden=true;
+ $('ix-copy-status').hidden=true;$('ix-copy-status').textContent='';
  refreshInstructionPreview(task);
 }
 function instructionRelations(x){
@@ -4685,14 +4861,13 @@ function refreshInstructionPreview(task){
   $('ix-average-description').textContent=live.requirement||'请选择均价时段';
  }
  $('instruction-copy-text').textContent=instructionCopyText(x,variant,live);
- // Customer communication follows the saved instruction; finance and channel copies are for their handlers.
- const permitted=variant==='customer'?role==='service':variant==='finance'?role==='finance':(role==='finance'||role===(variant==='stock'?'trader':'optionTrader'));
  const copy=f.querySelector('[data-action="instruction-copy"]');
  const editingPlan=role==='finance'&&variant!=='customer'&&task.editAllocation&&x.stage==='allocated';
- copy.disabled=stopped(x)||!permitted||editable||!x.instructionId||editingPlan;
- const label=instructionVariants(x)[variant];
+ const reason=editable?'请先保存指令':editingPlan?'修改分配中，保存或取消修改后可复制':instructionCopyGate(x,variant);
+ copy.disabled=!!reason;
+ const label=instructionVariants()[variant];
  copy.setAttribute('aria-label','复制'+label+'指令');
- copy.title=stopped(x)?'指令已终止':editable||!x.instructionId?'请先保存指令':editingPlan?'修改分配中，保存或取消修改后可复制':!permitted?'当前角色不可复制'+label+'指令':'复制'+label+'指令';
+ copy.title=reason||'复制'+label+'指令';
  const copyStatus=$('ix-copy-status');
  if(copy.disabled){copyStatus.textContent=copy.title;copyStatus.hidden=false;}
  else if(!copyStatus.textContent||!copyStatus.textContent.endsWith('已复制。')){copyStatus.textContent='';copyStatus.hidden=true;}
@@ -4713,7 +4888,7 @@ function openInstructionDialog(x,editable=false,preset=null,handler=null,request
   switchInstructionWorkflowView(task,view);
   if(editable)instructionMethodFields(task,x.priceType||'market');
   $('modal-cancel').textContent=editable?'取消':'关闭';
-  if(canAllocate(task))selectInstructionVariant(task,modal.querySelector('[data-action="instruction-variant"][data-id="finance"]'));
+  if(!task.editable)selectInstructionVariant(task,modal.querySelector('[data-action="instruction-variant"][data-id="'+(role==='finance'?'finance':role==='service'?'customer':'chong')+'"]'));
   else refreshInstructionPreview(task);
  });
 }
@@ -4776,9 +4951,8 @@ function changeInstructionBroker(task,id){
  $('ix-broker-orders').innerHTML=renderExerciseRelationBody(o,o.relations,'broker',source);
  $('ix-related-preview').hidden=true;
 }
-async function copyInstructionText(text,message,selectable){
+async function copyInstructionText(text,message,selectable,status=$('ix-copy-status')){
  if(!text)return;
- const status=$('ix-copy-status');
  const temp=document.createElement('textarea');
  temp.value=text;temp.readOnly=true;temp.style.cssText='position:fixed;top:0;left:-200vw';
  modal.append(temp);
@@ -4790,7 +4964,7 @@ async function copyInstructionText(text,message,selectable){
  if(!copied&&navigator.clipboard?.writeText){
   try{await navigator.clipboard.writeText(text);copied=true;}catch{}
  }
- if(!status?.isConnected)return;
+ if(!status?.isConnected||selectable&&selectable.textContent!==text)return;
  if(!copied&&selectable){const range=document.createRange();range.selectNodeContents(selectable);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);}
  status.hidden=false;
  status.textContent=copied?message:selectable?'无法自动复制，请手动复制选中的文案。':'无法自动复制，请在改单记录中手动选取文本。';
@@ -4961,10 +5135,29 @@ function mxTimeline(x){
  if(!entries.length)return '<p class="mx-op-note">暂无操作记录</p>';
  return '<ol class="mx-op-timeline" aria-label="操作进度">'+entries.map(y=>'<li><strong>'+h(y.label)+'</strong><span>'+h(y.at)+' · '+h(y.role)+'</span></li>').join('')+'</ol>';
 }
-function mxInfoPhrases(x){
- const o=x.order;
- return ['孖展订单行权','母单编号：'+o.id,'标的：'+o.stock,'最终行权名本：'+w(x.final),'客户期末价格：'+mxNum(x.end),
-  x.stage==='done'?'已完成结算':'结算信息已确认'].join('\n');
+function infoPhrasePanel(){
+ return mxSection('成交话术',
+  '<p id="mx-info-phrase" class="mx-op-copy-text" tabindex="0"></p>'+
+  '<div class="phrase-footer"><span id="mx-phrase-status" role="status"></span>'+deskButton('复制成交话术','copy-info-phrase','','btn primary')+'</div>','info-phrase');
+}
+function refreshInfoPhrase(x,d){
+ const node=$('mx-info-phrase'),status=$('mx-phrase-status');
+ const copy=modal.querySelector('[data-action="copy-info-phrase"]');
+ const done=x.stage==='done',stale=!done&&!d.dirty&&x.infoBasis&&x.infoBasis!==infoBasisVersion(x);
+ const modified=d.dirty||!x.settlementSaved;
+ const r=done?x.settlement:modified?infoSettlementPreview(x,d.n,d.end,d.customerSplit):x.savedPreview;
+ const reason=stopped(x)?'本笔已终止，无法复制成交话术。':stale?'结算数据已变更，请重新核对并确认。':
+  !r?'请核对子单扣减名本，填写客户期末价。':'';
+ if(reason){
+  node.textContent=reason;
+ }else{
+  const [name,code]=phraseStock(x.appliedOrder||x.order);
+  const amount=phraseNotional(modified?d.n:x.final),price=phrasePrice(modified?d.end:x.end);
+  const extra=r.settled<0?'，'+(done?'':'预计')+'需补足'+phraseMoney(-r.settled,true):'';
+  node.textContent=`${name}（${code}）本次行权${amount}，期末价${price}，${done?'实际':'预计'}结算金额为${phraseMoney(r.settled,true)}${extra}。`;
+ }
+ copy.disabled=!!reason||d.dirty||!x.settlementSaved;
+ status.textContent=!reason&&copy.disabled?'确认客户结算后可复制。':'';
 }
 function mxInfoQuote(x){
  const o=x.order, quote=[['当前股价',mxNum(o.currentPrice)],['涨跌幅',finite(o.quoteChange)?m(o.quoteChange)+'%':'—'],
@@ -5061,9 +5254,8 @@ function openMarginInfo(x,draft=null){
  const quote=mxSection('当前股价及进度',mxInfoQuote(x)+mxTimeline(x));
  const channels=mxSection('对冲渠道与子单',(stockMode(x.mode)?infoStockUi(x):'')+(optionMode(x.mode)?infoOptionUi(x,editable):'')+
   (x.mode==='none'?'<p class="mx-op-note">本次无对冲渠道。</p>':''));
- const canCopy=x.settlementSaved&&!stopped(x)&&finite(x.end)&&finite(x.final);
- const phrase=mxSection('成交话术',canCopy?'<div class="info-phrase"><pre id="mx-info-phrase" class="mx-op-copy-text" tabindex="0">'+h(mxInfoPhrases(x))+'</pre>'+deskButton('复制','copy-info-phrase','','btn primary')+'</div><p id="mx-phrase-status" class="mx-op-note" role="status" hidden></p>':'<p class="mx-op-note">确认客户行权结果后可复制。</p>');
- const banner='<div class="mx-op-banner"><strong>'+h(o.stock+' · '+x.instructionId)+'</strong>'+forceTag(x)+infoBadge(infoState(x))+'</div>'+forceNotice(x);
+ const phrase=infoPhrasePanel();
+ const banner='<div class="mx-op-banner"><strong>'+h(o.stock+' · 指令 '+dailyLabel(x)+' · '+x.instructionId)+'</strong>'+forceTag(x)+infoBadge(infoState(x))+'</div>'+forceNotice(x);
  const stop=active?stopReason(x):'',gate=active?settlementGate(x):'';
  showModal('孖展订单行权信息', '<div data-info-dialog>'+banner+mxOp(main,quote+customerSplitUi(x,d,editable)+channels+phrase,{extra:'mx-info-detail'})+'</div>',editable?'确认':null,editable?()=>{
   const split=makeCustomerSplit(x,d.n,d.customerSplit),p=infoSettlementPreview(x,d.n,d.end,d.customerSplit);
@@ -5082,6 +5274,7 @@ function openMarginInfo(x,draft=null){
   $('info-calc-detail')?.toggleAttribute('open',d.details);
   preview.addEventListener('toggle',e=>{if(e.target.id==='info-calc-detail')d.details=e.target.open;},true);
   refreshCustomerSplitUi(form,x,d);
+  refreshInfoPhrase(x,d);
   if(!editable)return;
   const actions=$('ix-footer-actions');
   const disable=reason=>reason?'disabled title="'+h(reason)+'"':'';
@@ -5102,7 +5295,7 @@ function openMarginInfo(x,draft=null){
    refreshCustomerSplitUi(form,x,d);
    d.details=!!$('info-calc-detail')?.open;
    preview.innerHTML=infoPreviewView(infoSettlementPreview(x,d.n,d.end,d.customerSplit));$('info-calc-detail')?.toggleAttribute('open',d.details);
-   d.dirty=true;const push=actions.querySelector('[data-action=push-order]');push.disabled=true;push.title='请先确认本次修改。';push.setAttribute('aria-describedby',reason.id);
+   d.dirty=true;refreshInfoPhrase(x,d);const push=actions.querySelector('[data-action=push-order]');push.disabled=true;push.title='请先确认本次修改。';push.setAttribute('aria-describedby',reason.id);
    reason.textContent=['请先确认本次修改。',stop].filter(Boolean).join(' ');reason.hidden=false;
   };
   form.querySelectorAll('[name=infoEnd],[data-customer-split],[data-child-end-price]').forEach(el=>el.addEventListener('input',onInput));
@@ -5123,19 +5316,12 @@ function openMarginInfo(x,draft=null){
  if(active&&!editable)$('modal-footer-status').textContent='仅财务可确认和推送行权信息。';
  setModalReopen(()=>openMarginInfo(x,d));
 }
-async function copyInfoPhrase(){
- const node=$('mx-info-phrase'), status=$('mx-phrase-status');
+function copyInfoPhrase(){
+ const node=$('mx-info-phrase'),status=$('mx-phrase-status');
  if(!node||!status)return;
- const text=node.textContent;
- const selection=window.getSelection(), range=document.createRange();
- range.selectNodeContents(node);
- let copied=false;
- try{selection.removeAllRanges();selection.addRange(range);copied=document.execCommand('copy');}catch{}
- if(!copied&&navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);copied=true;}catch{}}
- if(copied)selection.removeAllRanges();
- if(!status.isConnected)return;
- status.textContent=copied?'成交话术已复制。':'无法自动复制，请手动复制已选中的话术。';
- status.hidden=false;
+ const section=node.closest('.info-phrase');
+ if(section.querySelector('[data-action="copy-info-phrase"]').disabled)return;
+ return copyInstructionText(node.textContent,'成交话术已复制。',node,status);
 }
 
 const $ = id => document.getElementById(id);
@@ -5149,6 +5335,9 @@ const roleName = {service:'客服',finance:'财务',trader:'孖展交易员',opt
 const modes = {stock:'仅正股',mixed:'正股＋期权',option:'仅期权',none:'无对冲'};
 const roles = {'new-exercise':'service','copy-instruction':'service','offline-confirm':'service','open-allocation':'finance',dispatch:'finance','desk-fix-receipt':'trader','desk-submit':'trader','desk-save-fill':'trader','desk-record':'trader','save-stock-child':'trader','desk-fill-reference':'trader','desk-cancel-fix':'trader','push-trade':'trader','open-option':'finance','push-order':'finance'};
 const scenarios = {
+ wording:{label:'话术示例 · 松盛股份 · 指令与成交',request:400,plan:0,mode:'none',stage:'info',book:400,initial:40,extra:80,exercised:0},
+ serial:{label:'跨日编号 · 昨日 001，今日 001、002',request:100,stage:'confirmed'},
+ 'sell-split':{label:'行权卖出 · 理论 2 万股，子单可卖 3 万 / 1 万股',request:100,plan:100,mode:'stock',stage:'trade',stockOnlyPortfolio:true},
  'force-full':{label:'强平 · 两张子单全部成交，自动推送',forceKind:'full',request:100,plan:100,mode:'stock',stage:'trade',stockOnlyPortfolio:true,exercised:0},
  'force-retry':{label:'强平 · 盘中重试到上限，待人工处理',forceKind:'retry',request:100,plan:100,mode:'stock',stage:'trade',initial:10,extra:0,exercised:0,sampleStock:{book:100,shares:100000}},
  'force-wait':{label:'强平 · FIX 未终态，不可回传',forceKind:'waiting',request:100,plan:100,mode:'stock',stage:'trade',initial:10,extra:0,exercised:0,sampleStock:{book:100,shares:100000}},
@@ -5220,12 +5409,12 @@ const pagePrd = {
       ],
       [
         "筛选区域",
-        "客户、群编号、标的名称和代码、指令号及母单号分开查询。",
+        "客户、群编号、标的名称和代码、指令号及母单号分开查询。指令号也可输入当日序号。",
         "instruction-list"
       ],
       [
         "列表与导出",
-        "每笔申请一行，可直接看操作日志，或勾选导出指令及关联记录。",
+        "每天从 001 开始，首次保存成功时编号。列表、索引与导出保留原日期和序号，跨日办理不变。",
         "instruction-list"
       ],
       [
@@ -5245,7 +5434,7 @@ const pagePrd = {
       ],
       [
         "交接文案与记录",
-        "按阶段查看客户确认和渠道交接文案，并核对操作日志及改单结果。",
+        "按角色复制客户、财务、冲冲三版指令。客户版保留确认时内容，内部版本带当日序号，冲冲版另含费用、客户和券商信息。",
         "section-1-1"
       ]
     ]
@@ -5257,6 +5446,11 @@ const pagePrd = {
       [
         "新增行权卖出任务",
         "下发后带入正股承接的客户名本，显示理论股数；总名义本金不足时提示线下核对。",
+        "section-2"
+      ],
+      [
+        "调整委托数量",
+        "首次选择或切换子单时，取本单可卖股数和任务剩余理论卖出股数中的较小值。已成交及在途 FIX 余量均需扣除。可手改，不得超过本单可卖量。",
         "section-2"
       ],
       [
@@ -5287,7 +5481,7 @@ const pagePrd = {
       ],
       [
         "列表与导出",
-        "每个来源指令一行，展示申请、最终行权、结算及对冲状态，支持刷新和 Excel 导出。",
+        "每行沿用来源指令的日期和序号。可按指令号或序号查询，跨日同号按日期区分，导出保留完整指令号。",
         "section-3-1"
       ],
       [
@@ -5307,7 +5501,7 @@ const pagePrd = {
       ],
       [
         "进度与成交话术",
-        "查看当前股价和办理进度。确认客户结算后可复制成交话术。",
+        "只展示一句成交话术，含本次实际行权名本、客户期末价与结算金额。确认后可复制预计金额，推送后改为实际金额。",
         "section-3-2"
       ]
     ]
@@ -5351,7 +5545,7 @@ const pagePrd = {
   }
 };
 function renderPagePrd(key){
- const forceSummary={instruction:['新增 · 强平来源标记','列表及指令详情标记「强平」，展示风控来源与目标名本。'],trade:['新增 · 强平交易台提示','逐子单足额成交且本批 FIX 全部终态才自动推送。盘中重试到上限留台处理；收盘部分成交由交易员核对并手动推送。'],info:['新增 · 强平回显与人工结算','财务填写客户期末价，按当日实际办理名本确认并推送。部分强平也可办结本笔，生成对应金额的行权子单。']}[key];
+ const forceSummary={instruction:['新增 · 强平来源标记','列表及指令详情标记「强平」，展示风控来源与目标名本。'],trade:['新增 · 强平交易台提示','人工补单与手动 FIX 的有效成交自动扣减原任务失败股数。逐子单足额成交且本批 FIX 全部终态才自动推送一次行权信息。收盘部分成交由交易员核对并手动推送。'],info:['新增 · 强平回显与人工结算','财务填写客户期末价，按当日实际办理名本确认并推送。部分强平也可办结本笔，生成对应金额的行权子单。']}[key];
  const data=pagePrd[key],type=data.new?'新增功能':'存量迭代',list=data.new?'页面模块':'本次改动';
  const links=(forceSummary?[[...forceSummary,'force-exercise'],...data.items]:data.items).map(([label,desc,chapter])=>'<li><button type="button" class="prd-jump" data-prd-to="prd-'+chapter+'" aria-haspopup="dialog">'+h(label)+'</button><p>'+h(desc)+'</p></li>').join('');
  document.getElementById('page-prd').innerHTML='<div class="prd-summary-head"><h2>当前页面 PRD</h2><span class="prd-type"'+(data.new?' data-new':'')+'>'+type+'</span></div><h3>'+list+' · '+h(pages[key].title)+'</h3><button type="button" class="btn prd-open" data-prd-to="prd-'+data.section+'" aria-haspopup="dialog">阅读完整 PRD <span aria-hidden="true">→</span></button><ul class="prd-summary">'+links+'</ul>';
@@ -5531,7 +5725,14 @@ function complete(msg,next=page){
  if(same)(control||$('tab-'+page)).focus({preventScroll:true});
  if(msg) feedback(msg);
 }
-function newCase(c,order,previous){
+function assignDailyNumber(x,records,day=now().slice(0,10)){
+ if(x.dailyNo)return;
+ const last=records.reduce((n,r)=>r.instructionDay===day?Math.max(n,Number(r.dailyNo)||0):n,0);
+ x.instructionDay=day;
+ x.dailyNo=String(last+1).padStart(3,'0');
+}
+function dailyLabel(x){return x.dailyNo?'#'+x.dailyNo+' · '+x.instructionDay:'新申请';}
+function newCase(c,order,previous,day){
  const path=c.stage||'new', pre=path!=='new';
  const active=allocationPositions(order);
  const d={sourceChildId:active.length===1?active[0].id:null,sc:c,order,previous,stage:path,req:pre?c.request:null,plan:pre?c.plan:0,stockBasis:null,
@@ -5539,6 +5740,7 @@ function newCase(c,order,previous){
   end:null,final:null,settlement:null,result:null,optionConfirmed:false,infoAt:path==='info'?now():null,history:[],fills:[],fixOrders:[],instructionId:pre?'EX-'+order.id+'-'+(previous.length+1):null,
   appliedOrder:pre?structuredClone(order):null,
   confirmedReq:pre?c.request:null,confirmedRequirement:pre?'市价卖出':null,confirmedAt:pre?now():null,confirmedBy:pre?'客服（演示）':null,requirement:'市价卖出',priceType:'market',priceDetail:'',broker:'',query:''};
+ if(pre)assignDailyNumber(d,previous,day);
  if(instructionAllocated(d))d.allocationHoldings=allocationHoldingsSnapshot(d,d.sourceChildId);
  if(path==='trade'&&stockMode(d.mode)){
   d.stockBasis=stockHedgeBasis(d);
@@ -5621,7 +5823,10 @@ function loadScenario(key){
  children:key==='continuous'?[]:[{id:id+'-9',expired:'否',available:c.book??200,start:20,position:true}]};
  if(order.hasActiveHedge){
   const stockChild=(seq,label,account,amounts)=>({id:id+'-'+seq,label,account,broker:'示例券商乙',hedgeBroker:account,position:true,type:'stock',expired:'否',...amounts});
-  const stocks=c.sampleStock?[stockChild(9,'B 孖展','正股账户 A',{...c.sampleStock,start:20})]:[
+  const stocks=key==='sell-split'?[
+   stockChild(8,'A 孖展','正股账户 A',{broker:'A 券商',book:150,shares:30000,start:20}),
+   stockChild(9,'B 孖展','正股账户 B',{broker:'B 券商',book:50,shares:10000,start:20})
+  ]:c.sampleStock?[stockChild(9,'B 孖展','正股账户 A',{...c.sampleStock,start:20})]:[
    stockChild(8,'B 孖展','正股账户 A',{book:50,shares:25000,start:19.8}),
    stockChild(9,'C 孖展',c.multiAccount?'正股账户 B':'正股账户 A',{book:150,shares:75000,start:20})
   ];
@@ -5639,6 +5844,12 @@ function loadScenario(key){
   }))];
  }
  if(c.forceKind)Object.assign(order,{stock:'600519 贵州茅台',start:20,client:'示例客户 · 强平',group:'F101',account:'客户群 F101'});
+ Object.assign(order,{direction:'孖展看涨',breakEven:20.8});
+ if(key==='wording')Object.assign(order,{
+  client:'高朝',account:'客户群 59',group:'59',manager:'石丹丹',stock:'301002.SZ 松盛股份',
+  date:'2026-10-14',cycle:'3个月',expiry:'2027-01-14',exerciseFrom:'2026-10-15',start:31.2287,breakEven:32.4778,demoSubscription:11.2,demoRenewal:0,
+  hasActiveHedge:true,optionMothers:{},children:[{id:id+'-9',broker:'同道投资—共赢801',hedgeBroker:'同道投资—共赢801',position:true,expired:'否',book:400,available:400,start:31.2287}]
+ });
  seedCustomerBalances(order);
   const totalBook=c.totalBook??(order.book+order.exercised);
   Object.assign(order,{totalBook,pending:0,available:totalBook-order.exercised});
@@ -5646,11 +5857,10 @@ function loadScenario(key){
  order.relations=seedExerciseRelations(order,key);
  ixList=newInstructionList();
  const previous=[];
- if(key==='index'){
+ if(key==='index'||key==='serial'){
   for(const [number,stage,initial,amount,time] of [[1,'cancelled',30,35,'09:05:00'],[2,'rejected',50,60,'09:45:00']]){
-   const record=newCase({stage:'draft',request:amount},structuredClone(order),[]);
-   const day=now().slice(0,10),at=day+' '+time;
-   record.instructionId='EX-'+order.id+'-'+number;
+   const day=key==='serial'&&number===1?fmt.format(new Date(Date.now()-86400000)).slice(0,10):now().slice(0,10),at=day+' '+time;
+   const record=newCase({stage:'draft',request:amount},structuredClone(order),previous.slice(),day);
    Object.assign(record,{stage,stoppedFrom:'draft',stoppedAt:at,confirmedAt:null,confirmedBy:null,confirmedReq:null,confirmedRequirement:null});
    record.history=[{label:'保存行权指令',detail:w(initial),role:'客服',at:day+' 09:00:00'},
     {label:'修改行权指令',detail:w(initial)+' → '+w(amount),role:'客服',at:day+' 09:02:00'},
@@ -5662,7 +5872,7 @@ function loadScenario(key){
   for(const [n,stage,name,group,stock] of [[1,'cancelled','示例客户乙','C019','00941 中国移动'],[2,'rejected','示例客户丙','C020','00700 腾讯控股']]){
    const other=structuredClone(order),date=now();
    Object.assign(other,{id:'MZ-20261204-0'+(18+n),client:name,group,stock});
-   const x=newCase({stage:'info',request:50,mode:'none',plan:0},other,[]);
+   const x=newCase({stage:'info',request:50,mode:'none',plan:0},other,previous.slice());
    Object.assign(x,{stage,stoppedFrom:'info',stoppedAt:date});
    x.history.push({label:stage==='cancelled'?'撤单行权信息':'驳回行权信息',role:'财务',at:date,detail:infoStatusLabels[stage]});
    previous.push(x);
@@ -5671,6 +5881,11 @@ function loadScenario(key){
  s=newCase(c,order,previous);
  if(c.forceKind)seedForceExample(s,c.forceKind);
  if(s.instructionId)setExerciseReservation(s,s.req);
+ if(key==='wording'){
+  Object.assign(s,{final:400,end:33.5,customerSplit:{[order.children[0].id]:400},childEndPrices:{},settlementSaved:true});
+  s.infoBasis=infoBasisVersion(s);s.savedPreview=infoSettlementPreview(s,s.final,s.end,s.customerSplit);
+  s.history=['保存行权指令','登记客户已确认','确认客户结算'].map((label,i)=>({label,role:i===2?'财务':'客服',at:now(),detail:w(s.req)}));
+ }
  if(key==='info-mixed'){
   const holding=order.children.find(child=>child.id===id+'-9');
   const soldShares=60000,cash=1300000;
@@ -5681,12 +5896,12 @@ function loadScenario(key){
   seedOptionResultExample(s,80);
   s.history.push({label:'推送行权信息',detail:'正股子单 '+holding.id+' · 已成交 '+deskShareText(soldShares),role:roleName.trader,at:s.infoAt});
  }
- if(key==='index')s.history.push({label:'保存行权指令',detail:w(s.req),role:'客服',at:s.confirmedAt},
+ if(key==='index'||key==='serial')s.history.push({label:'保存行权指令',detail:w(s.req),role:'客服',at:s.confirmedAt},
   {label:'登记客户已确认',detail:w(s.req),role:'客服',at:s.confirmedAt});
  infoList=newInfoList();
  role=s.stage==='trade'?'trader':['info','confirmed','allocated'].includes(s.stage)?'finance':'service';
  $('demo-role').value=role;
- switchPage(c.forceKind?'trade':s.stage==='trade'?'trade':s.stage==='info'?'info':['confirmed','allocated'].includes(s.stage)?'instruction':'order');
+ switchPage(key==='wording'?'instruction':c.forceKind?'trade':s.stage==='trade'?'trade':s.stage==='info'?'info':['confirmed','allocated'].includes(s.stage)?'instruction':'order');
 }
 const yuan = x => Math.round(Number(x)*10000);
 
@@ -5722,7 +5937,7 @@ function seedCustomerBalances(o){
  for(const c of children){
   c.exercised??=0;
  }
- const demoAmounts={initial:o.initial,extra:o.extra,subscriptionAmount:o.book*.01,renewalAmount:o.book*.005};
+ const demoAmounts={initial:o.initial,extra:o.extra,subscriptionAmount:o.demoSubscription??o.book*.01,renewalAmount:o.demoRenewal??o.book*.005};
  for(const [key] of splitFields){
   splitShares(amountCents(demoAmounts[key]),books).forEach((cents,i)=>{children[i][key]=cents/1000000;});
  }
@@ -6191,6 +6406,7 @@ function startDraft(){
    s=newCase({...s.sc,stage:'new',seedShares:0,pending:0},order,nextPrevious);
   }
   if(!s.instructionId)s.instructionId='EX-'+s.order.id+'-'+(s.previous.length+1);
+  assignDailyNumber(s,s.previous);
   if(!s.appliedOrder)s.appliedOrder=structuredClone(s.order);
   Object.assign(s,{req:+d.raw,priceType:d.method,priceDetail:d.detail,avgWindow:d.win,avgStart:d.start,avgEnd:d.end,requirement:d.requirement,stage:'draft'});
   setExerciseReservation(s,s.req);
@@ -6478,24 +6694,30 @@ function updateDeskOrderFields(resetPrice=false){
 function syncDeskSellFields(x,manual,suggest=false){
  const f=$('modal-form').elements;
  const selected=manual?f.fillChild:f.deskChild,account=manual?f.fillAccount:f.deskAccount;
- const quantity=manual?f.fillShares:f.quantity;
+ const quantity=manual?f.fillShares:f.quantity,hint=$(quantity.name+'-sell-limit');
  const position=deskBoundStocks(x).find(c=>c.id===selected.value);
- const available=deskSellableShares(x,selected.value);
+ const available=deskSellableShares(x,selected.value),remaining=deskRemainingShares(x);
  account.value=position?.account||'';
  if(available==null)quantity.removeAttribute('max');
  else quantity.max=String(available);
- if(suggest&&(!quantity.value||quantity.value===quantity.dataset.suggested)){
-  const recommendation=available>0?Math.min(available,Number(deskSuggestedQuantity(x))):0;
-  quantity.value=quantity.dataset.suggested=recommendation?String(recommendation):'';
- }
- const hint=$(quantity.name+'-sell-limit');
- hint.textContent=available!=null?'可卖 '+m(available)+' 股':selected.value?'可卖股数待核对':'请先选择持仓子单';
- hint.dataset.short=String(!!selected.value&&(available==null||available===0||quantity.valueAsNumber>available));
+ // 仅在进入或切换子单时带入建议值，人工补单只填真实成交。
+ if(suggest&&!manual)quantity.value=deskSuggestedQuantity(x,available);
+ const over=available!=null&&quantity.valueAsNumber>available;
+ const notes=[!position?(selected.disabled?'仅查看':'请先选择持仓子单'):available==null?'可卖股数待核对':'本单可卖 '+m(available)+' 股'];
+ if(!manual)notes.push(remaining==null?'理论股数待核对':'剩余理论卖出 '+m(remaining)+' 股');
+ if(over)notes.push('超出可卖股数');
+ else if(available===0)notes.push('请选择其他子单');
+ else if(!manual&&available>0&&(remaining==null||deskHoldingShortfall(x)||deskHoldingActive(x)==null))notes.push('请核对后手填');
+ hint.textContent=notes.join(' · ');
+ hint.dataset.short=String(!!position&&(available==null||available===0||over));
+ quantity.setAttribute('aria-invalid',String(over));
 }
 function checkDeskSellQuantity(x,selected,quantity){
  if(!selected.value){selected.focus();return '请选择卖出持仓子单。';}
+ syncDeskSellFields(x,selected.name==='fillChild');
  const available=deskSellableShares(x,selected.value),qty=quantity.valueAsNumber;
  if(available==null){selected.focus();return '该子单可卖股数待核对，无法登记卖出。';}
+ if(!available){selected.focus();return '该子单没有可卖股数，请选择其他持仓子单。';}
  if(!Number.isSafeInteger(qty)||qty<=0){quantity.focus();return '请填写正整数股数。';}
  if(qty>available){quantity.focus();return '股数超过该子单当前可卖股数（'+m(available)+' 股）。';}
  return '';
@@ -6504,15 +6726,14 @@ function submitDeskOrder(){
  if(!deskTicketActive())return;
  if(s.pending)return fail('仍有在途 FIX 委托，请先处理交易明细中的委托。');
  if(pendingAmend(s))return fail('请先处理交易台的改单回执。');
- const {quantity,orderType,limitPrice,hedgeRatio,deskChild}=$('modal-form').elements;
- const qty=quantity.valueAsNumber,limit=orderType.value==='限价'?limitPrice.valueAsNumber:null,ratio=hedgeRatio.valueAsNumber;
+ const {quantity,orderType,limitPrice,deskChild}=$('modal-form').elements;
+ const qty=quantity.valueAsNumber,limit=orderType.value==='限价'?limitPrice.valueAsNumber:null;
  const error=checkDeskSellQuantity(s,deskChild,quantity);
  if(error)return fail(error);
  const child=deskBoundStocks(s).find(c=>c.id===deskChild.value),broker=child.account;
- if(!Number.isFinite(ratio)||ratio<=0)return fail('请填写有效的对冲率。');
  if(orderType.value==='限价'&&!(limit>0))return fail('请填写大于 0 的委托价格。');
  const id='FIX-'+String(s.fixOrders.length+1).padStart(3,'0');
- s.fixOrders.push({id,quantity:qty,open:qty,childId:child.id,broker,type:orderType.value,limit,ratio,at:now()});
+ s.fixOrders.push({id,quantity:qty,open:qty,childId:child.id,broker,type:orderType.value,limit,at:now()});
  s.broker=broker;s.pending=qty;
  record('登记 FIX 委托',id+' · '+child.id+' · '+deskShareText(qty));
  refreshDeskTicket('FIX 委托已登记。','desk-fix-receipt');
@@ -6544,7 +6765,8 @@ function toggleDeskRecord(button){
  button.setAttribute('aria-expanded',String(!entry.hidden));
  if(!entry.hidden){
   syncDeskSellFields(s,true);updateManualDeskFields();
-  entry.querySelector('[name="fillChild"]').focus();
+  entry.querySelector('[name="fillChild"]').focus({preventScroll:true});
+  entry.closest('.section-block').scrollIntoView({block:'start'});
  }
 }
 function saveManualDeskFill(){
@@ -6782,7 +7004,7 @@ $('modal-form').addEventListener('change',e=>{
   modalTask.instruction.reviewAllocation=false;
   const task=modalTask.instruction;
   financeView(task);
-  if(canAllocate(task))selectInstructionVariant(task,modal.querySelector('[data-action="instruction-variant"][data-id="finance"]'));
+  if(!task.editable)selectInstructionVariant(task,modal.querySelector('[data-action="instruction-variant"][data-id="'+(role==='finance'?'finance':role==='service'?'customer':'chong')+'"]'));
  }
  if(e.target.id==='ix-broker-source'&&modalTask?.instruction)changeInstructionBroker(modalTask.instruction,e.target.value);
 });
@@ -6846,7 +7068,9 @@ modal.addEventListener('input',e=>{
  if(e.target.name==='orderType'||e.target.name==='limitPrice')updateDeskOrderFields(e.target.name==='orderType');
  if(e.target.closest('#stock-manual-entry'))updateManualDeskFields();
  if(deskTicketActive()){
-  if(['deskChild','quantity'].includes(e.target.name))syncDeskSellFields(s,false,e.target.name==='deskChild');
+  if(['deskChild','quantity','fillChild','fillShares'].includes(e.target.name))$('modal-error').hidden=true;
+  if(e.target.name==='deskChild'||e.target.name==='quantity')syncDeskSellFields(s,false,e.target.name==='deskChild');
+  if(e.target.name==='deskChild')$('quantity-sell-limit').scrollIntoView({block:'nearest'});
   if(['fillChild','fillShares'].includes(e.target.name))syncDeskSellFields(s,true);
   if(e.target.matches('[data-child-field]'))updateDeskChildDraft(e.target.closest('tr'));
  }
@@ -6988,7 +7212,7 @@ document.addEventListener('click',e=>{
  case 'instruction-logs':{
   const x=[s,...s.previous].find(d=>d.instructionId===id);
   if(x)showModal('行权指令操作日志',mxOp(
-   mxSection('指令信息',fields([['行权指令号',x.instructionId],['母单编号',x.order.id]]))+
+   mxSection('指令信息',fields([['当日序号',dailyLabel(x)],['行权指令号',x.instructionId],['母单编号',x.order.id]]))+
    mxSection('操作日志（'+(x.history||[]).length+'）',instructionLogBody(x.history||[])),
    '',{size:'medium'}));
   break;
@@ -7275,6 +7499,14 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 </script>
 <script>
 (() => {
+  function showChange(){
+    const item=document.getElementById(location.hash.slice(1));
+    if(!item?.matches('details.change-entry'))return;
+    item.open=true;
+    requestAnimationFrame(()=>item.scrollIntoView({block:'nearest'}));
+  }
+  window.addEventListener('hashchange',showChange);
+  showChange();
   const summary = document.getElementById('page-prd');
   const reader = document.getElementById('prd-reader');
   const scroller = document.getElementById('prd-scroll');
@@ -7322,7 +7554,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
       mark(active.id);
     });
   },{passive:true});
-  summary.addEventListener('click',event=>{
+  summary.parentElement.addEventListener('click',event=>{
     const button=event.target.closest('button[data-prd-to]');
     if(!button || reader.open) return;
     origin=button;
