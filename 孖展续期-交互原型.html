@@ -513,20 +513,23 @@ dialog.renewal-image-dialog { width:580px; max-width:calc(100vw - 24px); }
 @media(max-width:600px){.margin-call-dialog .margin-amount-field{grid-column:1/-1}.margin-call-dialog .renewal-child-more .renewal-dl{grid-template-columns:minmax(0,1fr)}}
 
 .renewal-dialog .operation-handoff{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #e0e6ee}
+.renewal-dialog .operation-handoff-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.renewal-dialog .operation-handoff-toolbar>.button{white-space:nowrap}
+.renewal-dialog .operation-handoff-toolbar .operation-text-tabs{flex:1 1 150px;margin:0}
 .renewal-dialog .operation-text-tabs{display:flex;margin:12px 0 10px;border:1px solid #d9e1ed;border-radius:3px;overflow:hidden}
 .renewal-dialog .operation-text-tabs .button{flex:1;border:0;border-radius:0;color:#738198;background:#fff;padding:7px}
 .renewal-dialog .operation-text-tabs .button+.button{border-left:1px solid #d9e1ed}
 .renewal-dialog .operation-text-tabs [aria-pressed="true"]{color:#385d9b;background:#edf3ff;font-weight:600}
-.renewal-dialog :is(#operation-handoff-text,#refund-handoff-text),.renewal-dialog .operation-print-text{font:12px/1.85 "PingFang SC","Microsoft YaHei",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px 12px;border:1px solid #d9e1ed;background:#fff;border-radius:3px;color:#344257}
-.renewal-dialog :is(#operation-handoff-text,#refund-handoff-text){display:block;width:100%;max-width:100%;box-sizing:border-box;height:390px;min-height:220px;resize:vertical;overflow:auto;scrollbar-gutter:stable}
+.renewal-dialog :is(#operation-handoff-text,#refund-handoff-text),.renewal-dialog .operation-print-text{font:12px/1.65 "PingFang SC","Microsoft YaHei",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px 12px;border:1px solid #d9e1ed;background:#fff;border-radius:3px;color:#344257}
+.renewal-dialog :is(#operation-handoff-text,#refund-handoff-text){display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:150px;resize:vertical;overflow:auto}
+@supports(field-sizing:content){.renewal-dialog :is(#operation-handoff-text,#refund-handoff-text){field-sizing:content}}
 .renewal-dialog :is(#operation-handoff-text,#refund-handoff-text):focus-visible{outline:2px solid #4678c5;outline-offset:2px;border-color:#4678c5}
 .renewal-dialog :is(#operation-handoff-text,#refund-handoff-text)[readonly]{background:#f7f9fc;color:#637087}
 .renewal-dialog .operation-print-text{display:none}
-.renewal-dialog .operation-copy-row{display:flex;justify-content:flex-end;margin-top:10px}
 .renewal-dialog .operation-copy-feedback{font-size:12px;color:#16815e;margin:8px 0 0;overflow-wrap:anywhere}
 .renewal-dialog .operation-copy-feedback.is-error{color:#c33b35}
 @media(max-width:600px){.renewal-dialog .pi-steps{padding:0 5px}.renewal-dialog .pi-steps button{padding:8px 4px;gap:4px}.renewal-dialog .pi-steps strong{font-size:12px}.renewal-dialog .pi-steps small{display:none}.renewal-dialog .pi-step-number{flex-basis:19px;height:19px;font-size:11px}}
-@media print{.renewal-dialog .operation-text-tabs,.renewal-dialog .operation-copy-row,.renewal-dialog .operation-copy-feedback,.renewal-dialog :is(#operation-handoff-text,#refund-handoff-text){display:none}.renewal-dialog .operation-print-text{display:block;max-height:none;overflow:visible;border-color:#ddd;background:#fff;font-size:10px}}
+@media print{.renewal-dialog .operation-text-tabs,.renewal-dialog .operation-handoff-toolbar,.renewal-dialog .operation-copy-feedback,.renewal-dialog :is(#operation-handoff-text,#refund-handoff-text){display:none}.renewal-dialog .operation-print-text{display:block;max-height:none;overflow:visible;border-color:#ddd;background:#fff;font-size:10px}}
 
 .renewal-dialog .operation-version-note{font-size:11px;line-height:1.6;color:#8390a3;margin:8px 0 0;overflow-wrap:anywhere}
 .renewal-dialog .finance-customer-difference{font-size:12px;line-height:1.7;color:#c33b35;margin:8px 0 0}
@@ -537,7 +540,6 @@ dialog.renewal-image-dialog { width:580px; max-width:calc(100vw - 24px); }
 .refund-dialog .refund-validation{display:block;line-height:1.55;margin-top:5px;font-size:12px}
 .refund-dialog .refund-validation[hidden]{display:none}
 .refund-dialog .refund-amount-field{min-width:0}
-.refund-dialog .refund-handoff textarea{min-height:310px}
 .refund-dialog #refund-risk-panel .margin-risk-stats strong{font-size:21px;overflow-wrap:anywhere}
 .refund-dialog #refund-risk-panel .margin-risk-stats small{line-height:1.45}
 .refund-grid{min-width:1700px}
@@ -1865,6 +1867,19 @@ dialog.dv-dialog[open] { display:flex; flex-direction:column; }
     </section>
     <section class="record-section">
       <h2>原型变动记录</h2>
+      <details class="change-entry" id="requirement-b002-c08">
+        <summary>2026-12-24 · B-002-C08 · 用户反馈 · 孖展续期、追保、退保交接指令</summary>
+        <div class="change-entry-body">
+          <table class="change-table"><tbody>
+            <tr><th scope="row">所属迭代</th><td>B-002 · 孖展综合原型</td></tr>
+            <tr><th scope="row">来源与原因</th><td>用户提供续期、追保的客户版和交易群版截图，要求统一字段顺序、自动填值和话术格式。</td></tr>
+            <tr><th scope="row">续期</th><td>按合约信息、操作信息排列，自动带出本次续期费率、金额和续期后的候选到期日；无法得出有效日期时显示「待确认」。交易群版增加母单前 13 位、客户姓名和群编号。</td></tr>
+            <tr><th scope="row">追保与退保</th><td>统一使用「保证金变动指令」，沿用认购费率与历史续期费率分列。交易群版自动带出订单编号前 13 位、保证金变动比例和客户确认时间。退保话术中的金额、变动比例显示负值。</td></tr>
+            <tr><th scope="row">影响范围</th><td>只调整交接指令和复制区布局。版本仍可分别编辑，客户确认后可复制交易群版。保留已有的确认快照、确认流程、资金口径及处理结果。</td></tr>
+          </tbody></table>
+          <p class="record-note"><a href="../20261117混合交易台/交易台-需求变更记录.md#requirement-b002-c08">原型变动记录</a></p>
+        </div>
+      </details>
       <details class="change-entry" id="requirement-b002-c05">
         <summary>2026-12-17 · B-002-C05 · 用户确认 · 强平补单成交后自动扣减失败股数</summary>
         <div class="change-entry-body">
@@ -7929,18 +7944,28 @@ function historicalRenewalRate(o){
 }
 function operationSnapshot(o){
   const legs=o.legs.filter(isLiveMarginChild);
-  return {order:o.id,date:o.date,stock:o.stock,code:o.code,direction:o.direction||'开仓看涨',share:o.share,period:o.period,expiryDate:o.expiryDate,basis:basis(o),initial:o.initial,margin:o.margin,subscription:o.subscription,historicalRate:historicalRenewalRate(o),additional:sumYuan(legs,'additionalPayment'),paid:legs.length&&legs.every(l=>[l.initialPayment,l.subscriptionPayment,l.additionalPayment].every(v=>riskDecimal(v)))?legs.reduce((n,l)=>n+Math.round(totalPaid(l)*100),0)/100:null,currency:o.currency||'—'};
+  return {order:o.id,client:o.client,group:o.group,date:o.date,stock:o.stock,code:o.code,direction:o.direction||'孖展看涨',share:o.share,period:o.period,expiryDate:o.expiryDate,basis:basis(o),initial:o.initial,margin:o.margin,subscription:o.subscription,historicalRate:historicalRenewalRate(o),additional:sumYuan(legs,'additionalPayment'),paid:legs.length&&legs.every(l=>[l.initialPayment,l.subscriptionPayment,l.additionalPayment].every(v=>riskDecimal(v)))?legs.reduce((n,l)=>n+Math.round(totalPaid(l)*100),0)/100:null,currency:o.currency||'—'};
 }
 function operationAmount(kind,r){return r.customerConfirmedAmount??(kind==='renewal'?requestedFee(r):r.requestedAmount);}
+function handoffDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(value||'')?value.replace(/-/g,'/'):'—';}
+function handoffPercent(value){return riskDecimal(value)?Number(value).toFixed(2)+'%':'—';}
 function operationInstructionText(kind,r,variant){
-  const s=r.contractSnapshot,isRenewal=kind==='renewal',group=variant==='group';
+  const s=r.contractSnapshot,isRenewal=kind==='renewal',isRefund=kind==='refund',group=variant==='group';
   if(!s)return '该历史指令暂无可追溯的交接话术。';
-  const title='合约变更指令',text=[title+(group?' #'+r.id:''),'建仓日期：'+(s.date||'—'),'标的名称：'+(s.stock||'—'),'标的代码：'+(s.code||'—'),'方向：'+s.direction,'投资者分成比例：'+pct(s.share),'周期：'+s.period+'个月','到期日：'+(s.expiryDate||'—'),'总名义本金：'+money(s.basis),'期初价格：'+price(s.initial),'初始保证金率：'+pct(s.margin),'认购费率：'+pct(s.subscription),'续期费率：'+(s.historicalRate===null||s.historicalRate===undefined?'—':pct(s.historicalRate)),'已追保证金：'+yuan(s.additional),'合计支付金额（含已追保证金）：'+yuan(s.paid),''];
-  if(group)text.push('订单前13位编号：'+s.order.slice(0,13));else text.push('请确认操作信息');
-  text.push('本次操作：'+(isRenewal?'续期':'追保'));
-  if(isRenewal)text.push('续期周期：1个月','续期后周期：'+(r.oldPeriod+1)+'个月','续期金额：'+yuan(operationAmount(kind,r)));
-  else text.push('追保金额：'+yuan(operationAmount(kind,r)));
-  if(group){if(!isRenewal)text.push('保证金变动比例：'+(s.basis>0?pct(operationAmount(kind,r)/(s.basis*10000)*100):'—'));text.push('客户确认时间：'+(r.customerConfirmedAt||'待客户确认'));}
+  const sequence=(r.id||'').match(/\d{3}$/)?.[0]||r.id||'';
+  const title=isRenewal?'续期指令':'保证金变动指令';
+  const orderPrefix=(s.order||'').slice(0,13)||'—';
+  const amount=operationAmount(kind,r),signedAmount=isRefund&&riskDecimal(amount)?-Math.abs(Number(amount)):amount;
+  const text=[title+(group?sequence:''),'建仓日期：'+handoffDate(s.date),'标的名称：'+(s.stock||'—'),'标的代码：'+(s.code||'—'),'方向：'+(s.direction||'—'),'投资者分成比例：'+handoffPercent(s.share),'周期：'+(s.period==null?'—':s.period+'个月'),'到期日：'+handoffDate(s.expiryDate),'总名义本金：'+money(s.basis),'期初价格：'+price(s.initial)];
+  if(isRenewal){
+    const expiry=handoffDate(r.newDate||r.handoffProposedExpiry);
+    text.push('',group?'操作信息':'请确认操作信息','本次操作：续期','续期费率：'+handoffPercent(r.rate),'续期金额：'+yuan(signedAmount),'续期后到期日：'+(expiry==='—'?'待确认':expiry)+'（以确认书为准）','');
+    if(group)text.push('前13位订单编号：'+orderPrefix,'客户姓名：'+(s.client||'—'),'群编号：'+(s.group||'—'));
+    else text.push('请确认续期指令');
+  }else{
+    text.push('初始保证金率：'+handoffPercent(s.margin),'认购费率：'+handoffPercent(s.subscription),'续期费率：'+handoffPercent(s.historicalRate),'已追保金额：'+yuan(s.additional),'合计支付金额（含已追保金额）：'+yuan(s.paid),'',group?'订单前13位编号：'+orderPrefix:'请确认操作信息','本次操作：'+(isRefund?'退保':'追保'),(isRefund?'退保金额：':'追保金额：')+yuan(signedAmount));
+    if(group)text.push('保证金变动比例：'+(s.basis>0&&riskDecimal(signedAmount)?handoffPercent(Number(signedAmount)/(s.basis*10000)*100):'—'),'客户确认时间：'+(r.customerConfirmedAt||'待客户确认'));
+  }
   return text.join('\n');
 }
 function operationHandoffText(kind,r,variant){
@@ -7951,9 +7976,19 @@ function operationHandoffText(kind,r,variant){
 function operationHandoffEditable(r){return !!r.id&&!!r.contractSnapshot&&['service','trader','finance'].includes(state.role)&&['awaiting_customer','pending','approved'].includes(r.status);}
 function operationHandoffCopyAllowed(r,variant,text){return !!r.contractSnapshot&&(variant!=='group'||!!r.customerConfirmedAt)&&!['cancelled','rejected'].includes(r.status)&&text.trim().length>0;}
 function operationHandoff(kind,r){
+  return operationHandoffPanel(kind,r,operationTextVariant);
+}
+function operationHandoffPanel(kind,r,variant){
   if(!r.id)return '';
-  const confirmed=!!r.customerConfirmedAt,text=operationHandoffText(kind,r,operationTextVariant),editable=operationHandoffEditable(r),copyAllowed=operationHandoffCopyAllowed(r,operationTextVariant,text);
-  return '<section class="operation-handoff" aria-label="交接指令"><div class="pi-section-heading"><h3>交接指令</h3></div><div class="operation-text-tabs" role="group" aria-label="话术版本">'+[['customer','客户版'],['group','交易群版']].map(([key,label])=>button('operation-text-tab',label,'compact',key,'aria-pressed="'+(operationTextVariant===key)+'"')).join('')+'</div><textarea id="operation-handoff-text" rows="17" data-variant="'+operationTextVariant+'" aria-label="'+(operationTextVariant==='customer'?'客户版':'交易群版')+'话术" '+(editable?'':'readonly')+'>\n'+esc(text)+'</textarea><pre class="operation-print-text" aria-hidden="true">\n'+esc(text)+'</pre>'+(operationTextVariant==='group'&&!confirmed?'<p class="renewal-muted">客户确认后可复制交易群版。</p>':'')+'<p class="operation-version-note">续期费率为累计历史费率，不含本次。'+(confirmed?'确认时话术另行保留，编辑不改变确认记录；财务最终金额见处理结果。':editable?'话术可直接编辑，复制使用当前内容。':'')+'</p><div class="operation-copy-row">'+button('operation-copy-text','复制指令','','',disabled(!copyAllowed))+'</div><p id="operation-handoff-feedback" class="operation-copy-feedback" role="status" hidden></p></section>';
+  const refund=kind==='refund',prefix=refund?'refund':'operation',confirmed=!!r.customerConfirmedAt,group=variant==='group';
+  const text=refund?refundText(r,variant):operationHandoffText(kind,r,variant),editable=operationHandoffEditable(r),copyAllowed=operationHandoffCopyAllowed(r,variant,text);
+  const note=(kind==='renewal'?'':'合约信息中的续期费率为累计历史费率，不含本次。')+(confirmed?'确认时的话术单独留存，财务最终金额以处理结果为准。':editable?'话术可直接编辑，复制使用当前内容。':'');
+  const feedbackId=refund?'refund-copy-feedback':'operation-handoff-feedback',textId=prefix+'-handoff-text',noteId=prefix+'-handoff-note';
+  return '<section class="operation-handoff'+(refund?' refund-handoff':'')+'" aria-label="'+(refund?'退保':'')+'交接指令"><div class="pi-section-heading"><h3>交接指令</h3></div>'+
+    '<div class="operation-handoff-toolbar"><div class="operation-text-tabs" role="group" aria-label="话术版本">'+[['customer','客户版'],['group','交易群版']].map(([key,label])=>button(prefix+'-text-tab',label,'compact',key,'aria-pressed="'+(variant===key)+'"')).join('')+'</div>'+button(prefix+'-copy-text','复制指令','','',disabled(!copyAllowed))+'</div>'+
+    '<p id="'+feedbackId+'" class="operation-copy-feedback" role="status" hidden></p>'+
+    '<textarea id="'+textId+'" rows="'+text.split('\n').length+'" data-variant="'+variant+'" aria-label="'+(group?'交易群版':'客户版')+(refund?'退保':'')+'话术"'+(note?' aria-describedby="'+noteId+'"':'')+(editable?'':' readonly')+'>\n'+esc(text)+'</textarea><pre class="operation-print-text" aria-hidden="true">\n'+esc(text)+'</pre>'+
+    (group&&!confirmed?'<p class="renewal-muted">客户确认后可复制交易群版。</p>':'')+(note?'<p class="operation-version-note" id="'+noteId+'">'+note+'</p>':'')+'</section>';
 }
 function updateOperationHandoff(target){
   const c=operationContext(),variant=target.dataset.variant;
@@ -8113,6 +8148,7 @@ function submitRenewal(confirmed=false){
   if(!basis(o)||o.expired)return renewalError('当前客户合约无可续期总名义本金。');
   if(!confirmAssetApplication('renewal',o,sumFees(allocation(o,rate)),confirmed))return;
   if(willFail())return;
+  r.handoffProposedExpiry=calendarKind(r.candidate)==='open'?r.candidate:'';
   r.rate=rate;r.reason=reason;r.allocation=allocation(o,rate);r.fee=sumFees(r.allocation);r.basis=basis(o);r.id='RN-20261202'+String(++state.renewalSeq).padStart(3,'0');r.requestedFee=r.fee;r.requestedAllocation=structuredClone(r.allocation);r.reviewFee=String(r.fee);r.status='awaiting_customer';r.workflowVersion=2;r.contractSnapshot=operationSnapshot(o);r.created=now();r.applicant=actor();r.logs=[{type:'提交续期申请',actor:actor(),at:r.created,detail:'续期1个月，费率'+pct(rate)+'，本次金额'+yuan(r.fee)}];
   state.renewals.unshift(r);orderLog(o,'提交续期申请',r.id+' · '+yuan(r.fee));state.listPage=1;render();renewalView=3;operationTextVariant='customer';renderRenewal();
 }
@@ -9305,19 +9341,9 @@ function refundSteps(r){
   const phase=operationPhase(r),steps=[[0,'客服申请','客服'],[3,'客户确认','确认操作信息'],[1,'财务处理','财务'],[2,'处理结果','查看结果']];
   return '<nav class="pi-steps" aria-label="退保指令处理阶段">'+steps.map(([id,title,sub],index)=>'<button type="button" data-action="refund-step" data-id="'+id+'" aria-current="'+(refundView===id?'step':'false')+'" class="'+(index<phase?'is-done ':'')+(refundView===id?'is-active':'')+'" '+(index>phase?'disabled':'')+'><span class="pi-step-number">'+(index<phase?'✓':index+1)+'</span><span><strong>'+title+'</strong><small>'+sub+'</small></span></button>').join('')+'</nav>';
 }
-function refundInstructionText(r,variant){
-  const s=r.contractSnapshot;if(!s)return '该历史指令暂无可追溯的交接话术。';
-  const group=variant==='group',amount=r.customerConfirmedAmount??r.requestedAmount,text=['合约变更指令'+(group?' #'+r.id:''),'建仓日期：'+(s.date||'—'),'标的名称：'+(s.stock||'—'),'标的代码：'+(s.code||'—'),'方向：'+s.direction,'投资者分成比例：'+pct(s.share),'周期：'+s.period+'个月','到期日：'+(s.expiryDate||'—'),'总名义本金：'+money(s.basis),'期初价格：'+price(s.initial),'初始保证金率：'+pct(s.margin),'认购费率：'+pct(s.subscription),'续期费率：'+(s.historicalRate===null||s.historicalRate===undefined?'—':pct(s.historicalRate)),'已追保证金：'+yuan(s.additional),'合计支付金额（含已追保证金）：'+yuan(s.paid),''];
-  text.push(group?'订单前13位编号：'+s.order.slice(0,13):'请确认操作信息','本次操作：退保','本次退保金额：'+yuan(amount));
-  if(group)text.push('保证金变动比例：'+(s.basis>0?pct(-amount/(s.basis*10000)*100):'—'),'客户确认时间：'+(r.customerConfirmedAt||'待客户确认'));
-  return text.join('\n');
-}
+function refundInstructionText(r,variant){return operationInstructionText('refund',r,variant);}
 function refundText(r,variant){return r.handoffTexts?.[variant]??r.customerConfirmation?.[variant==='customer'?'customerText':'groupText']??refundInstructionText(r,variant);}
-function refundHandoff(r){
-  if(!r.id)return '';
-  const text=refundText(r,refundTextVariant),editable=operationHandoffEditable(r),copy=operationHandoffCopyAllowed(r,refundTextVariant,text);
-  return '<section class="operation-handoff refund-handoff" aria-label="退保交接指令"><div class="pi-section-heading"><h3>交接指令</h3></div><div class="operation-text-tabs" role="group" aria-label="退保话术版本">'+[['customer','客户版'],['group','交易群版']].map(([id,label])=>button('refund-text-tab',label,'compact',id,'aria-pressed="'+(refundTextVariant===id)+'"')).join('')+'</div><textarea id="refund-handoff-text" rows="17" data-variant="'+refundTextVariant+'" aria-label="'+(refundTextVariant==='customer'?'客户版':'交易群版')+'退保话术" '+(editable?'':'readonly')+'>\n'+esc(text)+'</textarea><pre class="operation-print-text" aria-hidden="true">\n'+esc(text)+'</pre>'+(refundTextVariant==='group'&&!r.customerConfirmedAt?'<p class="renewal-muted">客户确认后可复制交易群版。</p>':'')+'<p class="operation-version-note">续期费率为累计历史费率，不含本次。'+(r.customerConfirmedAt?'确认时话术另行保留，财务最终金额见处理结果。':'话术可直接编辑，复制使用当前内容。')+'</p><div class="operation-copy-row">'+button('refund-copy-text','复制指令','','',disabled(!copy))+'</div><p id="refund-copy-feedback" class="operation-copy-feedback" role="status" hidden></p></section>';
-}
+function refundHandoff(r){return operationHandoffPanel('refund',r,refundTextVariant);}
 function refundRiskBody(o,amount){
   const result=refundValidation(o,amount),r=result.r,hasAmount=refundAmount(amount)!==null;
   const note=r.issue||r.warning===0?'':r.afterRate!==null&&Math.abs(r.afterRate-r.warning)<0.01?'接近预警临界，校验使用未舍入值。':'退保后损耗率须严格低于合约预警比例。';
