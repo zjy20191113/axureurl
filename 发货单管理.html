@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>梱包発送｜TNEKO</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:#333;background:#f1f1f1;font:12px/1.5 'Hiragino Kaku Gothic Pro','Hiragino Sans',Meiryo,Osaka,'MS PGothic',sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,ul,ol{margin:0;padding:0;list-style:none;font:inherit}
+input,button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #4c9ffe;outline-offset:2px}
+.wrap{width:min(1166px,100%);margin:auto}
+.masthead{background:#dfdbce;color:#5a4e45;box-shadow:2px 4px 8px rgba(237,233,219,.3)}
+.masthead .wrap{display:flex;align-items:center;height:80px;padding:0 80px}
+.logo{display:block;width:97px;height:auto}
+.menu{margin:0 50px;flex:1;display:flex;justify-content:space-between;gap:16px;font-size:14px;white-space:nowrap}
+.menu li{display:flex;align-items:center;flex-direction:column}
+.menu li>span:first-child{height:35px;display:flex;align-items:flex-start}
+.menu li:last-child span:last-child:after{content:'';display:inline-block;width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0;vertical-align:4px;margin-left:7px}
+.toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:20px;background:#fff;color:#5a4e45;font-size:14px}
+h1{display:flex;align-items:center;white-space:nowrap;padding:0 5px;height:40px;border-bottom:2px solid currentColor}
+h1 svg{width:16px;height:16px;margin-right:6px}
+.help{margin-left:10px;display:inline-block;background:#5a4e45;color:white;border-radius:50%;font:bold 10px/13px Arial;text-align:center;width:13px}
+form{display:flex;width:min(592px,100%);gap:10px;min-width:0}
+input{flex:1;min-width:0;height:42px;border:1px solid #ede8d9;border-radius:2px;padding:0 19px;color:#333;appearance:none;-webkit-appearance:none}
+input::placeholder{color:#858585;opacity:1}
+input:focus{border-color:#b5a67e}
+button{width:86px;height:42px;padding:0;cursor:pointer;background:#ede9da;border:0;border-radius:0 2px 2px 0}
+button:hover{background:#e1dbc6}button:active{background:#d8d0b7}
+.results{padding:10px;background:#fff;margin:3px 0 24px}
+.order{margin-bottom:2px;font-variant-numeric:tabular-nums;break-inside:avoid}
+.order-head{display:grid;grid-template-columns:33% 28% 1fr 100px;padding:10px;background:#f5f5ed;color:#010101;align-items:center;gap:0 8px}
+.order-head h2{display:flex;align-items:center}.number{font-weight:400}
+.status{margin-left:8px;padding:0 10px;line-height:22px;white-space:nowrap;border-radius:4px;color:white}
+.status.gold{background:#e6a23c}.status.green{background:#67c23a}.status.grey{background:#e9e9eb;color:#000}
+.order-body{display:grid;grid-template-columns:minmax(0,1fr) 248px 150px 100px 110px;background:#fbfaf7;padding:15px 0;margin-top:2px}
+.order-body>div{display:flex;justify-content:center;align-items:center;min-width:0;overflow-wrap:anywhere}
+.order-body>div+div{border-left:1px solid #f3f1e9}
+.order-body .goods{padding:0 25px;gap:10px;justify-content:flex-start;line-height:1.8;color:#777572}
+.goods img{flex:none;display:block;object-fit:cover}
+.transfer{display:inline-block;margin-right:4px;padding:0 5px;line-height:18px;color:#f56c6c;border:1px solid #fbc4c4;background:#fef0f0;border-radius:4px}
+.order-body .deliver,.order-body .actions{flex-direction:column;align-items:flex-start}
+.deliver{padding:0 20px}.recipient{margin-bottom:8px}
+.amount{font-weight:500;font-size:16px;color:#a70405}
+.actions{padding-left:10px;color:#7e7d7b}
+.actions span{display:flex;align-items:center;gap:4px;margin-bottom:5px;white-space:nowrap}
+.actions span:before{content:'';width:4px;height:4px;background:#ec5456;border-radius:50%}
+.actions .green:before{background:#35b003}.actions .yellow:before{background:#eab529}.actions .brown:before{background:#ceb87d}
+#total{text-align:center;color:#606266;font-size:13px;margin:24px 0 14px}
+#empty{text-align:center;padding:64px 12px;background:#fbfaf7;color:#5a4e45;font-size:14px;margin:0}
+@media(max-width:1050px){
+ .masthead .wrap{padding:0 24px}.menu{margin:0 0 0 36px}
+ .order-body{grid-template-columns:minmax(0,1fr) 215px 120px 75px 110px}
+ .order-body .goods{padding:0 15px}.deliver{padding:0 12px}
+}
+@media(max-width:850px){
+ .masthead .wrap{padding:0 16px;height:70px}.logo{width:84px}
+ .menu{margin-left:20px;overflow-x:auto;scrollbar-width:none;font-size:12px;gap:20px}
+ .toolbar{padding:14px;gap:16px}input{padding:0 10px;font-size:13px}button{width:72px}
+ .order-body{grid-template-columns:minmax(0,1fr) 198px 96px 56px 105px}
+ .order-body .goods{padding:0 10px}.order-body .actions{padding-left:6px}.deliver{padding:0 8px}
+ .order-head{grid-template-columns:31% 25% 1fr 70px}
+}
+@media(max-width:720px){
+ .toolbar{display:block;padding:8px 12px 14px}form{margin-top:12px;width:100%;gap:6px}
+ .order-head{grid-template-columns:1fr auto;row-gap:6px}.order-head>div:nth-child(even){text-align:right}
+ .order-body{grid-template-columns:1fr 50px 110px;padding:12px 0;row-gap:12px}
+ .order-body .goods{grid-area:1/1/2/3}.order-body .amount{grid-area:1/3;border:0}
+ .order-body .deliver{grid-area:2/1;border:0;padding-left:10px}.notice{grid-area:2/2}.actions{grid-area:2/3}
+ .actions span{margin:1px 0}.recipient{margin-bottom:3px}.notice img{width:28px}.results{padding:6px}
+}
+@media(max-width:520px){
+ .masthead .wrap{padding:0 10px}.menu{gap:16px;margin-left:14px}.logo{width:70px}
+ form{display:grid;grid-template-columns:1fr 1fr}input{grid-column:1/-1;font-size:12px;width:100%}button{width:auto;height:38px}
+ .order-head{padding:9px 8px;column-gap:4px}.status{margin-left:5px;padding:0 6px}
+ .order-body{grid-template-columns:minmax(0,1fr) 42px 102px}.order-body .amount{font-size:15px}
+ .order-body .goods{gap:8px;line-height:1.5}.goods img{width:48px;height:56px}.tracking{display:inline-block}
+}
+@media(max-width:370px){.order-head{font-size:11px}.order-head h2{flex-wrap:wrap}.order-body{grid-template-columns:1fr 36px 92px;font-size:11px}}
+@media print{.masthead,form{display:none}.toolbar,.results{padding:0}.order{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<style>
+:root {
+  --canvas: #f2f2f4; --surface: #fff; --text: #20242b; --muted: #697384;
+  --line: #e5e7eb; --primary: #2877ed; --primary-soft: #edf4ff;
+  --success: #16754b; --danger: #c9342f; --focus: #4c9ffe;
+  --shadow: 0 8px 24px rgba(0,0,0,.08);
+  --ease-out: cubic-bezier(.23,1,.32,1);
+}
+.prd-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; line-height: 1.75; }
+.prd-table th,.prd-table td { text-align: left; vertical-align: top; padding: 9px 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.prd-table thead th { color: #647084; background: #f6f7f9; font-weight: 500; }
+.prd-table th:first-child { width: 90px; }
+.prd-table tbody th { color: #384253; font-weight: 500; padding-left: 0; }
+.prd-table td { padding-right: 0; }
+.icon { width: 18px; height: 18px; flex: 0 0 18px; vertical-align: middle; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 6px 13px; border: 1px solid #d8dee8; border-radius: 4px; background: #fff; color: #384253; font-size: 13px; font-weight: 500; white-space: nowrap; }
+#requirements code{font: .96em ui-monospace,SFMono-Regular,Consolas,monospace;color:#314560}
+#requirements{--doc-top:80px;color:#303945;font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+.doc-bar{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:var(--surface)}
+.doc-bar>div,.doc-layout{width:min(1180px,100% - 48px);margin:auto;display:flex;gap:20px}
+.doc-bar>div{align-items:center;min-height:64px}
+.doc-bar strong{font-size:16px;line-height:1.4}
+.doc-bar button:last-child{margin-left:auto}
+.doc-layout{padding:22px 0 48px;align-items:flex-start}
+.doc-toc,.doc-paper{background:white;border:1px solid #dfe3e9;border-radius:8px}
+.doc-toc{position:sticky;top:84px;width:228px;flex:none;padding:18px 12px;max-height:calc(100dvh - 108px);overflow:auto}
+.doc-toc h2{margin:0 10px 10px;font-size:15px}
+.doc-toc a{display:flex;gap:10px;align-items:baseline;margin:3px 0;padding:9px 10px;color:#4d5868;font-size:14px;line-height:1.5;text-decoration:none;border-radius:4px}
+.doc-toc a span{font-size:12px;color:#738094;font-variant-numeric:tabular-nums}
+.doc-toc a:hover{background:#f5f7fa}
+.doc-toc a[aria-current]{color:#175cbd;font-weight:600;background:var(--primary-soft)}
+.doc-toc a[aria-current] span{color:inherit}
+.doc-toc label,.doc-toc select{display:none}
+.doc-paper{flex:1;min-width:0;padding:36px 44px 28px}
+.doc-intro p:first-child{font-size:13px;color:#677489;margin:0 0 8px}
+.doc-intro h1{font-size:27px;letter-spacing:0;margin:0 0 14px;line-height:1.4;color:var(--text)}
+.doc-paper :is(h1,h2):focus{outline:none}
+.doc-paper section{padding-top:24px;margin-top:28px;border-top:1px solid var(--line)}
+.doc-paper section h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font-size:20px;line-height:1.5;color:var(--text)}
+.doc-paper section h2:before{content:attr(data-no);font-size:15px;color:#235fae;font-variant-numeric:tabular-nums}
+.doc-paper h3{font-size:16px;margin:22px 0 8px}
+.doc-paper p{margin:10px 0 0}
+.doc-paper ul{padding-left:20px;margin:0}.doc-paper ul li+li{margin-top:6px}
+.doc-paper .prd-table{margin:15px 0 0;font-size:14px;line-height:1.7}
+.doc-paper .prd-table :is(th,td){border:1px solid var(--line);padding:10px 12px}
+.doc-paper .prd-table thead th{font-weight:600;background:#f5f7fa;color:#364458}
+.doc-paper .prd-table th:first-child{width:17%}
+.doc-paper .prd-table tbody th{font-weight:550;background:#fafbfc;color:#384659}
+.doc-paper .prd-table thead th:nth-child(2):not(:last-child){width:36%}
+.doc-paper .doc-note{font-size:14px;color:#435572;background:#f4f8fe;border-left:3px solid #92b8ee;padding:12px 16px;margin-top:16px}
+.doc-flow{margin:20px 0}
+.doc-flow figcaption{margin-bottom:10px;font-weight:600}
+.doc-flow ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding:0;margin:0}
+.doc-flow li{display:flex;flex-direction:column;gap:5px;padding:12px;position:relative;border:1px solid #d4dfed;background:#f7faff;border-radius:6px}
+.doc-flow li+li:before{content:'→';position:absolute;top:calc(50% - 14px);left:-29px;width:28px;text-align:center;font-size:18px;line-height:28px;color:#6688b3}
+.doc-flow strong{font-size:14px;color:#215ca9}
+.doc-flow span{font-size:13px;line-height:1.65;color:#4d5a6c}
+.doc-end{padding-top:22px;margin-top:24px;border-top:1px solid var(--line);font-size:14px}
+.doc-end a{color:#195eb9;text-underline-offset:3px}
+@media screen and (max-width:1060px){
+ #requirements{--doc-top:128px}
+ .doc-layout{display:block;padding-top:0}
+ .doc-toc{position:sticky;top:65px;z-index:4;max-height:none;width:100%;padding:8px 0;display:flex;align-items:center;gap:12px;background:var(--canvas);border:0}
+ .doc-toc h2,#doc-links{display:none}
+ .doc-toc label{display:block;flex:none;font-size:14px}
+ .doc-toc select{display:block;min-width:0;flex:1;padding:6px 10px;height:40px;border:1px solid #d8dee8;border-radius:4px;background:white;color:#29476c;font-size:14px}
+ .doc-paper{padding:26px}
+}
+@media screen and (max-width:720px){
+ .doc-bar>div,.doc-layout{width:calc(100% - 24px);gap:8px}
+ .doc-bar strong{font-size:14px}.doc-bar .button{padding:6px 9px}
+ .doc-paper{padding:18px 14px;font-size:14px}
+ .doc-intro h1{font-size:22px}.doc-paper section h2{font-size:18px;gap:8px}
+ .doc-flow ol{grid-template-columns:1fr;gap:22px}
+ .doc-flow li{padding:8px 12px;gap:2px}
+ .doc-flow li+li:before{content:'↓';width:100%;top:-23px;left:0;line-height:22px}
+ .doc-paper .prd-table{font-size:13px;line-height:1.65}
+ .doc-paper .prd-table :is(th,td){padding:8px 6px}
+ .doc-paper .prd-table th:first-child{width:23%}
+ .doc-paper .prd-table thead th:nth-child(2):not(:last-child){width:33%}
+}
+
+@media print{
+ #requirements{font-size:12px;line-height:1.55}
+ #requirements :is(.doc-bar,.doc-toc,.doc-end){display:none}
+ .doc-layout,.doc-paper{display:block;width:100%;margin:0;padding:0;border:0}
+ .doc-intro h1{font-size:22px;margin-bottom:10px}
+ .doc-paper section{margin-top:16px;padding-top:14px}
+ .doc-paper section h2{font-size:17px;margin-bottom:8px}
+ .doc-paper h3{font-size:14px;margin:14px 0 4px}
+ .doc-paper .prd-table,.doc-paper .doc-note{font-size:12px;line-height:1.55;margin-top:10px}
+ .doc-paper .prd-table :is(td,th){padding:6px 8px}
+ .doc-flow{margin:12px 0}.doc-flow li{padding:8px}.doc-flow :is(strong,span){font-size:12px}
+ .doc-paper :is(h1,h2,h3,thead){break-after:avoid}
+ .doc-paper :is(p,li,.doc-flow,tr){break-inside:avoid}
+}
+
+.title-group,.doc-end{display:flex;align-items:center;gap:18px}
+.doc-end{justify-content:space-between}
+.title-group{flex:none}
+.doc-link{text-decoration:none;color:#235fae;font:500 13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
+.doc-link .icon{width:16px;height:16px;flex-basis:16px}
+#requirements{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;min-height:100vh;background:var(--canvas)}
+#requirements .button{height:auto;width:auto;line-height:1.5}
+.doc-link:hover,#requirements .button:hover{background:#f3f7fc;border-color:#a9bfdb}
+.doc-intro h1,.doc-paper h2,.doc-toc h2{font-weight:650}
+.doc-intro h1{display:block;height:auto;white-space:normal;padding:0;border:0}
+.doc-paper section h2:before,.doc-toc a span{flex:none;white-space:nowrap}
+.doc-paper section>ol{list-style:decimal;padding-left:1.5em}
+.doc-paper section>ol li+li{margin-top:10px}
+.doc-paper section>ol li::marker{color:#536884;font-variant-numeric:tabular-nums}
+.doc-paper section>ol strong,.doc-note strong{color:var(--text)}
+.doc-paper .prd-table th:first-child{width:23%}
+#doc-acceptance .prd-table th:first-child{width:36%}
+@media(max-width:720px){.title-group{justify-content:space-between;border-bottom:1px solid #f3f0e9}#requirements .doc-bar strong{font-size:13px}.doc-paper .prd-table th:first-child{width:29%}}
+@media(max-width:390px){.doc-bar strong span{display:none}}
+@media print{.doc-link{display:none}#requirements{background:white;min-height:0}#doc-states{break-before:page;border:none;padding-top:0;margin-top:0}body{background:white}}
+</style>
+</head>
+<body>
+<div class="prototype-shell">
+<header class="masthead"><div class="wrap">
+<img class="logo" src="data:image/png;base64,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" alt="TNEKO">
+<ul class="menu" aria-label="メインメニュー"><li><span><img width="26" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAABvElEQVRYhe2WWUsCYRSG588lWZHlcuNOZdhGVphlJBUWZiSkQUULonjRAqKVQWBmuZSpYeYyTjY/5YRDMzElbjPqRV68d2fO+8ycd873ITiWhHYK6QDgnRFgzIOEZWPtCWEh+wzmFR1IeBywGPWA5WKtA0gl7kE7OQTi/i5K+mkVvL8+NB8gdOcFtUxIMyc1rhBBNOhrHsDlhR0Uwp6y5qSUwj7wuZ3sAnwWEnC0awYxj1PRnFQpF/YDCzsAaOYJNpbnajL+LfPqfMVwIlXDFg+AdkLZkDkp3dQwpJPB+gEe/R5QSwWMzEmNKUQQCV7VDuA9t4NCwGXFnAqnoPdPOJFy5h/5F5ANdhMPSQdqC101kX1Kf1Ap0FW/wLZxEWZGpXDtdrICcONxgWZEAjsmQ30hRDNRVgCK6M9bswYwq5bDoc1ESaOSthbg1LFHq3UdW1sLcObYpwOcdACs7I+giCaondDoCEoLqOGzAMeSxG2HCYBt08AMAM1EYWttgThiyaZyPhfCAfpuD/k9IONzadvPsr5EXN0YAeDfyr2FIR65JZRNhcvWZFIhqiafjlbtidQD0AwhHQD8v4/gC+TlasK/eV75AAAAAElFTkSuQmCC" alt=""></span><span>ホーム</span></li>
+<li><span><img width="22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAAC2klEQVRYhe2We1NSURTF+XIqmiJcfBAgiIqomVM2lDPSWE6+n2WKmqiRNqKlNvkoIRVQFHkoSGBg3I+ymnPUDJOQS2rT+McamHse+8fea+8Lj414cZ3i3QCw/2IJpsb7ob4thFyYAVluOpVUkJaUSgpz4Fhf4AZQWijgFDQGoCAHNss8NwBZisH/H4AmXS227UvwOi1H2rZgbsoAjZy5GgCreQ6HBy5Ewx5EIx76GfRtQldbcbkAcuERQP19DcwLJqyvzFKtrczCONyDUongsgEy6CVFIj5UBTkoKRT8lFKcdSGP/B0Aho9yqQgaufgcMVAVZMeFSQmg6BhA3/MMDusCnBvLv8u+jOUPk6hWSeje4rxbqCmToqdFh7GBDrwZ6cWea40jgIhPL135OEVNGO+w37OOJw+roa0qxrzJAJfjM96/HcZgbxOGnjfjVV8rxge7EPI7uAFoq1QYedlGLzmrMX0Xelt06Giso4EJqHvLjCplPj1PpGAycbdEgpB/kxuAVJBGa0w8cVZkD+kSz7aFtmcktIOZicGYswpxJiYNL7iUIDOhy8n7Yml+At+/uekZn3sNtRpFDDjxx77XmjyAgjn9FfH0+EElAnt2up9ALM4aqRFP1pV5WTQjnEyoYBJnYHSgE4ehHbr/q28DjXU1Meuq/GysfnpH/UG8cZKpCwEoxVkJAWYmhuheUn/L0jTKJLkx68QnaqkQFUVi3FPL4rYk77yHlYq8BNMuHdNGPQ1O3D/S14ZyGUOHFvkjo/ylFCSbowPtiIaTKIHJqKfTTk0uPEckkKG/nQYnqQ3s2mk3EJEB1d1cf5QFER8N2jsIB53JeYCNeBH0b2LfazuW9fT7rg2BXRsOAls0A2fPkeetDVqaQZJJr/NL8iZkU1DQt0HbkbSpedHErQvYFETGMzHd66FusBHP1QPsuVbR/vTRH+t+qQDRsCduz18JAJukeDcA7DWX4AdixUtn8I3HZwAAAABJRU5ErkJggg==" alt=""></span><span>商品登録</span></li>
+<li><span><img width="22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAAC1ElEQVRYhe2We1MSYRTG/XJpNqVOXrAVBUFTR8T7PSV1Elubyi2tzDVHslAckMJLISaJFzQoTUs046M8zXkFRiCnXaSaJv94ZnbPnvOcH++NNyV46MffVMo5QPBfnIJt3zLEQR6VqjwmeqbYbwX4fuCDc3YSt9procy6CC7jQpQoRt8oh3KTBrC37YHp6T1Uaa/FNT1NlEs1VJswwPJbK/iuJhRdTZfcOFZUSx7kJQtgxWVPuOlpeu+yyxuBdfcs7hs7oM69nHBTqiUP8pI1Anx3M56LAgK769jfXcPk+BDqyoskN6ZcqqFa8iAvmgrJAFzIqESRiWGhD7sfV1jc7bShv7sFquxLcU0pRt8oh3KpZlgwMo9wjmwALmKejoG+TnzYcB7vjB0PTCMDqC0rZKJnitE3v3cRAt8JVU48pGyAgszUmL2eCqOhAavvHHE1a24H+gwNUGalQZufgekXw2jUac4GcLe3HRbTY1QVK6KMCKyrRY/A3jqb457W6gjsyEMeQv9N5mMxPYLDOs5GMCGASrUC9qln+La/BZtZRE1pQRSIw2piCr/TLz/Y8+LgixczZhG+jUXm11Zz/WxrQK/lYDOP4CiwhQlRiMRnpkaZwu/lymx4ll7B2Fl/DKTIxGe/G636krMBcCHpihUQeEMUgP0EwJzNxOopLxybt0/g0+ZScgC4GMWOwJOBXrYu2qpLIzHXvIX9L/wRAGVWGryeBWyuvkF7bRlGh3i2HipUufIA9FpOMsDJKdDkXYFvwwmfdzFyJnzdWYVOrYBOky8dYNu3jDs9rWzfyxkBtnNUeWwNkE/vjTrW/Lahka0DyQDBkLwrc+hu1ssCOKmO+gp4fnJoSQYIhuRasKCpUiMZoKFCDafD/EtfyQBhvZ4ei7oZxQLQwWWbFJN7JQvG6Gh/Cy/HBlFemMO22NLCNHueEB+wE/P/uJYHzwEOz6fAn7R18ANKJjkKst+UogAAAABJRU5ErkJggg==" alt=""></span><span>商品管理</span></li>
+<li aria-current="page"><span><img width="25" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAACu0lEQVRYhe1X+U8TURDef85aIqGHBEgvaSitDRG7SmyVBgPFoHJY0AghmjRVI+KB0iCpQCWkQbNpqFet0MBqOQoef8OYeWY3e3W7WzXW6A9f2jc78823896895ZiC2vwJ0H9F8D+LVNQyDOQnL0L0YEw0D4nuJvqwWE2kF8cox2fo98vFbC5noHp+AT47FawNRyqCPRDf4z7aQFZJgVd/lZNiaXAOIyvWkB6aRa8Gt+6HDAeeXQLyDIpTcnbbRZoa2moKEKtEpTSnGspeyTUCXuf3kJx6xV0096K01FuTVBSAy4gYbDLWgenjrvgpMfG24YiITjYzcO3gwJBqZiD/nMB/nmg3U5inBYjb0PeigIKeUa22nuDJ0iSzGqSjMdHIvCltMEn5/B57wMM958lPq8zz4mtm/aJukOpRSnhAPtYWr7rw32EbP7xbfC0mODr/o/kiQcxPjn3H6tiNxlg6ek0GePeIORCflUBUUkA4v6tcUIWn7xCxmOXemCwNwh+VyMvwHW0DkYvhsnUoM9U7Bqx37k5KuJCflUBtM8pE7CcfEjIuPJykAoQPrt6+TyxP0uIK4r8qgLcTfUyAbnsCiELdXo0C+jp8hN7llkU2ZFfVYDDbBAF4Hzu77wnZG3N4n53mA/D2ssFWF1OyERz4nY+vpHEGPRVoMPdTIiKm1l9u6DJQFoTY702i/YK0JI1gG+N7SVsN+yC0/5jsqQ4RdLWxOq1Nh7RvgaiCl3ApOdlxItz92R+KwszMr906om+Lkgq7AOxiSEZMVahtJ0TQeqDmBwb0LcPFBR2wjMdbkVyLcAtWddOyCqcBYitjYzu5OvvXog4NJ0FbJnTcO5RXLeAmakb1Z2GrMJ9YLAvqFvAhTBd3X2AVbgROa1GCHjtuuCwGKu/EbG1cCdka+FWzNbCdwH7m0H98wK+Az6lF9xspQQ2AAAAAElFTkSuQmCC" alt=""></span><span>梱包発送</span></li>
+<li><span><img width="22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAACTElEQVRYhe2W709SURjH+efyR7NAh1HIVUQbGFcqplxZlnLTMQhEmVNEzAZEgiliIpEuolApgaHOyrF2/5RvO2fGq1oQt1stX3xf3LNn5/mc833O81yZUCnhT0p2ASD8axbk325jzs0j6PfgcD8tLcBp+R10167A1KdGn0oO9dVLMBsYLM+78GEv/fsATkpZuB5aMXSrB2p5E1IbYXw+OcCrrRVMTd5D/w0FhbmrZ/B4zon3uZS4AOMcCwOjhGNsGAPdSpqMaW+B1dSPhRk7XiYi2FoPwmMfrcJYWB3Kh5nGAc5O89AoWrAaXqiuFfO7WIv44eKtYHtVNKFG0QyLUYdEbBm72zGwuuv01hoG2ElGaYLiwc4PY8hJ49ElTI6a0SVvohbYuEH6/csAmfQaQovT4DkTujtaEVz0/Fx+D60RJ8+B6WiFbWSQrifXQ/UBpBJP6UnIycUSsaxmAK9zTNTkRKR31Awwbb//dwN4HQ8QC/po5X97ks8jfjjGLdIADA1o8fEoh3g0QAs0GQ+hXMiA1aqks2DY2ItPx3s4Kr7BcTFL27NkFtzRM3RD8lRJfHrzGWZdNhilugEnz2E/m0ThfBqSCZl7vQneels6C7oUzTDrGRpvYDppLUhmwfzUxHc3c09YpQHQdraBY3V4xI9UpyUZRD3Ky9JZoD5/jiT+prpd3Ebk99prAtAq2/DE5642JNEAcpkXNQHUo7oAhEoJocAMNArxJuJq2FcfgFAp0R9NAhKYdTakjZUlfDkr1A8gSCDZBYDwv1vwFeqL9D4BKQfHAAAAAElFTkSuQmCC" alt=""></span><span>お金の管理</span></li>
+<li><span><img width="22" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAACW0lEQVRYhe2W709SURjH+ecEIYULCBJcLio/lH5MWqscrRduuZbO5gvWi/TKqi3FAiUDK1kZhKCALXOllfGnfNt5BHIT9N48VFu++OzcF2fn+ZxznvM8V1P9toW/ieZMoPovXkFkYhR9PQY4jR1c8PaaIEfGlQt4rAa4TFpuAqKgw7DPpVzAySlwHbaZCx57ewVEQUe0Egh6bO0TkCx63LjkxchlH303FZDaJCBZ9Lg3FsZ2ZQ0fy28xPnq9qcCQ1MNfQLLoMTl2E7s7Bfz4WsH3L5vIpBeOJDAJuK18BTxWA6bu3MLn7TwF398ro5BN4WpQanoCgyJHgX5bFwX/9CHbCJ578xzh0GDTRDwQsPARcJs7MXk7jL2dAs1lwTfer2Bk2H/sKwi4eAiYOmgnS7FZ7O+WKHgxl8aVgNgy+C8B8+kF+mznsBiT6fiX4w+x/i6Faxf7T6yaJODkIBCUbCjmVpBfW0bI76LTUFKy2Ry/Uzi9wIC9G+FQACG/SN9K+wWb5zuvQsDVYuHfblAkYFIuIHLshCRu1MLrUCMg6PgKmJiAUYWAufPEBeuIgrbRCeuwWnEYVrJVvQJ3TUCyGiDfn0D8yQPE56aRYMzPIDE3Q+MiIybXmMXSAkNGksYokoynUSSfRfEi8Ui5gFRrqZJVj9XUPLY2Mg0qjGIG5eIqUSq8Rmn9FbGZf0mwysie6wFpFLJpGlULiIKO6r7PYaI79PYaMUB0H8V+PENuFe3Y5xC4/xOq6oZy5C4G7F2qsryRhIcSj8HaNgv+eHpKuUD1D6I5E6j+71fwEyVRVmaD9lBhAAAAAElFTkSuQmCC" alt=""></span><span>支払代行</span></li>
+<li><span><img width="20" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAADaElEQVRYhe2Xa1NSURSG/XNpKQqFIAEJ5wCSHhBvQKJxmRHvdkGnHKeLlmiZ5S1NSyxFRSEJUVCzyZ/yNnuVfg6202Xqw54zi/dw9rPXetc++xScHCfxO0fBf4CTP7kE4YchmDUKaMsucA2boMHiTDh3AKvuCnTyQm4AvaIIbrs5dwDt6QPkhbh2+SIqr1zKabCJ2f/ZIiSjOj8AQSXDQG8Ab6ZHsTg7lsMIY3iwD2aNnABqDHkC2EUNktuRvAx2kN5AU42RD6C+So/djx/yAvic3YanropK8fcC1BHA+/wAMtvwOCzQKzhKUF2pQmxtPi+AT/EIJGMFnwf0iiIYVTI0Vhvhsok/PZySSB3A2pcLQCcvRKXyErWjobyYHmgoL4GglsGgLKZ+Z1emG8tLCJh0dr+ymGIuAKteibmXI4hGprG8MEE1ZX2+dhrXVWF+6imikRmsLE6SZ5bmxrG2PI13r59BEjhLIBnV2IouILO7juT2MgJuOz7G3iKTYnEEwZZ68gjTU4n3cNtNSGwuYT8VJd1h1vIBGMtLaFUuSUSdRQdTRRkarJU/Yj0sWgVNwuIG6zVKPfvdWSNQC4vqUj4AQS3D3S4vhkIdCHX7aMKBHj/F/d0+KtHdzpsUsy3bpJHTfUOhdvT3+AmYC8Bh1lEqvxwmKO09ATf2kqs4Pogju7uOOx2tVBqmH2W24HNKSO98wHE2joP0Jtw2kTMDKhlNOngnSCtl+8Kt9pazmD24r62Z4lCXFyZNGW4FPRi83Ua6yJsBg7KYjOV1Smh2WCBWlJ7FHkcVTeiUBIpb6q3kGbfNBG9TDXUIWwAXQK3pKrn+aH+LUt8dcCGVWMHhfgx7yTV0+11neja9QSVg3XC4F6NO4C6BRavA1LOHWJ6fwNzkCAHNvhjGu/nnmJl4TE5/Nf7gTG+sNiCTiuLr553zeRlZ9UqMDw9gdnIYE0/uU8uxK4N4/uQeGq8bEH4UIn0yPASXJJBZzw3AJmqQ2PyeYubuTl8TPsVXcLQfQ3pnFV1+J+IbS9QB2d0N8gHTWYlYCZy8BxJBJYPfZUdfmwfB1nqYr8oRuFFLzg+2NlCGfE4b6R3eJnoBMb23rRntNxtpX8j7TGjWlJ3bqZgdzXIGGHvUTyvk/y6owML0aO4AJ79gFPzzAN8AXv0zipgVu+YAAAAASUVORK5CYII=" alt=""></span><span>見積り</span></li>
+<li><span><img width="24" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAACkElEQVRYhe2W/08ScRjH+ee8RRGofBk7DjgV8xRmqYlz1GK2dIpZJopuFCoYCRlGiVKimV+aojhNl6wx/pR3u3Oa5x3rDk9ryx/e293zee5zr3ue557Poyr+zOFvSnUNUPyXU1DI7yAa8qONscFWrQaprZAsi45Ao9WA5z0PsZ9bkQ9QyG+jq7NZ1ktLqYGqQnYjLQ8gHBxU5OUnanfVyAO4V08pCsDq28qcdACq8gbv4Wc9DxAK9EtWcKgX9WQVb48PMxPSAcgzD9JGDQpHWdkV7uvq4O3zPhYqD4DUVsBpN8HtqpOsNsYu2ONCAKQCuhAAbbjJ5VRMbIouFYA23MKP/fXSDesoi7sO8vIALDoC42MDmH3zUlTR8WHQhj9H4cpqwOt2IRkPIbeVweHuKrbWFxCdGMaXT+/KB6g13UYTbeLUaDNwUTnvU2PSIJWIYDEVg7fDdRwVHQGG0nNnwu5mptwa0CB/sMFbD/p7eT5s48rMxzE22C0Kd/IRi6np8mog6O9DPBzgND0ZQLuT5vkM+byIR0Z5Nk8rg/7HnYIo7W5llK+B7EYadyz81svCLqdnBL5sOhQFYCg91paSAjsLsLTwVmBvtBvlAVCVBDeYzM9GOM0lwvC0NJyus213PjklCsD+AeeHGfZe1mlIGzQ43FvjrY887fodAZsR68sfBQBuZx3XwBaSr3kQ7Lkiex6gKgnY9OpjiYxnm6spMFajwH6/icbB3hriU2Onthd9j5SfiAaeeJCIBkXXmh0kOpsd3HWdWYu97WXlZ0KLjuCa0KsRX0kfh1kn6IaqUgBnp+JWxippKrbr1YhNjmLlcwLdnhbupLRWq+GqNXM1833nq/ROWLwiqa4Biv97Cn4BdbiCVA1IJbsAAAAASUVORK5CYII=" alt=""></span><span>お問合せ</span></li>
+<li><span><img width="25" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsSAAALEgHS3X78AAAD/0lEQVRYhe1X/VeSWRD2nyvLSvnIdQX8RPDraByKo6Xb5m5Rq6u16hqa5AeKEiYuHhWVXBVBQJESEFGTP+XZM1Pvm1bWq9Z2+vjhnnuGO3fmuTPPzLxkpHc38CVXxg8A6a81BXvJMCYcVrTevg63s5/l/wXA/k4E3mknbl6rQqHiPDSyTBTIz+GGQY/FuXE+/2wAQr4Z3Dc3oPSnS+xYlX1GXCSX5F5E250GrPlnPy2AeHQZA91t0Kvk/FpVzhvHby86L8uXoffvZiSer5wOQCoRxOTYAMo1Cg63OufskY4PLtIj/XKNEq5RK3a2QscD8DK1jqV5F0zVJRxWqY7fB6Q49wKM5QVsj+xKAvBk8CF0+bJ38nzSRXZ0Kjme2nukAXDaLChSZn0S58Iie/bHHdIAJGMBzr1Br4GGSHcKx0TKWq0KLocVW5t+6STc215DJOjFkLUderX82Okg/XK1AtauFkTDz9jeicpwZysE34KbO57255yPEpLOSY/0A0tTH6yAIwFQN9uOrx7qapQWzz92NNXXcGW8zzn9/qupGnOTo6x/sKretvdBAM9mnLj7y1U4Bru4CQnlQwbiz31cJabqUpGotF+tLIJzyMLngiO6R/JIXyfMjUa2KwlAb+cf3EiKLl9AXY0W064hJpAAhPZIyItHHfd4JtAeDS+IeSYAyc0A3M4+NBor2Q7ZI7uSAESC82i9c4M7mVqWidK8bNxuMODf2aeHQrmXXEMqHsTu60lIv5O84BlDS1OdODOIjC2/1TNoySTcTYbhnXFyTgmA0Ew6mm8htOJ5h1wkB33T6P7LLDYxukcRWvJOHEnGjI9VAb1oxm3HtapiJplGnonKwssYftzO5bUdW+Xwk1xRoOS6L869yByZGrdxxI5dBclYgF8Zj/rEvCderGB0oIubCpGOcmrQaTivtdr8V5xRZvG5rfcB6wt8iUWXEfZ7pDeiYWs7v9ZUVYJl7wQTaj+1zjnejCyip+Me9GoFChTnocp+NflI7my5hdjGMuuRY7pH92kYER/6u9ukAXAMPkRZfg7nkYw31dVwuHcSQTa+n4pgfXUed2+amKjNTXXcNckpEzER5Ag2Gis4KmSHvhHsfZ3HGMfeCSaQMI5L8y7hz9/r8WJ9kQn65pV+Uaad+HDf3AhtXjbfo/tUyisLbumNKH1gHky5bKgtU6NQmcUGK4ty0W9pRWxjic/JKO3UcOiriQhKevTyK2VqzE6OiGV6oipIU4klgnDYLPxlRCzXyM7CWFGIJzYLf3aNj/TCoFOzYzqnahgb7jnUjk8FIP160StpuglDScgt7STrVDLuisT6z/q/IOz3oM3cIA4lCjd1urXA3Hf0zyj9rQD4D2RyXlKXK8IUAAAAAElFTkSuQmCC" alt=""></span><span>その他</span></li>
+</ul>
+</div></header>
+<main class="wrap">
+  <div class="toolbar">
+    <div class="title-group">
+    <h1><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.9 14.1 8 8 14.1 1.9 8Z"/></svg>梱包発送<span class="help" aria-hidden="true">?</span></h1>
+      <a lang="zh-CN" href="#prd" class="button doc-link" data-open-doc><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6"/></svg>完整 PRD</a>
+    </div>
+    <form role="search" aria-label="注文検索" autocomplete="off">
+      <input type="search" name="keyword" aria-label="注文ID・管理キー・国際輸送番号・荷受人" placeholder="注文ID・管理キー・国際輸送番号・荷受人で検索" spellcheck="false" enterkeyhint="search">
+      <button type="submit">検索</button><button type="reset">リセット</button>
+    </form>
+  </div>
+  <section class="results" aria-label="注文一覧">
+    <ol id="orders" aria-label="注文IDの降順"><li class="order">
+  <div class="order-head">
+    <h2>注文ID：<b class="number">103482</b> <span class="status gold">梱包済</span></h2>
+    <div>発送日：－</div><div>管理key：<span class="key">K-2416</span></div><div>商品1件</div>
+  </div>
+  <div class="order-body">
+    <div class="goods"><img width="58" height="68" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjZjVmMmVlIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iODUiIHJ4PSIzNCIgcnk9IjMiIGZpbGw9IiNkOWNmYzEiLz4KIDxwYXRoIGQ9Ik0zNSAzOVYyMlEzNSA4IDQ4IDhUNjEgMjJWMzkiIHN0cm9rZT0iI2JiYWM5NiIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIi8+CiA8cGF0aCBkPSJNMTUgMzFIODFMNzcgODFMNzAgODVIMjZMMTkgODFaIiBmaWxsPSIjY2JiOTllIi8+PHBhdGggZD0iTTE1IDMxSDgxTDcyIDgwSDI0WiIgZmlsbD0iI2U0ZDdjMyIvPgogPHBhdGggZD0iTTE2IDM2SDgwTTIxIDc2SDc1IiBzdHJva2U9IiNjMGFlOTEiIHN0cm9rZS1kYXNoYXJyYXk9IjIgMSIvPjxwYXRoIGQ9Ik0zNCA0MFYyNFEzNCAxMSA0OCAxMVQ2MiAyNFY0MCIgc3Ryb2tlPSIjZDdjNmFiIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiLz4KIDxyZWN0IHg9IjM5IiB5PSI1MCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEwIiBmaWxsPSIjZjdmMmU5Ii8+PHBhdGggZD0iTTQyIDU0SDU0TTQ0IDU2SDUyIiBzdHJva2U9IiM3NDY2NTMiLz48L3N2Zz4="><div><div>キャンバストートバッグ</div><div>生成り、Mサイズ × 1点</div></div></div>
+    <div class="deliver"><div class="recipient">田中 M.</div><div>発送方法：－</div><div>追跡番号：<span class="tracking">－</span></div></div>
+    <div class="amount">¥ 2,480</div><div class="notice"><img alt="未読のお問合せあり" width="35" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAjCAYAAAD8BaggAAAACXBIWXMAAAsSAAALEgHS3X78AAAENklEQVRYhe2XW0wcVRzGj0YrQkBjL8DSUrDban3Qhz74YkysxnhJ00SffNIX64OPTY1poxENJir0IiBld7mKmlorpFYL1DTWtIZaMbR9QGF3bnuZshd2F2Z3YWZ2P3POsrDjLnS3XVZNnOTLzJzLnN/8z/c/c4Zoagz/JpFiDqbrKuJxPSldhabO/zNAuraARCIB3elEpL8Pis2KhbEx0CMJVkQgXZtnA882vg9X6TpIhDA5CYH/pb1APG6AWnOgRCIOxdIOkRC4K0og15kg15vgqXoAAiEIvLyHAWvafHYgJRbFWS6MExNBfH2LOvlHEJ1XA/jerQJzAcjry+AuWwe5vgby1uqkKNiWTSxasZEhxONaJtA5LoTHv3LB3C3dtshhB95yA/j1R7gJgVxbtQyTBkWBwg3vIBHXjUBiUCkIiDkF1OzARzMARkeYX1YConXhdw9lAh286Cso0N3HOLz6mw7MeeG/756kf9KnjKq2knkrduZ05pS9NnyjoEBbbCIq2gTQWYOliRnYs6GcGTrlHwrje/oJJHSdZaMBaN/IdEGBHuqRcMdhO54dDrAsQsMB5qVU2rsIwczuJ5GIRBDXk9ExAL1xrrBA5m4JO3okkKYp7B2awQ0KJU0A/e2A7Shw5afFhXEZJiegHT0StnaKqOwQUNeZvKfl2xfrKy0CTFZxqTzVZ7NNRJVFYO1oxtX1evA2BwwAOAPgAy/wHR9Z+dORDWhnrxObOgRUtPFsCspaeTbIzj7nknFTwKWtPGv/SJ8T93/GsxegfUo+5VjbaosIcsSBO49yuOsYx647xgP5AZksIjPnWT4CX1THaYfC7qusAoPb/7Mf0xEdXEjD8wMyylt5rG8XsOtLF8a9C/BGdTSPhVDexuPBruQzt3VJS9fd1/MEIk0OfHwliPTj4KUASOMkdn3hMpRLcxpKWziQT+wYFqKGuhcHZdzbkoxUuvIHarajYZSubsvH/gt+kA8n8ejnTkP5ZFBlg1KgQbtiqHvmlAdlrQUA2mwTUW0RcGpKgT2k4sSfCkwWATU2kUXjzfM+TAVVXPMtYPc3HjY1G48LDPaSO8b6NF4OsundliVh8gZ6uNfJMogatsYqoqSFY2dqXmpmek99tnHR+LScGn7DcYEZm/albahn0rPwloHMi+ld35WMFj1vzxLFWptoKKfXNPNoHY3M3/vcFpB5DbUq0OsF/nSYc1DntZmVgQr9cTXnoI7xVYDe+6Ww2w9zDjovhFcGcoUjRYXZM+jJugc3bGEvu2fx1En3msO88oOMgBK9OVBKo65ZttEf4kIY5pOiBlxtkCNj/qW22USfNcKHcH1aWfUvJeffIL8SzQryWL+Twef6nJspZ6Df5bkMmBcGPJBCmXuaogBN+IxABy54CwqSN5CqxnDoog/PfeuB9Wrm+lF0IK1I+h9I+69F6C+XRCthO2EVTQAAAABJRU5ErkJggg=="></div>
+    <div class="actions"><span class="red">注文詳細</span><span class="green">発送方法指定</span><span class="yellow">お問合せ</span><span class="red">インボイス入力</span></div>
+  </div>
+</li>
+<li class="order">
+  <div class="order-head">
+    <h2>注文ID：<b class="number">103415</b> <span class="status gold">梱包中</span></h2>
+    <div>発送日：－</div><div>管理key：<span class="key">K-2411</span></div><div>商品2件</div>
+  </div>
+  <div class="order-body">
+    <div class="goods"><img width="58" height="68" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAABFCAYAAAAbz/U8AAAACXBIWXMAAAsSAAALEgHS3X78AAACcklEQVRoge2X21PTUBDG+/8/CabSCy2UchFbtLZTYQQtjmAtVYuowMgwDhZsUxt6SU9X48M6ZzUZHOgDNJiTdh922pwkX84v5+y3m4AAC8chAl5PgEGBVxR56wLnKLIZCQWckssLcB1FbhiEAvnDOQrc6yI39cBfL5bnRsFmBGxGyGYEbEbW0Gbw6eAIS+XKrYTUVqIFrOkG3rkbvtWQz/Ac9OtpnSYzt/AAS+VdV0NqSm35DGVAH2VXXa+HUpNBgVcU//vWNdombhRe4komfyP39M3WLZUrjnOGogk0xY/RBN0uvnFAg6E4dntwLe3Uw5w/QBvNFo0nkstYfrt3Ld33Hw+dl6Q8qBhCU5uaHm1Qo21ibHaBNLWp2GiC9vo/MbWSJb3ck3X/mJEAC/XvLZr0hBahlu7o+GSg1rPNLdJKLqawY/b9A1pvGHgvPEPnw9MJ+pXAr3cqA80nFJnFeuOcxnwB2u0BJhfTdO755vYfmA8HjsnkVzeccmObj3wJny+suC9A19YLNL6cfky5Z4+fVGsYjc/TufmlNH2l2MfFnXf/aCgPuru3T2ORWBKb551L9xitLr0Au3xMBqNYePHq0nVKg55+06ksyMkff6kOvE+usux/t4plrOnNK69RFrTdFTgzd//KbXiTUBY0m39K/zO5taEnpiyo9reLiSeWsNXpjS7ohBahElE9012BlJGxQc8UA50MRqlBcCuknjIr2jH71Nq5CXgxpLZ8huegwicR8HoCDAq8oshbFzhHkc1IKOCUXF6A6yhywyAUyB/OUeBeF7mpB/56sTw3CjYjYDNCNiNgM7LGw4x+WYDjEL8BtRPX9mhj+qoAAAAASUVORK5CYII="><div><div><span class="transfer">転</span>転送荷物（500g）</div><div>アクリルスタンド / 1点　ポストカード / 2点</div></div></div>
+    <div class="deliver"><div class="recipient">佐藤 Y.</div><div>発送方法：－</div><div>追跡番号：<span class="tracking">－</span></div></div>
+    <div class="amount">¥ 354</div><div class="notice"><img alt="お問合せあり" width="35" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAjCAYAAAD8BaggAAAACXBIWXMAAAsSAAALEgHS3X78AAADdUlEQVRYhe2X+08aQRDH/Ycl4jM+EPXQaEz9xbeJpiZVmxhrUywkajW2PJpSjREESRBS0bYBRAPGB3fHNN+Ro3eCCPJom3STyd7N3t58MvPdvb06MXVDf5PV1TKYJKVIlqV7k1Ikpm7/DJAk3lE6naaLiwtyuVzkdDopHA4T2j1YDYEk8ZYDr6+vU0tLC+n1+qzNzs4yqBqq6kDptEx2u50aGhqotbWVenp62Lq6utgHKDRRvM0PdHOdpMNDN+1+/UJ7u65nm8NhoyOfl66vr6m9vZ2z09vbmwWCdXd3c6Z8Ph/JspgL5PN6aGTkBQmCULbpdDou0/HxMTU2NpLRaNTAKAYgq9VKaVnSAsWiPysCIqiAbDYbBQIBDloIyGKx5AKZze8qCqTX62llZYWurq64ZNDPw5IBEjryeDy5JVtYeFVRIKPRSG1tbZRIJLKiBphaP/CNjo6SLMu8GjVAr5eWKgpkMpm4bNPT09llDy0pSx7XExMTdHd3R7J0n52qAgkZqPr6epqbm6NkMknRaDS7MYZCoczG+BumKCCTycQp7uzsZA3gXj0Ov8Fg0PhxjZJgr1EEjn5jY4OXuN/vp52dHTr0uB//dOQDGhgY4IAQJIJgL0EQ+BXhKsDNzc3sh0E7mIexpqYmfhbQAINuMA/XdtvH0oAMBgOL0+v1csrdbjffAwpwq6urLNpYLEZTU1MMDuEODw/T6ekpz9na2mJ/X18fvxO9cv3ZaS8NSKfT0ebmJqmb2WxmXSCousXjcc4S5qAs6gZhK5lS27OArFar5uXICoAGBwc1/kgkwkEx5+DgQDM2Pj7OsGUDdWeEub+/zytkb2+Pywg/AiwvLzPI2dkZjY2NcWk6OjoYNhgM8hzlK6+UqSyg/v5+BkBwQCAD6CFcRbAYBwRgFFHjHsLGGJ4BzMPV+SwgIWNY7gBBny+LEPpDv7Ib58tM2UBClawg0NLiYs2BnI4CQJX+uApFmO1TgY3RYnlfcyD/kfdxoHg8WlOYmZnpvGdwzRE2FAzw+aTaMPPzLymZuHwaSA2Gg77X+9sgwEJBtrc/aJ7PZz6fh85OTwr+pRT9G5RMXOYFGRoaYvhi3/OUFQ108i2UA4Mv/Pl5pGIwJQH9+B7WwLxdfVNRkJKBxNQNra2ZaXJykhx2W1VgSgYSa2D/gcR/LUO/AD/bB/xvvbwNAAAAAElFTkSuQmCC"></div>
+    <div class="actions"><span class="red">注文詳細</span><span class="yellow">お問合せ</span><span class="red">インボイス入力</span></div>
+  </div>
+</li>
+<li class="order">
+  <div class="order-head">
+    <h2>注文ID：<b class="number">103298</b> <span class="status green">発送済</span></h2>
+    <div>発送日：2026/12/18</div><div>管理key：<span class="key">TK-2386</span></div><div>商品1件</div>
+  </div>
+  <div class="order-body">
+    <div class="goods"><img width="58" height="68" alt="" src="data:image/jpeg;base64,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"><div><div>ベビー用コットン上下セット</div><div>ライトピンク、80 cm × 1点</div></div></div>
+    <div class="deliver"><div class="recipient">鈴木 A.</div><div>発送方法：EMS</div><div>追跡番号：<span class="tracking">EE000023865CN</span></div></div>
+    <div class="amount">¥ 1,850</div><div class="notice"><img alt="お問合せあり" width="35" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAjCAYAAAD8BaggAAAACXBIWXMAAAsSAAALEgHS3X78AAADdUlEQVRYhe2X+08aQRDH/Ycl4jM+EPXQaEz9xbeJpiZVmxhrUywkajW2PJpSjREESRBS0bYBRAPGB3fHNN+Ro3eCCPJom3STyd7N3t58MvPdvb06MXVDf5PV1TKYJKVIlqV7k1Ikpm7/DJAk3lE6naaLiwtyuVzkdDopHA4T2j1YDYEk8ZYDr6+vU0tLC+n1+qzNzs4yqBqq6kDptEx2u50aGhqotbWVenp62Lq6utgHKDRRvM0PdHOdpMNDN+1+/UJ7u65nm8NhoyOfl66vr6m9vZ2z09vbmwWCdXd3c6Z8Ph/JspgL5PN6aGTkBQmCULbpdDou0/HxMTU2NpLRaNTAKAYgq9VKaVnSAsWiPysCIqiAbDYbBQIBDloIyGKx5AKZze8qCqTX62llZYWurq64ZNDPw5IBEjryeDy5JVtYeFVRIKPRSG1tbZRIJLKiBphaP/CNjo6SLMu8GjVAr5eWKgpkMpm4bNPT09llDy0pSx7XExMTdHd3R7J0n52qAgkZqPr6epqbm6NkMknRaDS7MYZCoczG+BumKCCTycQp7uzsZA3gXj0Ov8Fg0PhxjZJgr1EEjn5jY4OXuN/vp52dHTr0uB//dOQDGhgY4IAQJIJgL0EQ+BXhKsDNzc3sh0E7mIexpqYmfhbQAINuMA/XdtvH0oAMBgOL0+v1csrdbjffAwpwq6urLNpYLEZTU1MMDuEODw/T6ekpz9na2mJ/X18fvxO9cv3ZaS8NSKfT0ebmJqmb2WxmXSCousXjcc4S5qAs6gZhK5lS27OArFar5uXICoAGBwc1/kgkwkEx5+DgQDM2Pj7OsGUDdWeEub+/zytkb2+Pywg/AiwvLzPI2dkZjY2NcWk6OjoYNhgM8hzlK6+UqSyg/v5+BkBwQCAD6CFcRbAYBwRgFFHjHsLGGJ4BzMPV+SwgIWNY7gBBny+LEPpDv7Ib58tM2UBClawg0NLiYs2BnI4CQJX+uApFmO1TgY3RYnlfcyD/kfdxoHg8WlOYmZnpvGdwzRE2FAzw+aTaMPPzLymZuHwaSA2Gg77X+9sgwEJBtrc/aJ7PZz6fh85OTwr+pRT9G5RMXOYFGRoaYvhi3/OUFQ108i2UA4Mv/Pl5pGIwJQH9+B7WwLxdfVNRkJKBxNQNra2ZaXJykhx2W1VgSgYSa2D/gcR/LUO/AD/bB/xvvbwNAAAAAElFTkSuQmCC"></div>
+    <div class="actions"><span class="red">注文詳細</span><span class="yellow">お問合せ</span><span class="brown">受取連絡</span><span class="green">インボイス</span></div>
+  </div>
+</li>
+<li class="order">
+  <div class="order-head">
+    <h2>注文ID：<b class="number">103272</b> <span class="status green">入金済</span></h2>
+    <div>発送日：－</div><div>管理key：<span class="key">TK-2381</span></div><div>商品1件</div>
+  </div>
+  <div class="order-body">
+    <div class="goods"><img width="58" height="68" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjZWZmMmY1Ii8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJzdGVlbCI+PHN0b3Agc3RvcC1jb2xvcj0iIzcyOTZhNyIvPjxzdG9wIG9mZnNldD0iLjMiIHN0b3AtY29sb3I9IiNiYWQxZGMiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjOTRiNmM1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTk4MDk0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiA8ZWxsaXBzZSBjeD0iNDkiIGN5PSI4NiIgcng9IjIwIiByeT0iMyIgZmlsbD0iI2M3Y2VkNCIvPjxyZWN0IHg9IjMxIiB5PSIxOCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjY4IiByeD0iNiIgZmlsbD0idXJsKCNzdGVlbCkiLz48cmVjdCB4PSIzMSIgeT0iOCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjE5IiByeD0iNSIgZmlsbD0iIzU1NzU4YSIvPjxwYXRoIGQ9Ik0zMSAyNEg2NU0zMiAyOUg2NCIgc3Ryb2tlPSIjMzM0ZjVmIiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSIzMiIgeT0iMTAiIHdpZHRoPSIzMiIgaGVpZ2h0PSIxMCIgcng9IjMiIGZpbGw9IiM3MTk1YWEiLz48cGF0aCBkPSJNNDEgNzJINTUiIHN0cm9rZT0id2hpdGUiLz48L3N2Zz4="><div><div>ステンレスマグボトル</div><div>ブルー、350 ml × 2点</div></div></div>
+    <div class="deliver"><div class="recipient">高橋 K.</div><div>発送方法：佐川急便</div><div>追跡番号：<span class="tracking">－</span></div></div>
+    <div class="amount">¥ 3,360</div><div class="notice"><img alt="お問合せあり" width="35" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAjCAYAAAD8BaggAAAACXBIWXMAAAsSAAALEgHS3X78AAADdUlEQVRYhe2X+08aQRDH/Ycl4jM+EPXQaEz9xbeJpiZVmxhrUywkajW2PJpSjREESRBS0bYBRAPGB3fHNN+Ro3eCCPJom3STyd7N3t58MvPdvb06MXVDf5PV1TKYJKVIlqV7k1Ikpm7/DJAk3lE6naaLiwtyuVzkdDopHA4T2j1YDYEk8ZYDr6+vU0tLC+n1+qzNzs4yqBqq6kDptEx2u50aGhqotbWVenp62Lq6utgHKDRRvM0PdHOdpMNDN+1+/UJ7u65nm8NhoyOfl66vr6m9vZ2z09vbmwWCdXd3c6Z8Ph/JspgL5PN6aGTkBQmCULbpdDou0/HxMTU2NpLRaNTAKAYgq9VKaVnSAsWiPysCIqiAbDYbBQIBDloIyGKx5AKZze8qCqTX62llZYWurq64ZNDPw5IBEjryeDy5JVtYeFVRIKPRSG1tbZRIJLKiBphaP/CNjo6SLMu8GjVAr5eWKgpkMpm4bNPT09llDy0pSx7XExMTdHd3R7J0n52qAgkZqPr6epqbm6NkMknRaDS7MYZCoczG+BumKCCTycQp7uzsZA3gXj0Ov8Fg0PhxjZJgr1EEjn5jY4OXuN/vp52dHTr0uB//dOQDGhgY4IAQJIJgL0EQ+BXhKsDNzc3sh0E7mIexpqYmfhbQAINuMA/XdtvH0oAMBgOL0+v1csrdbjffAwpwq6urLNpYLEZTU1MMDuEODw/T6ekpz9na2mJ/X18fvxO9cv3ZaS8NSKfT0ebmJqmb2WxmXSCousXjcc4S5qAs6gZhK5lS27OArFar5uXICoAGBwc1/kgkwkEx5+DgQDM2Pj7OsGUDdWeEub+/zytkb2+Pywg/AiwvLzPI2dkZjY2NcWk6OjoYNhgM8hzlK6+UqSyg/v5+BkBwQCAD6CFcRbAYBwRgFFHjHsLGGJ4BzMPV+SwgIWNY7gBBny+LEPpDv7Ib58tM2UBClawg0NLiYs2BnI4CQJX+uApFmO1TgY3RYnlfcyD/kfdxoHg8WlOYmZnpvGdwzRE2FAzw+aTaMPPzLymZuHwaSA2Gg77X+9sgwEJBtrc/aJ7PZz6fh85OTwr+pRT9G5RMXOYFGRoaYvhi3/OUFQ108i2UA4Mv/Pl5pGIwJQH9+B7WwLxdfVNRkJKBxNQNra2ZaXJykhx2W1VgSgYSa2D/gcR/LUO/AD/bB/xvvbwNAAAAAElFTkSuQmCC"></div>
+    <div class="actions"><span class="red">注文詳細</span><span class="yellow">お問合せ</span><span class="green">インボイス</span></div>
+  </div>
+</li>
+<li class="order">
+  <div class="order-head">
+    <h2>注文ID：<b class="number">102790</b> <span class="status green">集荷中</span></h2>
+    <div>発送日：－</div><div>管理key：<span class="key">K-2307</span></div><div>商品1件</div>
+  </div>
+  <div class="order-body">
+    <div class="goods"><img width="58" height="68" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjZjJmMmVjIi8+PGcgdHJhbnNmb3JtPSJyb3RhdGUoLTEyLDQ4LDQ4KSI+PHJlY3QgeD0iMjAiIHk9IjE0IiB3aWR0aD0iNTciIGhlaWdodD0iNzMiIHJ4PSI0IiBmaWxsPSIjNDQ1ODUxIi8+PHJlY3QgeD0iMjEiIHk9IjE2IiB3aWR0aD0iNTUiIGhlaWdodD0iNjkiIHJ4PSI0IiBmaWxsPSIjZTdkZmM3Ii8+PHJlY3QgeD0iMTkiIHk9IjEwIiB3aWR0aD0iNTYiIGhlaWdodD0iNzIiIHJ4PSIzIiBmaWxsPSIjNDk3MTY2Ii8+PHBhdGggZD0iTTI0IDExVjgxTTY3IDEwVjgyIiBzdHJva2U9IiMzMDU2NGQiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjMzIiB5PSIyMyIgd2lkdGg9IjI1IiBoZWlnaHQ9IjEzIiBmaWxsPSIjZjVlZGRkIi8+PHBhdGggZD0iTTM2IDI4SDU1TTM5IDMxSDUyIiBzdHJva2U9IiM4NTdjNjkiLz48L2c+PC9zdmc+"><div><div>布張りノート</div><div>ダークグリーン、A5 × 2点</div></div></div>
+    <div class="deliver"><div class="recipient">田中 M.</div><div>発送方法：EMS</div><div>追跡番号：<span class="tracking">－</span></div></div>
+    <div class="amount">¥ 1,060</div><div class="notice"><img alt="未読のお問合せあり" width="35" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAjCAYAAAD8BaggAAAACXBIWXMAAAsSAAALEgHS3X78AAAENklEQVRYhe2XW0wcVRzGj0YrQkBjL8DSUrDban3Qhz74YkysxnhJ00SffNIX64OPTY1poxENJir0IiBld7mKmlorpFYL1DTWtIZaMbR9QGF3bnuZshd2F2Z3YWZ2P3POsrDjLnS3XVZNnOTLzJzLnN/8z/c/c4Zoagz/JpFiDqbrKuJxPSldhabO/zNAuraARCIB3elEpL8Pis2KhbEx0CMJVkQgXZtnA882vg9X6TpIhDA5CYH/pb1APG6AWnOgRCIOxdIOkRC4K0og15kg15vgqXoAAiEIvLyHAWvafHYgJRbFWS6MExNBfH2LOvlHEJ1XA/jerQJzAcjry+AuWwe5vgby1uqkKNiWTSxasZEhxONaJtA5LoTHv3LB3C3dtshhB95yA/j1R7gJgVxbtQyTBkWBwg3vIBHXjUBiUCkIiDkF1OzARzMARkeYX1YConXhdw9lAh286Cso0N3HOLz6mw7MeeG/756kf9KnjKq2knkrduZ05pS9NnyjoEBbbCIq2gTQWYOliRnYs6GcGTrlHwrje/oJJHSdZaMBaN/IdEGBHuqRcMdhO54dDrAsQsMB5qVU2rsIwczuJ5GIRBDXk9ExAL1xrrBA5m4JO3okkKYp7B2awQ0KJU0A/e2A7Shw5afFhXEZJiegHT0StnaKqOwQUNeZvKfl2xfrKy0CTFZxqTzVZ7NNRJVFYO1oxtX1evA2BwwAOAPgAy/wHR9Z+dORDWhnrxObOgRUtPFsCspaeTbIzj7nknFTwKWtPGv/SJ8T93/GsxegfUo+5VjbaosIcsSBO49yuOsYx647xgP5AZksIjPnWT4CX1THaYfC7qusAoPb/7Mf0xEdXEjD8wMyylt5rG8XsOtLF8a9C/BGdTSPhVDexuPBruQzt3VJS9fd1/MEIk0OfHwliPTj4KUASOMkdn3hMpRLcxpKWziQT+wYFqKGuhcHZdzbkoxUuvIHarajYZSubsvH/gt+kA8n8ejnTkP5ZFBlg1KgQbtiqHvmlAdlrQUA2mwTUW0RcGpKgT2k4sSfCkwWATU2kUXjzfM+TAVVXPMtYPc3HjY1G48LDPaSO8b6NF4OsundliVh8gZ6uNfJMogatsYqoqSFY2dqXmpmek99tnHR+LScGn7DcYEZm/albahn0rPwloHMi+ld35WMFj1vzxLFWptoKKfXNPNoHY3M3/vcFpB5DbUq0OsF/nSYc1DntZmVgQr9cTXnoI7xVYDe+6Ww2w9zDjovhFcGcoUjRYXZM+jJugc3bGEvu2fx1En3msO88oOMgBK9OVBKo65ZttEf4kIY5pOiBlxtkCNj/qW22USfNcKHcH1aWfUvJeffIL8SzQryWL+Twef6nJspZ6Df5bkMmBcGPJBCmXuaogBN+IxABy54CwqSN5CqxnDoog/PfeuB9Wrm+lF0IK1I+h9I+69F6C+XRCthO2EVTQAAAABJRU5ErkJggg=="></div>
+    <div class="actions"><span class="red">注文詳細</span><span class="yellow">お問合せ</span><span class="green">インボイス</span></div>
+  </div>
+</li>
+<li class="order">
+  <div class="order-head">
+    <h2>注文ID：<b class="number">101622</b> <span class="status gold">梱包予約</span></h2>
+    <div>発送日：－</div><div>管理key：<span class="key">YK-2230</span></div><div>商品1件</div>
+  </div>
+  <div class="order-body">
+    <div class="goods"><img width="58" height="68" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAABFCAYAAAAbz/U8AAAACXBIWXMAAAsSAAALEgHS3X78AAACcklEQVRoge2X21PTUBDG+/8/CabSCy2UchFbtLZTYQQtjmAtVYuowMgwDhZsUxt6SU9X48M6ZzUZHOgDNJiTdh922pwkX84v5+y3m4AAC8chAl5PgEGBVxR56wLnKLIZCQWckssLcB1FbhiEAvnDOQrc6yI39cBfL5bnRsFmBGxGyGYEbEbW0Gbw6eAIS+XKrYTUVqIFrOkG3rkbvtWQz/Ac9OtpnSYzt/AAS+VdV0NqSm35DGVAH2VXXa+HUpNBgVcU//vWNdombhRe4komfyP39M3WLZUrjnOGogk0xY/RBN0uvnFAg6E4dntwLe3Uw5w/QBvNFo0nkstYfrt3Ld33Hw+dl6Q8qBhCU5uaHm1Qo21ibHaBNLWp2GiC9vo/MbWSJb3ck3X/mJEAC/XvLZr0hBahlu7o+GSg1rPNLdJKLqawY/b9A1pvGHgvPEPnw9MJ+pXAr3cqA80nFJnFeuOcxnwB2u0BJhfTdO755vYfmA8HjsnkVzeccmObj3wJny+suC9A19YLNL6cfky5Z4+fVGsYjc/TufmlNH2l2MfFnXf/aCgPuru3T2ORWBKb551L9xitLr0Au3xMBqNYePHq0nVKg55+06ksyMkff6kOvE+usux/t4plrOnNK69RFrTdFTgzd//KbXiTUBY0m39K/zO5taEnpiyo9reLiSeWsNXpjS7ohBahElE9012BlJGxQc8UA50MRqlBcCuknjIr2jH71Nq5CXgxpLZ8huegwicR8HoCDAq8oshbFzhHkc1IKOCUXF6A6yhywyAUyB/OUeBeF7mpB/56sTw3CjYjYDNCNiNgM7LGw4x+WYDjEL8BtRPX9mhj+qoAAAAASUVORK5CYII="><div><div><span class="transfer">転</span>転送商品事前登録</div><div></div></div></div>
+    <div class="deliver"><div class="recipient">山田 R.</div><div>発送方法：－</div><div>追跡番号：<span class="tracking">－</span></div></div>
+    <div class="amount">¥ 247</div><div class="notice"></div>
+    <div class="actions"><span class="red">注文詳細</span><span class="red">インボイス入力</span></div>
+  </div>
+</li>
+<li class="order">
+  <div class="order-head">
+    <h2>注文ID：<b class="number">100012</b> <span class="status green">発送済</span></h2>
+    <div>発送日：2026/11/26</div><div>管理key：<span class="key">YK-2187</span></div><div>商品1件</div>
+  </div>
+  <div class="order-body">
+    <div class="goods"><img width="58" height="68" alt="" src="data:image/png;base64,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"><div><div>仕分け商品（2箱目）</div><div>1点</div></div></div>
+    <div class="deliver"><div class="recipient">伊藤 S.</div><div>発送方法：佐川急便</div><div>追跡番号：<span class="tracking">000021873460</span></div></div>
+    <div class="amount">¥ 680</div><div class="notice"><img alt="お問合せあり" width="35" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAjCAYAAAD8BaggAAAACXBIWXMAAAsSAAALEgHS3X78AAADdUlEQVRYhe2X+08aQRDH/Ycl4jM+EPXQaEz9xbeJpiZVmxhrUywkajW2PJpSjREESRBS0bYBRAPGB3fHNN+Ro3eCCPJom3STyd7N3t58MvPdvb06MXVDf5PV1TKYJKVIlqV7k1Ikpm7/DJAk3lE6naaLiwtyuVzkdDopHA4T2j1YDYEk8ZYDr6+vU0tLC+n1+qzNzs4yqBqq6kDptEx2u50aGhqotbWVenp62Lq6utgHKDRRvM0PdHOdpMNDN+1+/UJ7u65nm8NhoyOfl66vr6m9vZ2z09vbmwWCdXd3c6Z8Ph/JspgL5PN6aGTkBQmCULbpdDou0/HxMTU2NpLRaNTAKAYgq9VKaVnSAsWiPysCIqiAbDYbBQIBDloIyGKx5AKZze8qCqTX62llZYWurq64ZNDPw5IBEjryeDy5JVtYeFVRIKPRSG1tbZRIJLKiBphaP/CNjo6SLMu8GjVAr5eWKgpkMpm4bNPT09llDy0pSx7XExMTdHd3R7J0n52qAgkZqPr6epqbm6NkMknRaDS7MYZCoczG+BumKCCTycQp7uzsZA3gXj0Ov8Fg0PhxjZJgr1EEjn5jY4OXuN/vp52dHTr0uB//dOQDGhgY4IAQJIJgL0EQ+BXhKsDNzc3sh0E7mIexpqYmfhbQAINuMA/XdtvH0oAMBgOL0+v1csrdbjffAwpwq6urLNpYLEZTU1MMDuEODw/T6ekpz9na2mJ/X18fvxO9cv3ZaS8NSKfT0ebmJqmb2WxmXSCousXjcc4S5qAs6gZhK5lS27OArFar5uXICoAGBwc1/kgkwkEx5+DgQDM2Pj7OsGUDdWeEub+/zytkb2+Pywg/AiwvLzPI2dkZjY2NcWk6OjoYNhgM8hzlK6+UqSyg/v5+BkBwQCAD6CFcRbAYBwRgFFHjHsLGGJ4BzMPV+SwgIWNY7gBBny+LEPpDv7Ib58tM2UBClawg0NLiYs2BnI4CQJX+uApFmO1TgY3RYnlfcyD/kfdxoHg8WlOYmZnpvGdwzRE2FAzw+aTaMPPzLymZuHwaSA2Gg77X+9sgwEJBtrc/aJ7PZz6fh85OTwr+pRT9G5RMXOYFGRoaYvhi3/OUFQ108i2UA4Mv/Pl5pGIwJQH9+B7WwLxdfVNRkJKBxNQNra2ZaXJykhx2W1VgSgYSa2D/gcR/LUO/AD/bB/xvvbwNAAAAAElFTkSuQmCC"></div>
+    <div class="actions"><span class="red">注文詳細</span><span class="yellow">お問合せ</span><span class="brown">受取連絡</span><span class="green">インボイス</span></div>
+  </div>
+</li>
+<li class="order">
+  <div class="order-head">
+    <h2>注文ID：<b class="number">99857</b> <span class="status grey">完了</span></h2>
+    <div>発送日：2026/09/04</div><div>管理key：<span class="key">K-2062</span></div><div>商品1件</div>
+  </div>
+  <div class="order-body">
+    <div class="goods"><img width="58" height="68" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjZjVmMmVlIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iODUiIHJ4PSIzNCIgcnk9IjMiIGZpbGw9IiNkOWNmYzEiLz4KIDxwYXRoIGQ9Ik0zNSAzOVYyMlEzNSA4IDQ4IDhUNjEgMjJWMzkiIHN0cm9rZT0iI2JiYWM5NiIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIi8+CiA8cGF0aCBkPSJNMTUgMzFIODFMNzcgODFMNzAgODVIMjZMMTkgODFaIiBmaWxsPSIjY2JiOTllIi8+PHBhdGggZD0iTTE1IDMxSDgxTDcyIDgwSDI0WiIgZmlsbD0iI2U0ZDdjMyIvPgogPHBhdGggZD0iTTE2IDM2SDgwTTIxIDc2SDc1IiBzdHJva2U9IiNjMGFlOTEiIHN0cm9rZS1kYXNoYXJyYXk9IjIgMSIvPjxwYXRoIGQ9Ik0zNCA0MFYyNFEzNCAxMSA0OCAxMVQ2MiAyNFY0MCIgc3Ryb2tlPSIjZDdjNmFiIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiLz4KIDxyZWN0IHg9IjM5IiB5PSI1MCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEwIiBmaWxsPSIjZjdmMmU5Ii8+PHBhdGggZD0iTTQyIDU0SDU0TTQ0IDU2SDUyIiBzdHJva2U9IiM3NDY2NTMiLz48L3N2Zz4="><div><div>キャンバストートバッグ</div><div>ベージュ、Lサイズ × 1点</div></div></div>
+    <div class="deliver"><div class="recipient">佐藤 Y.</div><div>発送方法：EMS</div><div>追跡番号：<span class="tracking">EE000020623CN</span></div></div>
+    <div class="amount">¥ 2,680</div><div class="notice"><img alt="お問合せあり" width="35" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAjCAYAAAD8BaggAAAACXBIWXMAAAsSAAALEgHS3X78AAADdUlEQVRYhe2X+08aQRDH/Ycl4jM+EPXQaEz9xbeJpiZVmxhrUywkajW2PJpSjREESRBS0bYBRAPGB3fHNN+Ro3eCCPJom3STyd7N3t58MvPdvb06MXVDf5PV1TKYJKVIlqV7k1Ikpm7/DJAk3lE6naaLiwtyuVzkdDopHA4T2j1YDYEk8ZYDr6+vU0tLC+n1+qzNzs4yqBqq6kDptEx2u50aGhqotbWVenp62Lq6utgHKDRRvM0PdHOdpMNDN+1+/UJ7u65nm8NhoyOfl66vr6m9vZ2z09vbmwWCdXd3c6Z8Ph/JspgL5PN6aGTkBQmCULbpdDou0/HxMTU2NpLRaNTAKAYgq9VKaVnSAsWiPysCIqiAbDYbBQIBDloIyGKx5AKZze8qCqTX62llZYWurq64ZNDPw5IBEjryeDy5JVtYeFVRIKPRSG1tbZRIJLKiBphaP/CNjo6SLMu8GjVAr5eWKgpkMpm4bNPT09llDy0pSx7XExMTdHd3R7J0n52qAgkZqPr6epqbm6NkMknRaDS7MYZCoczG+BumKCCTycQp7uzsZA3gXj0Ov8Fg0PhxjZJgr1EEjn5jY4OXuN/vp52dHTr0uB//dOQDGhgY4IAQJIJgL0EQ+BXhKsDNzc3sh0E7mIexpqYmfhbQAINuMA/XdtvH0oAMBgOL0+v1csrdbjffAwpwq6urLNpYLEZTU1MMDuEODw/T6ekpz9na2mJ/X18fvxO9cv3ZaS8NSKfT0ebmJqmb2WxmXSCousXjcc4S5qAs6gZhK5lS27OArFar5uXICoAGBwc1/kgkwkEx5+DgQDM2Pj7OsGUDdWeEub+/zytkb2+Pywg/AiwvLzPI2dkZjY2NcWk6OjoYNhgM8hzlK6+UqSyg/v5+BkBwQCAD6CFcRbAYBwRgFFHjHsLGGJ4BzMPV+SwgIWNY7gBBny+LEPpDv7Ib58tM2UBClawg0NLiYs2BnI4CQJX+uApFmO1TgY3RYnlfcyD/kfdxoHg8WlOYmZnpvGdwzRE2FAzw+aTaMPPzLymZuHwaSA2Gg77X+9sgwEJBtrc/aJ7PZz6fh85OTwr+pRT9G5RMXOYFGRoaYvhi3/OUFQ108i2UA4Mv/Pl5pGIwJQH9+B7WwLxdfVNRkJKBxNQNra2ZaXJykhx2W1VgSgYSa2D/gcR/LUO/AD/bB/xvvbwNAAAAAElFTkSuQmCC"></div>
+    <div class="actions"><span class="red">注文詳細</span><span class="yellow">お問合せ</span><span class="green">インボイス</span></div>
+  </div>
+</li>
+<li class="order">
+  <div class="order-head">
+    <h2>注文ID：<b class="number">97516</b> <span class="status grey">完了</span></h2>
+    <div>発送日：2026/06/10</div><div>管理key：<span class="key">TK-1988</span></div><div>商品1件</div>
+  </div>
+  <div class="order-body">
+    <div class="goods"><img width="58" height="68" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjZjJmMmVjIi8+PGcgdHJhbnNmb3JtPSJyb3RhdGUoLTEyLDQ4LDQ4KSI+PHJlY3QgeD0iMjAiIHk9IjE0IiB3aWR0aD0iNTciIGhlaWdodD0iNzMiIHJ4PSI0IiBmaWxsPSIjNDQ1ODUxIi8+PHJlY3QgeD0iMjEiIHk9IjE2IiB3aWR0aD0iNTUiIGhlaWdodD0iNjkiIHJ4PSI0IiBmaWxsPSIjZTdkZmM3Ii8+PHJlY3QgeD0iMTkiIHk9IjEwIiB3aWR0aD0iNTYiIGhlaWdodD0iNzIiIHJ4PSIzIiBmaWxsPSIjNDk3MTY2Ii8+PHBhdGggZD0iTTI0IDExVjgxTTY3IDEwVjgyIiBzdHJva2U9IiMzMDU2NGQiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjMzIiB5PSIyMyIgd2lkdGg9IjI1IiBoZWlnaHQ9IjEzIiBmaWxsPSIjZjVlZGRkIi8+PHBhdGggZD0iTTM2IDI4SDU1TTM5IDMxSDUyIiBzdHJva2U9IiM4NTdjNjkiLz48L2c+PC9zdmc+"><div><div>布張りノート</div><div>ダークグリーン、A5 × 1点</div></div></div>
+    <div class="deliver"><div class="recipient">鈴木 A.</div><div>発送方法：EMS</div><div>追跡番号：<span class="tracking">EE000019886CN</span></div></div>
+    <div class="amount">¥ 530</div><div class="notice"><img alt="お問合せあり" width="35" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAjCAYAAAD8BaggAAAACXBIWXMAAAsSAAALEgHS3X78AAADdUlEQVRYhe2X+08aQRDH/Ycl4jM+EPXQaEz9xbeJpiZVmxhrUywkajW2PJpSjREESRBS0bYBRAPGB3fHNN+Ro3eCCPJom3STyd7N3t58MvPdvb06MXVDf5PV1TKYJKVIlqV7k1Ikpm7/DJAk3lE6naaLiwtyuVzkdDopHA4T2j1YDYEk8ZYDr6+vU0tLC+n1+qzNzs4yqBqq6kDptEx2u50aGhqotbWVenp62Lq6utgHKDRRvM0PdHOdpMNDN+1+/UJ7u65nm8NhoyOfl66vr6m9vZ2z09vbmwWCdXd3c6Z8Ph/JspgL5PN6aGTkBQmCULbpdDou0/HxMTU2NpLRaNTAKAYgq9VKaVnSAsWiPysCIqiAbDYbBQIBDloIyGKx5AKZze8qCqTX62llZYWurq64ZNDPw5IBEjryeDy5JVtYeFVRIKPRSG1tbZRIJLKiBphaP/CNjo6SLMu8GjVAr5eWKgpkMpm4bNPT09llDy0pSx7XExMTdHd3R7J0n52qAgkZqPr6epqbm6NkMknRaDS7MYZCoczG+BumKCCTycQp7uzsZA3gXj0Ov8Fg0PhxjZJgr1EEjn5jY4OXuN/vp52dHTr0uB//dOQDGhgY4IAQJIJgL0EQ+BXhKsDNzc3sh0E7mIexpqYmfhbQAINuMA/XdtvH0oAMBgOL0+v1csrdbjffAwpwq6urLNpYLEZTU1MMDuEODw/T6ekpz9na2mJ/X18fvxO9cv3ZaS8NSKfT0ebmJqmb2WxmXSCousXjcc4S5qAs6gZhK5lS27OArFar5uXICoAGBwc1/kgkwkEx5+DgQDM2Pj7OsGUDdWeEub+/zytkb2+Pywg/AiwvLzPI2dkZjY2NcWk6OjoYNhgM8hzlK6+UqSyg/v5+BkBwQCAD6CFcRbAYBwRgFFHjHsLGGJ4BzMPV+SwgIWNY7gBBny+LEPpDv7Ib58tM2UBClawg0NLiYs2BnI4CQJX+uApFmO1TgY3RYnlfcyD/kfdxoHg8WlOYmZnpvGdwzRE2FAzw+aTaMPPzLymZuHwaSA2Gg77X+9sgwEJBtrc/aJ7PZz6fh85OTwr+pRT9G5RMXOYFGRoaYvhi3/OUFQ108i2UA4Mv/Pl5pGIwJQH9+B7WwLxdfVNRkJKBxNQNra2ZaXJykhx2W1VgSgYSa2D/gcR/LUO/AD/bB/xvvbwNAAAAAElFTkSuQmCC"></div>
+    <div class="actions"><span class="red">注文詳細</span><span class="yellow">お問合せ</span><span class="green">インボイス</span></div>
+  </div>
+</li></ol>
+    <p id="empty" hidden>該当する注文がありません。キーワードを変更してください。</p>
+    <p id="total" role="status" aria-live="polite">合計 9 件</p>
+  </section>
+</main>
+</div>
+<main lang="zh-CN" id="requirements" hidden aria-labelledby="doc-title">
+  <header class="doc-bar">
+    <div>
+      <button type="button" class="button" data-return><span aria-hidden="true">←</span> 返回列表</button>
+      <strong>发货单管理<span> · 完整 PRD</span></strong>
+      <button type="button" class="button" id="doc-print">打印</button>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <nav class="doc-toc" aria-label="完整 PRD 目录">
+      <h2>目录</h2>
+      <div id="doc-links"></div>
+      <label for="doc-jump">章节</label><select id="doc-jump" aria-label="选择章节"></select>
+    </nav>
+    <article class="doc-paper">
+      <header class="doc-intro">
+        <p>TNEKO　/　代购系统　/　1.9 版 · 2026-12-24</p>
+        <h1 id="doc-title" tabindex="-1">发货单管理（梱包発送）· 顶部检索与默认排序</h1>
+        <p>客户从主菜单进入「梱包発送」时，默认按订单号从大到小查看本人有权访问的全部发货单。查找历史订单时，可直接在页面顶部输入关键词，无需先选期间或状态。</p>
+      </header>
+      <section id="doc-layout">
+        <h2 tabindex="-1">页面调整</h2>
+<table class="prd-table">
+<thead>
+<tr>
+<th scope="col">位置</th>
+<th scope="col">本次要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">顶部检索区</th>
+<td>沿用商品管理的布局。桌面端左侧为「梱包発送」，右侧依次为关键词输入框、「検索」「リセット」。输入框提示：<code>注文ID・管理キー・国際輸送番号・荷受人で検索</code>。</td>
+</tr>
+<tr>
+<th scope="row">原左侧检索栏</th>
+<td>整栏移除，列表占满内容区。删除期间起止日期、状态勾选及相关展开控件。首次加载、查询、翻页和重置均不带入旧的期间或状态限制。</td>
+</tr>
+<tr>
+<th scope="row">发货单列表</th>
+<td>每笔发货单展示一次。保留订单号、状态标签、发货日期、管理 key、商品件数，以及商品信息、收件人、发货方式、追踪号、金额、消息和原有操作。仅移除筛选条件，仍展示每笔订单的状态和发货日期。</td>
+</tr>
+</tbody>
+</table>
+      </section>
+
+      <section id="doc-query">
+        <h2 tabindex="-1">查询、排序与分页</h2>
+<figure class="doc-flow" aria-label="列表查询顺序">
+        <ol>
+          <li><strong>确定范围</strong><span>当前账号有权查看的全部发货单</span></li>
+          <li><strong>匹配关键词</strong><span>任一字段命中即可，按发货单去重</span></li>
+          <li><strong>全局排序</strong><span>按订单号从大到小排列</span></li>
+          <li><strong>分页展示</strong><span>取当前页，合计显示全部命中笔数</span></li>
+        </ol>
+      </figure>
+<ol>
+<li><strong>默认范围。</strong> 关键词为空，展示当前账号有权查看的全部发货单，包括尚无发货日期的订单和已完成的历史订单。沿用现有数据权限；不变更历史记录、订单状态、费用或各状态下的操作权限。</li>
+<li><strong>关键词。</strong> 点击「検索」或按回车提交，在订单号（注文ID）、管理 key（管理key）、国际运单号（追跡番号）、收件人（荷受人）中检索。一个关键词命中任一字段即可，同一订单命中多项只计一次。检索范围覆盖全部可见订单，不限当前页。商品名、商品 ID 和国内运单号不属于本次检索范围。</li>
+<li><strong>匹配方式。</strong> 原型按包含匹配，忽略首尾空格、英文字母大小写及全半角差异，保留编号前导零。空字段的占位符不参与匹配。正式检索沿用现有匹配规则；上述匹配细节与现网是否一致，待接口联调确认。</li>
+<li><strong>排序与分页。</strong> 以发货单的「注文ID」按数值降序排列。例如 <code>100012</code> 排在 <code>99857</code> 前。默认列表与检索结果均先对全部命中订单排序，再按现有分页规则展示。总数按命中的发货单数统计，不按商品件数或当页条数统计。翻页保留已提交的关键词。</li>
+<li><strong>清空与重置。</strong> 提交新查询回到第 1 页。清空输入框、提交纯空格或点击「リセット」，均恢复全部订单、第 1 页及订单号降序。重置后焦点回到输入框。</li>
+</ol>
+      </section>
+
+      <section id="doc-states">
+        <h2 tabindex="-1">空结果与异常</h2>
+<table class="prd-table">
+<thead>
+<tr>
+<th scope="col">条件</th>
+<th scope="col">页面表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">账号下没有可见订单</th>
+<td>保留顶部检索区，显示「合計 0 件」和无订单提示，不显示订单行及分页按钮。</td>
+</tr>
+<tr>
+<th scope="row">有关键词但未命中</th>
+<td>显示「合計 0 件」和「該当する注文がありません。キーワードを変更してください。」。可修改关键词重新查询，或重置查看全部。</td>
+</tr>
+<tr>
+<th scope="row">查询未完成或失败</th>
+<td>加载中不提前显示零条。失败时保留关键词，沿用现有错误提示，允许重新查询；不得把失败显示为无订单。</td>
+</tr>
+</tbody>
+</table>
+      </section>
+
+      <section id="doc-acceptance">
+        <h2 tabindex="-1">验收场景</h2>
+<p>以下示例可直接在原型中核对。9 笔为本地样例数量，不代表正式列表的每页条数。</p>
+<table class="prd-table">
+<thead>
+<tr>
+<th scope="col">操作</th>
+<th scope="col">预期结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">首次打开列表</th>
+<td>顶部只有关键词、搜索和重置，左侧无检索栏。显示 9 笔，首笔 <code>103482</code>、末笔 <code>97516</code>；未发货单和已完成单同时可见，<code>100012</code> 在 <code>99857</code> 前。</td>
+</tr>
+<tr>
+<th scope="row">分别搜索 <code>103482</code>、<code>TK-2386</code>、<code>EE000020623CN</code></th>
+<td>按订单号、管理 key、国际运单号分别命中 <code>103482</code>、<code>103298</code>、<code>99857</code>，每次各 1 笔。</td>
+</tr>
+<tr>
+<th scope="row">输入 <code>佐藤</code> 并按回车</th>
+<td>显示 2 笔，依次为 <code>103415</code>（梱包中）、<code>99857</code>（完了），合计按发货单计数。</td>
+</tr>
+<tr>
+<th scope="row">搜索 <code>zzz</code>，再点击「リセット」</th>
+<td>先显示无匹配提示和 0 件；重置后关键词清空，恢复全部 9 笔及原排序。</td>
+</tr>
+</tbody>
+</table>
+<p class="doc-note"><strong>正式环境验收：</strong> 用超过一页的固定订单数据，核对第 1 页末笔订单号大于第 2 页首笔，跨页无遗漏、无重复；从第 2 页检索其他页的历史单，应回到第 1 页并命中。用不同账号核对列表、关键词结果及总数均不包含无权查看的订单。另验证无订单和请求失败两种提示。以上场景及原有订单操作需接入真实服务后验证。</p>
+      </section>
+      <footer class="doc-end"><button class="button" type="button" data-return>← 返回列表</button><a href="#prd" data-doc-top>回到文首 ↑</a></footer>
+    </article>
+  </div>
+</main>
+<script>
+(() => {
+  const form = document.querySelector('form');
+  const input = form.elements.keyword;
+  const empty = document.getElementById('empty');
+  const total = document.getElementById('total');
+  const normalize = text => text.normalize('NFKC').trim().toLowerCase();
+  const orders = Array.from(document.querySelectorAll('.order'), row => ({
+    row,
+    keys: Array.from(row.querySelectorAll('.number, .key, .tracking, .recipient'),
+      el => normalize(el.textContent)).filter(text => text !== '-')
+  }));
+  function filter(value) {
+    const query = normalize(value);
+    let count = 0;
+    for (const {row, keys} of orders) {
+      row.hidden = !keys.some(key => key.includes(query));
+      if (!row.hidden) count++;
+    }
+    empty.hidden = count !== 0;
+    total.textContent = `合計 ${count} 件`;
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); filter(input.value); });
+  form.addEventListener('reset', () => { filter(''); input.focus({preventScroll:true}); });
+  input.addEventListener('input', () => { if (!input.value) filter(''); });
+  input.value = '';
+})();
+</script>
+<script>
+(()=>{
+ const $=selector=>document.querySelector(selector);
+ const prototype=$('.prototype-shell'),doc=$('#requirements'),jump=$('#doc-jump');
+ const menu=$('.menu'),listTitle=document.title;
+ const sections=Array.from(doc.querySelectorAll('.doc-paper section'));
+ const titles=sections.map(s=>s.querySelector('h2'));
+ const links=sections.map((s,i)=>{
+   const title=titles[i],num=String(i+1).padStart(2,'0'),link=document.createElement('a');
+   title.dataset.no=num;
+   link.href='#prd-'+s.id.slice(4);
+   link.innerHTML=`<span>${num}</span>${title.textContent}`;
+   $('#doc-links').append(link);
+   jump.add(new Option(num+'  '+title.textContent,String(i)));
+   return link;
+ });
+ let origin=null;
+ const offset=()=>parseInt(getComputedStyle(doc).getPropertyValue('--doc-top'),10);
+ function mark(i){
+   links.forEach((a,k)=>{if(k===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+   jump.value=String(i);
+ }
+ function syncChapter(){
+   if(doc.hidden)return;
+   const top=offset()+12;
+   let index=0;
+   titles.forEach((t,i)=>{if(t.getBoundingClientRect().top<=top)index=i});
+   if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-2)index=titles.length-1;
+   mark(index);
+ }
+ function move(i,focus=true){
+   const title=titles[i]||$('#doc-title');
+   if(focus)title.focus({preventScroll:true});
+   window.scrollTo(0,i<0?0:scrollY+title.getBoundingClientRect().top-offset());
+   syncChapter();
+ }
+ function route(){
+   if(/^#prd(?:-|$)/.test(location.hash)){
+     if(doc.hidden){
+       origin={y:scrollY,menu:menu.scrollLeft,button:document.activeElement};
+       prototype.hidden=true;doc.hidden=false;
+       document.title='发货单管理 · 完整 PRD';
+     }
+     move(links.findIndex(a=>a.hash===location.hash));
+   }else if(!doc.hidden){
+     doc.hidden=true;prototype.hidden=false;document.title=listTitle;
+     menu.scrollLeft=origin.menu;
+     (origin.button===document.body?$('[data-open-doc]'):origin.button)?.focus({preventScroll:true});window.scrollTo(0,origin.y);
+     origin=null;
+   }
+ }
+ function navigate(i,focus=true){
+   history.replaceState(history.state,'',links[i]?.hash||'#prd');
+   move(i,focus);
+ }
+ function back(){
+   if(history.state?.fromPrototype){history.back();return}
+   history.replaceState(null,'',location.href.split('#')[0]);route();
+ }
+ history.scrollRestoration='manual';
+ document.querySelectorAll('[data-open-doc]').forEach(a=>a.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();a.focus({preventScroll:true});
+   history.pushState({fromPrototype:true},'','#prd');route();
+ });
+ links.forEach((a,i)=>a.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();navigate(i);
+ });
+ jump.onchange=()=>navigate(Number(jump.value),false);
+ $('[data-doc-top]').onclick=e=>{e.preventDefault();navigate(-1)};
+ doc.querySelectorAll('[data-return]').forEach(b=>b.onclick=back);
+ $('#doc-print').onclick=()=>window.print();
+ window.addEventListener('keydown',e=>{if(!doc.hidden&&e.key==='Escape'&&e.target!==jump)back()});
+ window.addEventListener('popstate',route);
+ window.addEventListener('scroll',syncChapter,{passive:true});
+ window.addEventListener('resize',syncChapter);
+ route();
+})();
+</script>
+</body>
+</html>
