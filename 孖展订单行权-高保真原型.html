@@ -2119,6 +2119,34 @@ body:has(#ix-minimized-window:not([hidden])) .toast { bottom:78px; }
 .force-ex-notice + .force-ex-metrics{margin-top:10px}
 @media print{.force-ex-tag,.force-ex-notice{print-color-adjust:exact}.force-ex-ticket,.force-ex-notice{break-inside:avoid}}</style>
 <style id="prd-design">
+/* 客户行权参考图，沿用孖展续期参考图的预览与操作。 */
+.info-list .data-table [data-action="exercise-image"]{margin-left:12px}
+@media screen and (min-width:980px){
+ .info-list .data-table:has([data-action="exercise-image"]) tr>:last-child:not([colspan]){position:sticky;right:0;z-index:1;box-shadow:-1px 0 #d6e0ea}
+ .info-list .data-table td:last-child:not([colspan]){background:#fff}
+ .info-list .data-table tr:nth-child(even) td:last-child:not([colspan]){background:#f8fafb}
+}
+#exercise-image{width:min(560px,calc(100vw - 24px));max-width:none;overflow:hidden;border:0;border-radius:4px;background:#fff}
+#exercise-image[open]{display:flex;flex-direction:column}
+#exercise-image .modal-header{flex:none;padding:6px 10px 6px 20px;background:#2c3e50;color:white;border:0}
+#exercise-image h2{font-size:15px;font-weight:500}
+#exercise-image .icon-button{background:none;border:none;color:inherit;font:400 19px/1 Arial}
+#exercise-image .image-view{overflow:auto;min-height:0;overscroll-behavior:contain;padding:12px}
+#exercise-image img{display:block;margin:auto;width:430px;max-width:100%;height:auto;box-shadow:0 1px 10px #18283a25}
+#exercise-image .modal-footer{flex:none;flex-wrap:wrap;justify-content:center;gap:10px;background:#eef1f2;padding:10px;border:0}
+#exercise-image .btn{font-weight:500;border-radius:2px;background:#657e81;color:white;border-color:transparent;padding:5px 14px}
+#exercise-image .btn.primary{background:#078679;border-color:#00665d}
+#exercise-image .btn:active:not(:disabled){filter:brightness(.9)}
+#exercise-image :focus-visible{outline:2px solid #3983e2;outline-offset:2px}
+#exercise-image .icon-button:focus-visible{outline-color:#fff}
+#exercise-image-status{color:#146546;font-size:13px;text-align:center;flex:0 0 100%;line-height:1.5}
+#exercise-image-status:empty{display:none}
+#exercise-image-status[data-error]{color:#a33330}
+#exercise-image-text{display:block;width:min(430px,100%);margin:0 auto 10px;resize:vertical;font-size:14px;line-height:1.5}
+@media (hover:hover) and (pointer:fine){#exercise-image button:hover:not(:disabled){filter:brightness(.94)}#exercise-image .icon-button:hover{background:#ffffff25}}
+@media(max-width:430px){#exercise-image .modal-footer{gap:6px;padding:8px 5px}#exercise-image .btn{font-size:12px;padding-inline:8px}#exercise-image .image-view{padding:8px}}
+@media print{body:has(#exercise-image[open]) dialog::backdrop{background:transparent!important}body:has(#exercise-image[open])>:not(#exercise-image){display:none!important}#exercise-image[open]{display:block!important;position:static;margin:auto;width:100%;max-height:none;box-shadow:none}#exercise-image :is(header,footer,textarea){display:none!important}#exercise-image .image-view{overflow:visible}#exercise-image img{box-shadow:none}}
+
 /* PRD stays outside the product canvas. */
 #page-prd .prd-summary-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px}
 #page-prd .prd-summary-head h2{margin:0}
@@ -2229,6 +2257,20 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
     </section>
     <section class="record-section">
       <h2>原型变动记录</h2>
+  <details class="change-entry" id="requirement-b002-c09">
+   <summary>2026-12-26 · B-002-C09 · 孖展行权信息生成客户参考图</summary>
+   <div class="change-entry-body">
+    <table class="change-table"><tbody>
+      <tr><th scope="row">所属迭代</th><td>B-002 · 跨业务客户行权</td></tr>
+      <tr><th scope="row">来源与原因</th><td>用户反馈：参照期权参考图，方便客服向客户说明本次孖展行权的结算结果。</td></tr>
+      <tr><th scope="row">生成入口</th><td>财务成功推送孖展订单后，行权信息状态变为「已确认已推送」，列表操作列和详情弹窗才显示「生成图片」。</td></tr>
+      <tr><th scope="row">图片内容</th><td>展示标的、合约期限、行权日、投资者分成、本次实际行权名义本金、期初价、客户期末价、分摊的保证金、损益和实际结算金额。亏损只扣一次；穿仓时保留负数并列明客户需补足的金额。图片不含内部对冲信息。</td></tr>
+      <tr><th scope="row">预览操作</th><td>支持复制文字、复制图片、下载图片和关闭。文字与图片使用同一笔结算结果。关闭后返回原列表或详情，订单状态不变。</td></tr>
+      <tr><th scope="row">核对方法</th><td>演示工具 → 行权图片 → 载入场景。客户申请 100 万元，实际行权 80 万元。点击「生成图片」，核对本次行权名义本金为 800,000 元，实际结算金额为 130,000.00 元。</td></tr>
+    </tbody></table>
+    <p class="record-note"><a href="../20261117混合交易台/交易台-需求变更记录.md#requirement-b002-c09">原型变动记录</a></p>
+   </div>
+  </details>
   <details class="change-entry" id="requirement-b002-c07">
    <summary>2026-12-21 · B-002-C07 · 行权指令每日从 001 编号</summary>
    <div class="change-entry-body">
@@ -3512,6 +3554,20 @@ html:has(#prd-reader[open]){overflow:hidden;scrollbar-gutter:auto}
 </article></div>
 </div>
 </dialog>
+<dialog id="exercise-image" aria-labelledby="exercise-image-title">
+ <header class="modal-header"><h2 id="exercise-image-title">孖展行权参考图</h2><button type="button" class="icon-button" aria-label="关闭行权参考图" data-image-action="close">×</button></header>
+ <div class="image-view" tabindex="0" role="region" aria-label="行权图片预览">
+  <textarea id="exercise-image-text" rows="6" readonly hidden aria-label="行权文字，按快捷键复制"></textarea>
+  <img id="exercise-image-preview" alt="孖展行权信息">
+ </div>
+ <footer class="modal-footer">
+  <span id="exercise-image-status" role="status" aria-live="polite"></span>
+  <button type="button" class="btn primary" data-image-action="text" autofocus>复制文字</button>
+  <button type="button" class="btn" data-image-action="copy">复制图片</button>
+  <button type="button" class="btn" data-image-action="download">下载图片</button>
+  <button type="button" class="btn" data-image-action="close">关闭</button>
+ </footer>
+</dialog>
 <dialog id="modal" aria-labelledby="modal-title"><form id="modal-form" novalidate>
 <header class="modal-header"><h2 id="modal-title"></h2><button type="button" class="icon-button" data-action="close-modal" aria-label="关闭">×</button></header>
 <div id="instruction-workflow" hidden></div>
@@ -3935,7 +3991,8 @@ function renderInfoList(root){
    k==='dailyNo'?kindLink(c.dailyNo,'info-number',c.id)+forceTag(x):k==='id'?kindLink(c.id,'info-number',c.id):k==='status'?infoBadge(state):k==='channel'?h(c.channel||'—')+notes.map(note=>' <span class="tag">'+h(note)+'</span>').join(''):
    k==='settled'?mxRenewalOrderNumeric(c[k], n => settlementDecimal.format(n)):
    ['requested','final'].includes(k)?(finite(c[k])?h(m(c[k])):'—'):h(c[k]||'—'))+'</td>').join('')+
-   '<td>'+deskButton(x.stage==='info'&&x===root&&role==='finance'?'办理':'查看详情','info-number',c.id)+'</td></tr>').join('');
+   '<td>'+deskButton(x.stage==='info'&&x===root&&role==='finance'?'办理':'查看详情','info-number',c.id)+
+   (state==='done'?deskButton('生成图片','exercise-image',c.id,'btn link','aria-haspopup="dialog" aria-controls="exercise-image"'):'')+'</td></tr>').join('');
  const head='<th scope="col"><input id="info-select-all" type="checkbox" aria-label="全选当前行权信息"'+(visible.length?'':' disabled')+'></th>'+Object.values(infoColumns).map(c=>'<th scope="col">'+h(c)+'</th>').join('')+'<th scope="col">操作</th>';
  return '<section class="ix-list info-list" aria-labelledby="info-list-title"><h2 id="info-list-title" class="section-title">孖展订单行权信息</h2>'+
  '<section class="ix-index" aria-label="行权信息索引"><div class="ix-index-head"><div><strong>索引</strong> <small>共 '+records.length+' 条</small></div><nav class="ix-index-tabs" aria-label="按行权信息状态筛选">'+tabs+'</nav>'+deskButton(infoList.collapsed?'▾':'▴','info-list-collapse','','btn ix-collapse','aria-expanded="'+!infoList.collapsed+'" aria-controls="info-index-cards" aria-label="'+(infoList.collapsed?'展开':'收起')+'行权信息索引"')+'</div><div class="ix-index-grid" id="info-index-cards"'+(infoList.collapsed?' hidden':'')+'>'+(cards||'<p class="muted">'+empty+'</p>')+'</div></section>'+
@@ -5135,6 +5192,107 @@ function mxTimeline(x){
  if(!entries.length)return '<p class="mx-op-note">暂无操作记录</p>';
  return '<ol class="mx-op-timeline" aria-label="操作进度">'+entries.map(y=>'<li><strong>'+h(y.label)+'</strong><span>'+h(y.at)+' · '+h(y.role)+'</span></li>').join('')+'</ol>';
 }
+// 从本笔行权结果取值；不使用母单后续余额、客户申请额或渠道成交价。
+function exerciseCardData(x){
+ const o=x.appliedOrder||x.order,c=x.result,r=x.settlement;
+ if(infoState(x)!=='done'||!c||!r||c.instructionId!==x.instructionId||!c.date||
+    !validNotional(c.notional)||![c.start,c.end,r.initial,r.extra,r.loss,r.left,r.gain,c.settled].every(finite))return null;
+ const [name,code]=phraseStock(o),title='孖展行权信息',footer='顺祝商祺';
+ const unit=o.currency==='CNY'?'元':o.currency||'元';
+ const money=n=>settlementDecimal.format(n*10000)+' '+unit;
+ const rows=[['标的名称',name],['标的代码',code],['方向',o.direction||'—'],['投资者分成比例',phrasePercent(o.share)],
+  ['期限',o.cycle||'—'],['交易起始日',phraseDate(o.date)],['交易到期日',phraseDate(o.expiry)],['行权日',phraseDate(c.date)],
+  ['本次行权名义本金',m(c.notional*10000)+' '+unit],['期初价格',phrasePrice(c.start)],['期末价格',phrasePrice(c.end)],
+  ['本次初始保证金',money(r.initial)],['本次追加保证金',money(r.extra)]];
+ if(r.loss<0)rows.push(['投资亏损',money(r.loss)]);
+ rows.push(['剩余保证金',money(r.left)]);
+ if(r.loss>=0)rows.push([r.gain>0?'投资者分成':'结算收益',money(r.gain)]);
+ rows.push(['实际结算金额',money(c.settled)]);
+ if(c.settled<0)rows.push(['客户需补足',money(-c.settled)]);
+ return {title,footer,rows,text:[title,...rows.map(([k,v])=>k+'：'+v),footer].join('\n')};
+}
+function drawExerciseCard({title,footer,rows}){
+ const width=430,pad=18,inner=width-pad*2,labelWidth=132,rowHeight=31;
+ const height=2*pad+(rows.length+2)*rowHeight;
+ const sheet=document.createElement('canvas');sheet.width=width*3;sheet.height=height*3;
+ const ctx=sheet.getContext('2d');ctx.scale(3,3);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+ const font=' "PingFang SC","Microsoft YaHei",Arial,sans-serif';
+ ctx.textBaseline='middle';
+ const cell=(x,y,w,bg,text,bold=false,center=false)=>{
+  ctx.fillStyle=bg;ctx.fillRect(x,y,w,rowHeight);
+  ctx.strokeStyle='#c9cdd1';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,rowHeight-1);
+  ctx.font=(bold?'600 ':'400 ')+(center?'14px':'13px')+font;
+  ctx.textAlign=center?'center':'left';ctx.fillStyle='#252931';
+  ctx.fillText(text,center?x+w/2:x+9,y+rowHeight/2+1,w-18);
+ };
+ cell(pad,pad,inner,'#dfe8f6',title,true,true);
+ rows.forEach(([key,value],i)=>{
+  const y=pad+(i+1)*rowHeight,bg=i%2?'#f6f7f9':'#fff';
+  cell(pad,y,labelWidth,bg,key,true);
+  cell(pad+labelWidth,y,inner-labelWidth,bg,value,key==='实际结算金额'||key==='客户需补足');
+ });
+ cell(pad,height-pad-rowHeight,inner,'#fceaa8',footer,true,true);
+ return sheet;
+}
+const imageDialog=document.getElementById('exercise-image');
+let exercisePreview=null;
+function imageFeedback(text,error=false){
+ const note=$('exercise-image-status');note.textContent=text;note.toggleAttribute('data-error',error);
+}
+function openExerciseImage(id,opener){
+ const x=[s,...s.previous].find(r=>r.instructionId===id&&hasInfo(r));
+ const data=x&&exerciseCardData(x);
+ if(!data){
+  const msg='本笔尚未推送成功或缺少结算结果，请重新核对行权信息。';
+  return modal.open?fail(msg):feedback(msg);
+ }
+ try{
+  const sheet=drawExerciseCard(data),url=sheet.toDataURL('image/png');
+  const preview=$('exercise-image-preview');preview.alt=data.text;preview.src=url;
+  const area=$('exercise-image-text');area.hidden=true;area.value=data.text;
+  exercisePreview={x,opener,sheet,url,text:data.text};imageFeedback('');
+  imageDialog.showModal();imageDialog.querySelector('.image-view').scrollTop=0;
+ }catch{
+  const msg='生成行权图片失败，请重试。';return modal.open?fail(msg):feedback(msg);
+ }
+}
+imageDialog.addEventListener('close',()=>{
+ if(imageDialog.open)return;
+ const opener=exercisePreview?.opener;exercisePreview=null;
+ $('exercise-image-preview').removeAttribute('src');$('exercise-image-preview').alt='孖展行权信息';$('exercise-image-text').value='';
+ if(opener?.isConnected)opener.focus({preventScroll:true});
+});
+imageDialog.addEventListener('click',async event=>{
+ const action=event.target.closest('[data-image-action]')?.dataset.imageAction,p=exercisePreview;
+ if(!action||!p)return;
+ if(action==='close')return imageDialog.close();
+ if(![s,...s.previous].includes(p.x)||exerciseCardData(p.x)?.text!==p.text)return imageFeedback('行权信息已变化，请关闭预览后重新生成。',true);
+ const area=$('exercise-image-text');area.hidden=true;
+ if(action==='download'){
+  const a=document.createElement('a');a.href=p.url;a.download='孖展行权信息-'+p.x.instructionId+'.png';
+  a.click();return imageFeedback('已开始下载图片。');
+ }
+ imageFeedback('');
+ if(action==='text'){
+  try{await navigator.clipboard.writeText(p.text);}
+  catch{
+   if(exercisePreview!==p)return;
+   area.hidden=false;area.focus();area.select();let copied=false;
+   try{copied=document.execCommand('copy');}catch{}
+   if(!copied)return imageFeedback('请用键盘复制上方已选中的文字。',true);
+   area.hidden=true;event.target.focus({preventScroll:true});
+  }
+  if(exercisePreview===p)imageFeedback('文字已复制。');
+ }else if(action==='copy'){
+  try{
+   if(!navigator.clipboard?.write||typeof ClipboardItem!=='function')throw Error('clipboard');
+   const png=new Promise((resolve,reject)=>p.sheet.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
+   await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+   if(exercisePreview===p)imageFeedback('图片已复制。');
+  }catch{if(exercisePreview===p)imageFeedback('无法复制图片，请允许访问剪贴板后重试，或点击「下载图片」。',true);}
+ }
+});
+
 function infoPhrasePanel(){
  return mxSection('成交话术',
   '<p id="mx-info-phrase" class="mx-op-copy-text" tabindex="0"></p>'+
@@ -5274,6 +5432,10 @@ function openMarginInfo(x,draft=null){
   $('info-calc-detail')?.toggleAttribute('open',d.details);
   preview.addEventListener('toggle',e=>{if(e.target.id==='info-calc-detail')d.details=e.target.open;},true);
   refreshCustomerSplitUi(form,x,d);
+  if(done){
+   const entry=$('ix-footer-actions');entry.hidden=false;
+   entry.innerHTML=deskButton('生成图片','exercise-image',x.instructionId,'btn primary','aria-haspopup="dialog" aria-controls="exercise-image"');
+  }
   refreshInfoPhrase(x,d);
   if(!editable)return;
   const actions=$('ix-footer-actions');
@@ -5335,6 +5497,7 @@ const roleName = {service:'客服',finance:'财务',trader:'孖展交易员',opt
 const modes = {stock:'仅正股',mixed:'正股＋期权',option:'仅期权',none:'无对冲'};
 const roles = {'new-exercise':'service','copy-instruction':'service','offline-confirm':'service','open-allocation':'finance',dispatch:'finance','desk-fix-receipt':'trader','desk-submit':'trader','desk-save-fill':'trader','desk-record':'trader','save-stock-child':'trader','desk-fill-reference':'trader','desk-cancel-fix':'trader','push-trade':'trader','open-option':'finance','push-order':'finance'};
 const scenarios = {
+ 'exercise-image':{label:'行权图片 · 已确认已推送 · 申请 100 万，实际行权 80 万',request:100,plan:0,mode:'none',stage:'info',exercised:0},
  wording:{label:'话术示例 · 松盛股份 · 指令与成交',request:400,plan:0,mode:'none',stage:'info',book:400,initial:40,extra:80,exercised:0},
  serial:{label:'跨日编号 · 昨日 001，今日 001、002',request:100,stage:'confirmed'},
  'sell-split':{label:'行权卖出 · 理论 2 万股，子单可卖 3 万 / 1 万股',request:100,plan:100,mode:'stock',stage:'trade',stockOnlyPortfolio:true},
@@ -5819,7 +5982,7 @@ function loadScenario(key){
  scenario=key;
  deskQuery={...deskDefaults};
  const id=c.forceKind?'MZ-20261210-101':'MZ-20261204-018';
- const order={id,client:'示例客户甲',account:'客户群 C018',group:'C018',manager:'示例管理员',cycle:'2个月',date:'2026-11-30',hasActiveHedge:!['continuous','gain-loss','none'].includes(key),stock:'00700 腾讯控股',exerciseFrom:'2026-12-01',expiry:'2027-01-15',book:c.book??200,exercised:c.exercised??20,initial:c.initial??20,extra:c.extra??2,start:20,share:.7,
+ const order={id,client:'示例客户甲',account:'客户群 C018',group:'C018',manager:'示例管理员',cycle:'2个月',date:'2026-11-30',hasActiveHedge:!['continuous','gain-loss','none','exercise-image'].includes(key),stock:'00700 腾讯控股',exerciseFrom:'2026-12-01',expiry:'2027-01-15',book:c.book??200,exercised:c.exercised??20,initial:c.initial??20,extra:c.extra??2,start:20,share:.7,
  children:key==='continuous'?[]:[{id:id+'-9',expired:'否',available:c.book??200,start:20,position:true}]};
  if(order.hasActiveHedge){
   const stockChild=(seq,label,account,amounts)=>({id:id+'-'+seq,label,account,broker:'示例券商乙',hedgeBroker:account,position:true,type:'stock',expired:'否',...amounts});
@@ -5850,6 +6013,7 @@ function loadScenario(key){
   date:'2026-10-14',cycle:'3个月',expiry:'2027-01-14',exerciseFrom:'2026-10-15',start:31.2287,breakEven:32.4778,demoSubscription:11.2,demoRenewal:0,
   hasActiveHedge:true,optionMothers:{},children:[{id:id+'-9',broker:'同道投资—共赢801',hedgeBroker:'同道投资—共赢801',position:true,expired:'否',book:400,available:400,start:31.2287}]
  });
+ if(key==='exercise-image')order.expiry='2027-01-30';
  seedCustomerBalances(order);
   const totalBook=c.totalBook??(order.book+order.exercised);
   Object.assign(order,{totalBook,pending:0,available:totalBook-order.exercised});
@@ -5881,6 +6045,13 @@ function loadScenario(key){
  s=newCase(c,order,previous);
  if(c.forceKind)seedForceExample(s,c.forceKind);
  if(s.instructionId)setExerciseReservation(s,s.req);
+ if(key==='exercise-image'){
+  Object.assign(s,{final:80,end:21.5,customerSplit:{[order.children[0].id]:80},childEndPrices:{},settlementSaved:true});
+  s.infoBasis=infoBasisVersion(s);s.savedPreview=infoSettlementPreview(s,s.final,s.end,s.customerSplit);
+  s.history=['保存行权指令','登记客户已确认','确认客户结算'].map((label,i)=>({label,role:i===2?'财务':'客服',at:now(),detail:w(i===2?s.final:s.req)}));
+  const result=applyExerciseResult(s,makeCustomerSplit(s,s.final,s.customerSplit),[]);
+  s.history.push({label:'推送孖展订单',role:'财务',at:now(),detail:result.id+' · 实际行权名本 '+w(s.final)});
+ }
  if(key==='wording'){
   Object.assign(s,{final:400,end:33.5,customerSplit:{[order.children[0].id]:400},childEndPrices:{},settlementSaved:true});
   s.infoBasis=infoBasisVersion(s);s.savedPreview=infoSettlementPreview(s,s.final,s.end,s.customerSplit);
@@ -5901,7 +6072,7 @@ function loadScenario(key){
  infoList=newInfoList();
  role=s.stage==='trade'?'trader':['info','confirmed','allocated'].includes(s.stage)?'finance':'service';
  $('demo-role').value=role;
- switchPage(key==='wording'?'instruction':c.forceKind?'trade':s.stage==='trade'?'trade':s.stage==='info'?'info':['confirmed','allocated'].includes(s.stage)?'instruction':'order');
+ switchPage(key==='exercise-image'?'info':key==='wording'?'instruction':c.forceKind?'trade':s.stage==='trade'?'trade':s.stage==='info'?'info':['confirmed','allocated'].includes(s.stage)?'instruction':'order');
 }
 const yuan = x => Math.round(Number(x)*10000);
 
@@ -6900,6 +7071,13 @@ function pushOrder(){
    return fail('订单或对冲持仓已变化，请返回重新核对。');
   const latestSplit=makeCustomerSplit(x,n,x.customerSplit);
   if(JSON.stringify(split.items)!==JSON.stringify(latestSplit.items))return fail('客户子单分配已变化，请重新核对。');
+  const child=applyExerciseResult(x,latestSplit,optionUpdates);
+  record('推送孖展订单',child.id+' · 实际行权名本 '+w(n)+' · '+latestSplit.items.map(row=>row.id+' '+w(row.amount)).join('、'));
+  complete('已生成 '+child.id+'，订单已更新。','order');
+ });
+}
+function applyExerciseResult(x,latestSplit,optionUpdates){
+  const n=x.final,end=x.end;
   const o=x.order,r=calc(x,n,end,latestSplit);
   const last=Math.max(0,...o.children.map(c=>Number(c.id.match(/-(\d+)$/)?.[1]??0)));
   const sales=stockSalesByChild(x);
@@ -6928,9 +7106,8 @@ function pushOrder(){
   x.orderCollapsed=false;
   if(x.orderExpiry==='已到期')x.orderExpiry='全部';
   x.orderUnhedged=false;
-  Object.assign(x,{stage:'done',result:child,settlement:r});record('推送孖展订单',child.id+' · 实际行权名本 '+w(n)+' · '+latestSplit.items.map(row=>row.id+' '+w(row.amount)).join('、'));
-  complete('已生成 '+child.id+'，订单已更新。','order');
- });
+  Object.assign(x,{stage:'done',result:child,settlement:r});
+  return child;
 }
 function openChild(id){openMarginChild(id);}
 function exportOrder(){
@@ -7246,6 +7423,7 @@ document.addEventListener('click',e=>{
   if(navigator.clipboard?.writeText) navigator.clipboard.writeText(t.value).then(()=>complete('客户版指令已复制，确认状态未变更。')).catch(()=>fail('无法自动复制，请使用键盘复制已选择的文案。'));
   else fail('无法自动复制，请使用键盘复制已选择的文案。');
  });break;
+ case 'exercise-image':openExerciseImage(id,btn);break;
  case 'copy-info-phrase':copyInfoPhrase();break;
  case 'offline-confirm':if(s.stage==='draft')mxInModal(btn,confirmOffline);break;
  case 'hedge-shortcut':allocationShortcut(modalTask?.instruction,id);break;
